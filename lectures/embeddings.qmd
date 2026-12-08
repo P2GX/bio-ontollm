@@ -218,9 +218,11 @@ cars_pca(figsize=(7.5, 6))
 - In word2vec the axes are not chosen by hand: they are learned from data, typically with 100–1000 dimensions, and are not individually interpretable.
 :::
 
-
 :::
 ::::
+
+* High dimensional spaces behave differently than the 2- or 3-dimensional spaces we can visualize.
+* For instance, the word [star]{.emph} can be **close** to both [nebula]{.emph} and [celebrity]{.emph}.
 
 
 ## Semantics of one-hot vectors
@@ -268,8 +270,6 @@ Word2vec is a group of related models that are used to produce word embeddings, 
 * **Output**: a vector space, typically of 100-1000 dimensions, with each unique word in the corpus being assigned a corresponding vector in the space. 
 * Word vectors are positioned in the vector space such that words that share common contexts in the corpus are located in close proximity to one another in the space.
 
-
-
 ## distributional similarity
 
 ::: {.callout-note appearance="simple" icon=false}
@@ -282,6 +282,68 @@ Word2vec is a group of related models that are used to produce word embeddings, 
 * The distribution of a word's neighbors in a large corpus of text approximates the *meaning* of the word
 
 ![](./img/quijote.jpg){ fig-align="center"}
+
+
+## Skipgrap vs continuous bag of words
+
+
+![](./img/sg-cbow-models.png){width=50% fig-align="center"}
+
+::: {.tiny-credit}
+- Image: Mikolov T, et al. (2013) [Efficient Estimation of Word Representations in Vector Space](https://arxiv.org/abs/1301.3781). arXiv:1301.3781
+:::
+
+* Train on large corpus (list) of words with a fixed vocabulary $V$
+* Represent each word $w\in V$ as a dense vector
+* Center word [c]{.emph} and Context ("outside") words [o]{.emph}: Calculate the probability of [c]{.emph} given [o]{.emph} or vice versa
+* Iteratively adjust the word vectors to maximize the probability
+
+
+
+## Skipgram: Probabilities of context words
+
+```{python}
+#| echo: false
+#| fig-align: center
+plot_skipgram()
+plt.plot()
+```
+
+* Window of size 2
+
+## Two vectors per word
+::: {.callout-note appearance="simple" icon=false}
+Each word actually has two vector representations, both in $\mathbb{R}^d$
+:::
+
+* $\mathbf{v}_c$ is the representation of a word when it is the center word of the window
+* $\mathbf{u}_o$ is the representation of a word when it is an outside (context) word of the center word
+* In this model the position of the context word in the window is not important: the same softmax is used for every offset $j$
+* After training, the vectors $\mathbf{v}$ (or the average of $\mathbf{u}$ and $\mathbf{v}$) are used as the word embeddings
+ 
+
+
+## word2vec: the parameters
+::: {.callout-note appearance="simple" icon=false}
+As is usual in deep learning, we will train the model using gradient descent. We first collect all of the parameters, i.e., both the center vectors ($\mathbf{v}$) and the outside vectors ($\mathbf{u}$) of all words, in a single vector $\Theta$.
+:::
+
+:::{.small-text}
+$$
+\Theta = \begin{bmatrix}
+           \mathbf{v}_{aardvark^1} \\  \mathbf{v}_{aardvark^2} \\  \vdots \\  \mathbf{v}_{aardvark^d} \\  \mathbf{v}_{zebra^1} \\  \mathbf{v}_{zebra^2 }\\  \vdots \\ \mathbf{v}_{zebra^d }\\   \mathbf{u}_{aardvark^1} \\ \mathbf{u}_{aardvark^2} \\ \vdots \\ \mathbf{u}_{aardvark^d} \\   \vdots \\ \mathbf{u}_{zebra^1} \\ \mathbf{u}_{zebra^2} \\ \vdots \\  \mathbf{u}_{zebra^d}
+          \end{bmatrix}
+\in \mathbb{R}^{2dV}
+$$
+:::
+
+::: {.small-text}
+There is a $d$-dimensional vector for each of the $V$ words, and each word is represented twice (as center and as outside word). All of this is flattened into a $2dV \times 1$ vector $\Theta$, which contains the columns of $\mathbf{W}$ and the rows of $\mathbf{U}$.
+For example, with $V=100{,}000$ and $d=300$ there are $60$ million parameters.
+:::
+
+* All together, the parameters $\theta$ we will try to optimize are the concatenated center and outside $d$-vectors
+
 
 ## Goal of word2vec
 ::: {.callout-note appearance="simple" icon=false}
@@ -307,24 +369,11 @@ J(\Theta)=\prod_{(c,o)\in D} p(o\mid c;\Theta)
 $$
 * Our goal is to find the parameters $\Theta$ that maximize it: $\hat{\Theta}=\arg\max_{\Theta} J(\Theta)$
 
-## The score: how well do two words fit together?
-
-::: {.callout-note appearance="simple" icon=false}
-Everything in word2vec is built on one number: the **score** of a (center word, outside word) pair is the dot product of their vectors
-:::
-
-$$
-s_{o,c}=\mathbf{u}_o^{T}\mathbf{v}_c=\sum_{i=1}^{d} u_{o,i}\,v_{c,i} = \Vert\mathbf{u}_o\Vert\,\Vert\mathbf{v}_c\Vert \cos\theta
-$$ {#eq-w2v-score}
-
-* **Large and positive** when the two vectors point in a similar direction: the words tend to occur together
-* **Near zero** when the vectors are unrelated (perpendicular)
-* **Negative** when they point in opposite directions: the words avoid each other
-* This is the cosine similarity from before, without the normalization. Unlike one-hot vectors, whose dot product is always 0 for different words, dense vectors can give graded scores.
 
 ## Defining a loss function
 
 * Rather than maximizing the objective function  $J(\Theta)$, it is more convenient to minimize the corresponding loss function
+* The loss function is thus the average of the negative logarithm of the objective function
 
 $$
 \ell(\Theta)=-\dfrac{1}{|D|} \log J(\Theta)= -\dfrac{1}{|D|} \sum_{(w,c)\in D} \log p(c|w,\Theta)
@@ -342,91 +391,38 @@ $$ {#eq-loss-per-word}
 * $T$: the total number of words in a large corpus (where individual words are repeated).
 :::
  
-## Two vectors per word
-::: {.callout-note appearance="simple" icon=false}
-Each word actually has two vector representations, both in $\mathbb{R}^d$
-:::
+## Gradient descent
 
-* $\mathbf{v}_c$ is the representation of a word when it is the center word of the window
-* $\mathbf{u}_o$ is the representation of a word when it is an outside (context) word of the center word
-* In this model the position of the context word in the window is not important: the same softmax is used for every offset $j$
-* After training, the vectors $\mathbf{v}$ (or the average of $\mathbf{u}$ and $\mathbf{v}$) are used as the word embeddings
- 
- 
-## word2vec: from one-hot vector to embedding
-::: {.callout-note appearance="simple" icon=false}
-The first layer is a lookup: multiplying the one-hot vector of the center word by the matrix $\mathbf{W}$ selects that word's vector.
-:::
-
-Let $\mathbf{x}_c \in \{0,1\}^{V}$ be the one-hot vector of the center word $c$ and let $\mathbf{W}\in\mathbb{R}^{d\times V}$ be a randomly initialized matrix whose columns are the center-word vectors. Then
+* We will update parameters to find good word vectors using gradient descent
 
 $$
-\mathbf{v}_c = \mathbf{W}\mathbf{x}_c
+\mathbf{\Theta}^{new} = \mathbf{\Theta}^{old} - \eta \nabla_{\theta}J(\mathbf{\Theta})
 $$
 
-$$
-\underbrace{\begin{bmatrix}
-  \ldots & \ldots & 0.2 & \ldots & \ldots \\
-  \ldots & \ldots & -1.4 & \ldots & \ldots \\
-  \ldots & \ldots & 0.3 & \ldots & \ldots \\
-  && \vdots && \\
-  \ldots & \ldots & 0.7 & \ldots & \ldots \\
-  \ldots & \ldots & 0.6 & \ldots & \ldots
-\end{bmatrix}}_{\mathbf{W}\;(d\times V)}
-\underbrace{\begin{bmatrix} 0\\ 0\\ 1\\ 0\\ 0 \end{bmatrix}}_{\mathbf{x}_c\;(V\times 1)}
-=
-\underbrace{\begin{bmatrix} 0.2\\ -1.4\\ 0.3\\ \vdots \\ 0.7 \\ 0.6 \end{bmatrix}}_{\mathbf{v}_c\;(d\times 1)}
-$$
-
-## word2vec: calculate the loss
-
-::: {.small-text}
-We have a second matrix $\mathbf{U}\in\mathbb{R}^{V\times d}$ whose *rows* are the outside-word vectors $\mathbf{u}_w^{T}$ (whereas the *columns* of $\mathbf{W}$ are the center-word vectors).
-Multiplying by $\mathbf{v}_c$ gives one score for every word in the vocabulary:
-:::
+* Equivalently, one parameter at a time
 
 $$
-\underbrace{\begin{bmatrix}
-  \mathbf{u}_1^{T} \\ \mathbf{u}_2^{T} \\ \mathbf{u}_3^{T} \\ \vdots \\ \mathbf{u}_{V}^{T}
-\end{bmatrix}}_{\mathbf{U}\;(V\times d)}
-\underbrace{\begin{bmatrix} 0.2\\ -1.4\\ 0.3\\ \vdots \\ 0.7 \\ 0.6 \end{bmatrix}}_{\mathbf{v}_c\;(d\times 1)}
-=
-\underbrace{\begin{bmatrix}
-  \mathbf{u}_1^{T}\mathbf{v}_c \\ \mathbf{u}_2^{T}\mathbf{v}_c \\ \mathbf{u}_3^{T}\mathbf{v}_c \\ \vdots \\ \mathbf{u}_{V}^{T}\mathbf{v}_c
-\end{bmatrix}}_{\text{scores}\;(V\times 1)}
+\theta_j^{new} = \theta_j^{old} - \eta\frac{\partial}{\partial \theta_j^{old}}J(\mathbf{\Theta})
 $$
 
-## word2vec: calculate the loss (2)
-
-::: {.callout-note appearance="simple" icon=false}
-To calculate the loss, we apply the softmax to the scores $\mathbf{U}\mathbf{v}_c$ and compare the result to the *truth* vector $\mathbf{y}$, a one-hot vector that marks the word that really occurred in the context.
-:::
-
-$$
-\text{softmax}(\mathbf{U}\mathbf{v}_c) =
-\begin{bmatrix} p_1\\ p_2\\ p_3\\ \vdots \\ p_{V-1} \\ p_{V} \end{bmatrix},
-\qquad p_w = p(w \mid c)
-$$
-
-If the truth vector has a one at position $o$, the loss for this example is $-\log p_o$ (the cross-entropy between $\mathbf{y}$ and the predicted distribution). It is small when the model gives the true outside word a probability near 1.
+* We perform this update iteratively until a stopping criterion is reached
+* Usually mini batch / stochastic gradient descent
 
 
-## word2vec: the parameters
-::: {.callout-note appearance="simple" icon=false}
-As is usual in deep learning, we will train the model using gradient descent. We first collect all of the parameters, i.e., both the center vectors ($\mathbf{v}$) and the outside vectors ($\mathbf{u}$) of all words, in a single vector $\Theta$.
-:::
+## Calculations
 
-$$
-\Theta = \begin{bmatrix}
-           \mathbf{v}_{aardvark} \\ \vdots \\  \mathbf{v}_{zebra} \\  \mathbf{u}_{aardvark} \\ \vdots \\  \mathbf{u}_{zebra}
-          \end{bmatrix}
-\in \mathbb{R}^{2dV}
-$$
+```{python}
+#| echo: false
+#| fig-align: center
+plot_word2vec_matrices()
+plt.plot()
+```
 
-::: {.small-text}
-There is a $d$-dimensional vector for each of the $V$ words, and each word is represented twice (as center and as outside word). All of this is flattened into a $2dV \times 1$ vector $\Theta$, which contains the columns of $\mathbf{W}$ and the rows of $\mathbf{U}$.
-For example, with $V=100{,}000$ and $d=300$ there are $60$ million parameters.
-:::
+* The only parameters of the model are he outside and center word vectors
+* for a given center word $v_j$, we calculate the probabilities for all of the outside words
+* We compare these with the actual outside words of $v_j$ to get a loss.
+
+
 
 
 ## gradient descent
@@ -543,16 +539,20 @@ The plus sign appears because the loss is $-\log p(o\mid c)$, so its gradient is
 
 
 ## word2vec: scaling up
-![](./img/softmax-classifier.png){width=40% fig-align="center"}
 
 * The softmax is very expensive: to compute and normalize one probability we need the score of **every** one of the $V$ words in the vocabulary, at every training step.
 
-## word2vec: scaling up
-::: {.callout-note appearance="simple" icon=false}
-  word2vec therefore is trained to discriminate the real target words $w_t$ from $k$ imaginary (noise) words $\tilde{w}$, in the same context.
-:::
 
-![](./img/noise-classifier.png){width=40% fig-align="center"}
+$$
+P(o\mid c) = \frac{\exp(\mathbf{u}_o^T\mathbf{v}_c)}{\sum_{w\in V} \exp (\mathbf{u}_w^T\mathbf{v}_c)}
+$$
+
+* Therefore, the word2vec algorithm used [negative sampling]{.emph}
+* Basic idea: train binary logistic regression to differentiate true pairs of center/context words against a sampling of noise (negative) pairs
+* To get noise pairs, combine the actual center word with random other words
+
+
+
 
 ## Negative sampling {#negsample}
 
@@ -575,8 +575,8 @@ $$
 
 ## Negative sampling (2)
 
-- The probability $p(Z=1\mid c,o;\Theta)$ can be defined using the sigmoid function $\sigma(x) = \dfrac{1}{1+e^{-x}}$ applied to the same score as before:
-- Recall $\mathbf{u}_o^{T}\mathbf{v}_c$ (c.f. @eq-w2v-score), the score of each pair of words
+- For negative sample, we do not use the softmax function, instead we use the [sigmoid function]{.emph} 
+- That is, the probability $p(Z=1\mid c,o;\Theta)$ is defined using the [sigmoid function]{.emph} 
 $$
 p(Z=1\mid c,o;\Theta) = \sigma(\mathbf{u}_o^{T}\mathbf{v}_c) = \dfrac{1}{1 + e^{-\mathbf{u}_o^{T}\mathbf{v}_c}}
 $$
@@ -598,6 +598,8 @@ $$
  \prod_{(c,\tilde{o})\in D^{\prime}}p(Z=0\mid c,\tilde{o};\Theta) \\
 &= \arg\max_{\Theta} \sum_{(c,o)\in D}\log p(Z=1\mid c,o;\Theta)
  + \sum_{(c,\tilde{o})\in D^{\prime}} \log \bigl(1- p(Z=1\mid c,\tilde{o};\Theta)\bigr) \\
+ &= \arg\max_{\Theta} \sum_{(c,o)\in D}\sigma(\mathbf{u}_o^{T}\mathbf{v}_c)
+ + \sum_{(c,\tilde{o})\in D^{\prime}} \log \bigl(1- \sigma(\mathbf{u}_o^{T}\mathbf{v}_c)\bigr) \\
 &= \arg\max_{\Theta} \sum_{(c,o)\in D}\log \sigma(\mathbf{u}_o^{T}\mathbf{v}_c)
  + \sum_{(c,\tilde{o})\in D^{\prime}} \log \sigma(-\mathbf{u}_{\tilde{o}}^{T}\mathbf{v}_c)
 \end{align*}
@@ -901,10 +903,11 @@ Example tokenization from the OpenAI tokenizer
 - Gage P (1994) [A New Algorithm for Data Compression](https://drdobbs.com/a-new-algorithm-for-data-compression/184402829). C Users Journal 12(2)
 - Goldberg Y, Levy O (2014) [word2vec Explained: deriving Mikolov et al.'s negative-sampling word-embedding method](https://arxiv.org/abs/1402.3722). arXiv:1402.3722
 - Kozma L, Voderholzer J (2024) [Theoretical Analysis of Byte-Pair Encoding](https://arxiv.org/abs/2411.08671). arXiv:2411.08671
-- Mikolov T, Chen K, Corrado G, Dean J (2013) [Efficient Estimation of Word Representations in Vector Space](https://arxiv.org/abs/1301.3781). arXiv:1301.3781
+- Mikolov T, et al. (2013) [Efficient Estimation of Word Representations in Vector Space](https://arxiv.org/abs/1301.3781). arXiv:1301.3781
 - Mikolov T, Sutskever I, Chen K, Corrado G, Dean J (2013) [Distributed representations of words and phrases and their compositionality](https://arxiv.org/abs/1310.4546). NeurIPS 26
 - Mikolov T, Yih W, Zweig G (2013) [Linguistic Regularities in Continuous Space Word Representations](https://aclanthology.org/N13-1090/). NAACL 2013
 - Ravanmehr V, et al. (2021) Supervised learning with word embeddings derived from PubMed captures latent knowledge about protein kinases and cancer. NAR Genom Bioinform 3:lqab113
 - Sennrich R, Haddow B, Birch A (2016) [Neural Machine Translation of Rare Words with Subword Units](https://aclanthology.org/P16-1162/). ACL 2016
 - Alammar J, [The Illustrated Word2vec](https://jalammar.github.io/illustrated-word2vec/)
+- [Stanford CS224N: NLP with Deep Learning | Spring 2024](https://www.youtube.com/watch?v=DzpHeXVSC5I)
 :::

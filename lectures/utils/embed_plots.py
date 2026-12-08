@@ -1,7 +1,7 @@
 import matplotlib.pyplot as plt
 from matplotlib.patches import Circle
 import numpy as np
-from matplotlib.patches import FancyBboxPatch, Rectangle   
+from matplotlib.patches import FancyBboxPatch, Rectangle, FancyArrowPatch
 
 GRAY = "#7F8C8D"    
 BLUE = "#4472C4"
@@ -305,3 +305,136 @@ def token_embeddings(sentence="I love to code.",
             bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="none"))
 
     plt.tight_layout()
+
+
+
+
+
+def plot_skipgram(sentence="So long and thanks for all the fish",
+                  center="thanks", window=2, outfile=None):
+    """Illustrate the skip-gram model: the center word predicts its context words."""
+    words = sentence.split()
+    c = words.index(center)
+    n = len(words)
+
+    CENTER_COLOR, CONTEXT_COLOR, OTHER_COLOR = "orange", "lightblue", "lightgrey"
+    box_w, box_h, gap = 1.3, 0.7, 0.35
+    step = box_w + gap
+    xs = [i * step for i in range(n)]            # left edge of each box
+    mid = lambda i: xs[i] + box_w / 2            # horizontal center of box i
+
+    fig, ax = plt.subplots(figsize=(13, 5))
+
+    # word boxes
+    for i, w in enumerate(words):
+        if i == c:
+            color = CENTER_COLOR
+        elif abs(i - c) <= window:
+            color = CONTEXT_COLOR
+        else:
+            color = OTHER_COLOR
+        ax.add_patch(plt.Rectangle((xs[i], 0), box_w, box_h, facecolor=color,
+                                   edgecolor="black", linewidth=1.5, zorder=2))
+        ax.text(mid(i), box_h / 2, w, ha="center", va="center",
+                fontsize=14, zorder=3)
+
+    # arrows from the center word to each context word, with probability labels
+    for offset in range(-window, window + 1):
+        j = c + offset
+        if offset == 0 or not 0 <= j < n:
+            continue
+        sign = "+" if offset > 0 else "-"
+        label = rf"$P(w_{{t{sign}{abs(offset)}}}\,|\,w_t)$"
+
+        # farther words get a bigger arc so the labels don't collide;
+        # the sign makes every arc bow upward
+        rad = -0.25 * abs(offset) * (1 if offset > 0 else -1)
+        ax.add_patch(FancyArrowPatch((mid(c), box_h), (mid(j), box_h),
+                                     connectionstyle=f"arc3,rad={rad}",
+                                     arrowstyle="-|>", mutation_scale=18,
+                                     linewidth=1.8, color="dimgray", zorder=1))
+
+        # put the label at the apex of the arc
+        x0, x1 = mid(c), mid(j)
+        apex_y = box_h + abs(rad) * abs(x1 - x0) / 2
+        ax.text((x0 + x1) / 2, apex_y + 0.12, label, ha="center", va="bottom",
+                fontsize=13,
+                bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
+
+    ax.set_xlim(-0.3, xs[-1] + box_w + 0.3)
+    ax.set_ylim(-0.4, box_h + 2.6)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    ax.set_title(f"Skip-gram model (window size {window}), center word: “{center}”",
+                 fontsize=15)
+    fig.tight_layout()
+    return fig, ax
+
+import matplotlib.pyplot as plt
+
+
+def _bracketed_dots(ax, x0, y0, n_rows, n_cols, dx=0.28, dy=0.42, pad=0.2, tick=0.12):
+    """Draw an n_rows x n_cols grid of dots inside [ ] brackets.
+    (x0, y0) is the top-left dot. Returns (x_center, y_bottom) for labels."""
+    xs = [x0 + j * dx for j in range(n_cols)]
+    ys = [y0 - i * dy for i in range(n_rows)]
+    ax.scatter([x for _ in ys for x in xs], [y for y in ys for _ in xs],
+               s=28, color="black", zorder=3)
+
+    left, right = xs[0] - pad, xs[-1] + pad
+    top, bottom = ys[0] + pad, ys[-1] - pad
+    kw = dict(color="black", linewidth=1.6)
+    ax.plot([left + tick, left, left, left + tick], [top, top, bottom, bottom], **kw)
+    ax.plot([right - tick, right, right, right - tick], [top, top, bottom, bottom], **kw)
+    return (left + right) / 2, bottom
+
+
+def plot_word2vec_matrices(n_vocab=6, n_dim=5, center_idx="j", outfile=None):
+    """Word2vec parameters (U outside, V center) and the computation
+    softmax(U . v_c^T) as a matrix/vector diagram."""
+    fig, ax = plt.subplots(figsize=(11, 4.6))
+    top_y = 0.0
+
+    # --- parameters -----------------------------------------------------
+    cx, by = _bracketed_dots(ax, 0.0, top_y, n_vocab, n_dim)
+    ax.text(cx, by - 0.35, r"$U$", ha="center", va="top", fontsize=15, style="italic")
+    ax.text(cx, by - 0.95, "outside", ha="center", va="top", fontsize=14)
+
+    cx, by = _bracketed_dots(ax, 2.2, top_y, n_vocab, n_dim)
+    ax.text(cx, by - 0.35, r"$V$", ha="center", va="top", fontsize=15, style="italic")
+    ax.text(cx, by - 0.95, "center", ha="center", va="top", fontsize=14)
+
+    # --- ellipsis ---------------------------------------------------------
+    ax.text(4.25, top_y - 1.0, "...", ha="center", va="center",
+            fontsize=20, fontweight="bold")
+
+    # --- computations -----------------------------------------------------
+    cx, by = _bracketed_dots(ax, 6.0, top_y, n_vocab, 1)
+    ax.text(cx, by - 0.35, rf"$U \cdot v_{{{center_idx}}}^T$",
+            ha="center", va="top", fontsize=15)
+    ax.text(cx, by - 0.95, "dot product", ha="center", va="top", fontsize=14)
+
+    cx, by = _bracketed_dots(ax, 7.9, top_y, n_vocab, 1)
+    ax.text(cx, by - 0.35, rf"softmax$(U \cdot v_{{{center_idx}}}^T)$",
+            ha="center", va="top", fontsize=15)
+    ax.text(cx, by - 0.95, "probabilities", ha="center", va="top", fontsize=14)
+
+    # --- headings ---------------------------------------------------------
+    ax.text(-0.5, top_y + 0.9, "Word2vec parameters", fontsize=19,
+            fontweight="bold", color="teal", va="bottom")
+    ax.text(4.25, top_y + 0.9, "...", fontsize=19, fontweight="bold",
+            color="teal", va="bottom", ha="center")
+    ax.text(5.6, top_y + 0.9, "and computations", fontsize=19,
+            fontweight="bold", color="teal", va="bottom")
+
+    ax.set_xlim(-0.7, 9.6)
+    ax.set_ylim(top_y - n_vocab * 0.42 - 2.0, top_y + 1.5)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    fig.tight_layout()
+    if outfile:
+        fig.savefig(outfile, dpi=150)
+    return fig, ax
+
+
+
