@@ -66,7 +66,7 @@ plt.plot()
 ```
 
 - The skip-gram model assumes that a word can be used to generate its surrounding words in a text sequence. 
-- Here, “the”, “man”, “loves”, “his”, "dog" is a text window of five words and the center word is "loves" 
+- For instance, “the”, “man”, “loves”, “his”, "dog" is a text window of five words and the center word is "loves" 
 
 ## skipgram
 
@@ -95,7 +95,7 @@ $$
 **Skip-grams** are generalizations of **n-grams** in which we are allowed to skip words, so that the components occur within a specified total number of skipped words.
 :::
 
-* An n-gram is a strictly consecutive subsequence of length $n$ of a sequence of tokens $w_1,\ldots, w_m$.
+* An n-gram is a strictly consecutive subsequence of length $n$ of a sequence of tokens $w_1,\ldots, w_n$.
 * A $k$-skip-$n$-gram is a length-$n$ subsequence in which a total of at most $k$ words are skipped.
 * $k$: the allowance of skipped words (summed over all gaps).
 * $n$: the number of words in the extracted subsequence.
