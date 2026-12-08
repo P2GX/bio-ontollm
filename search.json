@@ -1772,28 +1772,28 @@
     "href": "lectures/mgsa.html#mcmc-run-with-start-position-x_00-d10",
     "title": "Approaches to biomedical knowledge",
     "section": "MCMC: Run with start position \\(x_0=0\\), \\(d=10\\)",
-    "text": "MCMC: Run with start position \\(x_0=0\\), \\(d=10\\)\n\n\nAcceptance rate: 32.48%\n\n\n\n\n\n\n\n\n\n\n\nTop panel (“trace”): The value \\(x_t\\) at each iteration\nAcceptance rate of about 33% is considered optimal"
+    "text": "MCMC: Run with start position \\(x_0=0\\), \\(d=10\\)\n\n\nAcceptance rate: 32.04%\n\n\n\n\n\n\n\n\n\n\n\nTop panel (“trace”): The value \\(x_t\\) at each iteration\nAcceptance rate of about 33% is considered optimal"
   },
   {
     "objectID": "lectures/mgsa.html#mcmc-run-with-start-position-x_00-d0.1",
     "href": "lectures/mgsa.html#mcmc-run-with-start-position-x_00-d0.1",
     "title": "Approaches to biomedical knowledge",
     "section": "MCMC: Run with start position \\(x_0=0\\), \\(d=0.1\\)",
-    "text": "MCMC: Run with start position \\(x_0=0\\), \\(d=0.1\\)\n\n\nAcceptance rate: 99.12%\n\n\n\n\n\n\n\n\n\n\n\nVery small proposal width, so that we have not reached true distribution for much of the run\nVery high acceptance rate\nThe chain has not (yet) explored the entire space"
+    "text": "MCMC: Run with start position \\(x_0=0\\), \\(d=0.1\\)\n\n\nAcceptance rate: 99.18%\n\n\n\n\n\n\n\n\n\n\n\nVery small proposal width, so that we have not reached true distribution for much of the run\nVery high acceptance rate\nThe chain has not (yet) explored the entire space"
   },
   {
     "objectID": "lectures/mgsa.html#mcmc-run-with-start-position-x_00-d100",
     "href": "lectures/mgsa.html#mcmc-run-with-start-position-x_00-d100",
     "title": "Approaches to biomedical knowledge",
     "section": "MCMC: Run with start position \\(x_0=0\\), \\(d=100\\)",
-    "text": "MCMC: Run with start position \\(x_0=0\\), \\(d=100\\)\n\n\nAcceptance rate: 3.28%\n\n\n\n\n\n\n\n\n\n\n\nVery large proposal width\nThe chain often proposes values very far away from the true value, so there is a Very low acceptance rate"
+    "text": "MCMC: Run with start position \\(x_0=0\\), \\(d=100\\)\n\n\nAcceptance rate: 3.02%\n\n\n\n\n\n\n\n\n\n\n\nVery large proposal width\nThe chain often proposes values very far away from the true value, so there is a Very low acceptance rate"
   },
   {
     "objectID": "lectures/mgsa.html#mcmc-run-with-start-position-x_0-1000-d10",
     "href": "lectures/mgsa.html#mcmc-run-with-start-position-x_0-1000-d10",
     "title": "Approaches to biomedical knowledge",
     "section": "MCMC: Run with start position \\(x_0=-1000\\), \\(d=10\\)",
-    "text": "MCMC: Run with start position \\(x_0=-1000\\), \\(d=10\\)\n\n\nAcceptance rate: 34.32%\n\n\n\n\n\n\n\n\n\n\n\nWe start very far away from the true distribution\nIt takes the chain about 1000 iterations, but it does seem to reach the true distribution\nThe chain has a dependency on the starting distribution"
+    "text": "MCMC: Run with start position \\(x_0=-1000\\), \\(d=10\\)\n\n\nAcceptance rate: 34.68%\n\n\n\n\n\n\n\n\n\n\n\nWe start very far away from the true distribution\nIt takes the chain about 1000 iterations, but it does seem to reach the true distribution\nThe chain has a dependency on the starting distribution"
   },
   {
     "objectID": "lectures/mgsa.html#mcmc-wrap-up",
@@ -3557,7 +3557,7 @@
     "href": "lectures/embeddings.html#skipgram",
     "title": "Approaches to biomedical knowledge",
     "section": "skipgram",
-    "text": "skipgram\n\n\n\nn-gram model\n\n\nIn the fields of computational linguistics, an n-gram is a contiguous sequence of n words (or other items) from a given sample of text or speech.\n\n\n\n\n\n\n\n\n\n\n\n\n\nThe skip-gram model assumes that a word can be used to generate its surrounding words in a text sequence.\nHere, “the”, “man”, “loves”, “his”, “dog” is a text window of five words and the center word is “loves”"
+    "text": "skipgram\n\n\n\nn-gram model\n\n\nIn the fields of computational linguistics, an n-gram is a contiguous sequence of n words (or other items) from a given sample of text or speech.\n\n\n\n\n\n\n\n\n\n\n\n\n\nThe skip-gram model assumes that a word can be used to generate its surrounding words in a text sequence.\nFor instance, “the”, “man”, “loves”, “his”, “dog” is a text window of five words and the center word is “loves”"
   },
   {
     "objectID": "lectures/embeddings.html#skipgram-1",
@@ -3571,7 +3571,7 @@
     "href": "lectures/embeddings.html#skip-gram-model",
     "title": "Approaches to biomedical knowledge",
     "section": "Skip-gram model",
-    "text": "Skip-gram model\n\n\n\nSkip-grams are generalizations of n-grams in which we are allowed to skip words, so that the components occur within a specified total number of skipped words.\n\n\n\n\nAn n-gram is a strictly consecutive subsequence of length \\(n\\) of a sequence of tokens \\(w_1,\\ldots, w_m\\).\nA \\(k\\)-skip-\\(n\\)-gram is a length-\\(n\\) subsequence in which a total of at most \\(k\\) words are skipped.\n\\(k\\): the allowance of skipped words (summed over all gaps).\n\\(n\\): the number of words in the extracted subsequence.\nFor instance, a \\(1\\)-skip \\(4\\)-gram is\n\na sequence of 4 words from the text, in order,\nwith at most 1 word skipped in total (\\(k = 1\\))."
+    "text": "Skip-gram model\n\n\n\nSkip-grams are generalizations of n-grams in which we are allowed to skip words, so that the components occur within a specified total number of skipped words.\n\n\n\n\nAn n-gram is a strictly consecutive subsequence of length \\(n\\) of a sequence of tokens \\(w_1,\\ldots, w_n\\).\nA \\(k\\)-skip-\\(n\\)-gram is a length-\\(n\\) subsequence in which a total of at most \\(k\\) words are skipped.\n\\(k\\): the allowance of skipped words (summed over all gaps).\n\\(n\\): the number of words in the extracted subsequence.\nFor instance, a \\(1\\)-skip \\(4\\)-gram is\n\na sequence of 4 words from the text, in order,\nwith at most 1 word skipped in total (\\(k = 1\\))."
   },
   {
     "objectID": "lectures/embeddings.html#skip-gram-model-2",
