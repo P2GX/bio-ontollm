@@ -82,7 +82,7 @@ This lecture provides an introduction to the transformer architecture with a foc
 - Transforms raw text (sequence of words) into smaller parts called tokens. 
 - Tokens can be characters, parts of words, or full words
 - Tokens are mapped into indices (token IDs) to be used as input to the neural network
-- The embedding layer ttransforms the tokens into "meaningful" vector representations
+- The embedding layer transforms the tokens into "meaningful" vector representations
 :::
 
 
@@ -170,8 +170,9 @@ $$
 ### Positional encoding
 - The attention mechanism has no built-in concept of order 
 - Transformers do not process input one token at a time (as do RNNs)
-- The attention mechanis treats each data point as independent of the others. 
+- The attention mechanism treats each data point as independent of the others. 
 - Positional encodings encode position information directly into the input embeddings 
+- This is realized by encoding positions via vectors of the same dimensionality of the embedding vector space
 :::
 
 
@@ -179,7 +180,7 @@ $$
 ## Positional Encodings: RNNs vs Encoders 
 
 
-- Recurrent neural networks process one token at a time (serial), which transformer-based encoders process an entire sequence of tokens at once (parallel).
+- Recurrent neural networks process one token at a time (serial), while transformer-based encoders process an entire sequence of tokens at once (parallel).
 - Positional encodings are needed for the encoder to keep track of the relative and absolute positions of tokens
 
 ![RNN vs Encoder](img/rnn_vs_transformer.svg){#fig-rnn-vs-transform width=80% fig-align="center"}
@@ -208,7 +209,7 @@ Vaswani A et al. (2017) [Attention Is All You Need. arXiv 1706.03762](https://ar
 
 ## Positional information
 
-- Self-attention computes $\mathbf{QK}^T$ purely from token content (embeddings) — swapping two input tokens just swaps the corresponding outputs, with no other change. This property is called permutation equivariance.
+- As well shall see, self-attention computes $\mathbf{QK}^T$ purely from token content (embeddings) — swapping two input tokens just swaps the corresponding outputs, with no other change. This property is called permutation equivariance.
 - Consequence: without extra information, "I am an automaton" and "automaton an am I" would produce identical (permuted) attention patterns — word order carries no signal.
 - Positional encodings break this symmetry by injecting position-dependent information into each token's representation before attention is computed.
 
@@ -224,10 +225,10 @@ $$
 
 - where:
     - $i$ is the position index (Position in the input text)
-    - $j$ is the dimension index (Position in the positional vector)
+    - $j$ is the dimension index (index in the positional vector)
     - $d$ is the dimensionality (Length of positional vector - which must be the same as that of the word embedding)
 - Both the sine and the cosine dimensions for $j$ use the same frequency $\omega_{j} = (\frac{1}{10000})^{2j/d}$
-
+- $n$ is set to 10,000 in the original transformer paper
 
 
 ## Understanding the PE Matrix
@@ -264,8 +265,8 @@ $$
 - The embedding dimension $d$ is set to 4 in this example but is generally much larger (e.g., 768 for BERT)
 
 ::: {.small-text}
-- At $i=0$ (smallest wavelength): the exponent $2i/d = 0$, so the denominator is $n^0 = 1$ regardless of $n$ — the wave oscillates fastest.
-- At $i = d/2$ (largest wavelength): the exponent $2i/d = 1$, so the denominator is $n^1 = n=10000$. The wave oscillates slowest.
+- At $j=0$ (smallest wavelength): the exponent $2j/d = 0$, so the denominator is $n^0 = 1$ regardless of $n$ — the wave oscillates fastest.
+- At $j = d/2$ (largest wavelength): the exponent $2j/d = 1$, so the denominator is $n^1 = n=10000$. The wave oscillates slowest.
 :::
 
 ## Understanding the PE Matrix
@@ -311,30 +312,24 @@ To prove this, recall the  Angle Addition Formulas that specify how to compute t
 - $sin(\alpha + \beta) = \sin(\alpha)\cos(\beta)+\cos(\alpha)\sin(\beta)$
 - $cos(\alpha + \beta) = \cos(\alpha)\cos(\beta)-\sin(\alpha)\sin(\beta)$
 
-To prove that $PE_{pos+k}$ is a linear transformation of $PE_{pos}$, we need to show that there exists a fixed matrix $M_k$ (that only depends on the offset $k$, not the position $pos$) such that:
-$$PE_{pos+k} = M_k \cdot PE_{pos}$$
+To prove that $PE_{pos+\Delta k}$ is a linear transformation of $PE_{pos}$, we need to show that there exists a fixed matrix $M_k$ (that only depends on the offset $\Delta k$, not the position $pos$) such that:
+$$PE_{pos+\Delta k} = M_{\Delta k} \cdot PE_{pos}$$
 
 ## Properties of the Positional Encoding (2)
 
-::: {.small-text}
-- For any dimension $i$, the positional encoding is a pair of $(\sin, \cos)$ values. Let's define $\omega_i = \frac{1}{10000^{2i/d_{model}}}$ to simplify the notation.The encoding at position $pos$ is:
-- Our goal is to show that $\sin(\omega_i(pos +k))$ and $\cos(\omega_i(pos +k))$ can be rewritten purely in terms of 
-$\sin(\omega_i\cdot pos))$, $\cos(\omega_i\cdot pos))$, and constants depending only on $k$, allowing us to express the operation in
-terms of a matrix multiplication (in the following form
-$$
-\begin{bmatrix} \sin(\omega_i \cdot pos) \\ \cos(\omega_i \cdot pos) \end{bmatrix}
-$$
-:::
-We want to find the encoding at $pos + k$:
 
-$$\sin(\omega_i(pos + k)) = \sin(\omega_i \cdot pos + \omega_i \cdot k)$$$$\cos(\omega_i(pos + k)) = \cos(\omega_i \cdot pos + \omega_i \cdot k)$$
+- For any dimension $j$, the positional encoding is a pair of $(\sin, \cos)$ values. Let's define $\omega_j = \frac{1}{10000^{2j/d_{model}}}$ to simplify the notation.
 
-Plugging into the Angle Addition Formulas:
+* We want to find the encoding at $pos + \Delta k$:
+
+$$\sin(\omega_j(pos + \Delta k)) = \sin(\omega_j \cdot pos + \omega_j \cdot \Delta k)$$$$\cos(\omega_j(pos + \Delta k)) = \cos(\omega_j \cdot pos + \omega_j \cdot \Delta k)$$
+
+* Plugging into the Angle Addition Formulas:
 
 $$
 \begin{align}
-\sin(\omega_i \cdot pos + \omega_i \cdot k) &= \sin(\omega_i \cdot pos)\cos(\omega_i \cdot k) + \cos(\omega_i \cdot pos)\sin(\omega_i \cdot k)\\
-\cos(\omega_i \cdot pos + \omega_i \cdot k) &= \cos(\omega_i \cdot pos)\cos(\omega_i \cdot k) - \sin(\omega_i \cdot pos)\sin(\omega_i \cdot k)
+\sin(\omega_j \cdot pos + \omega_j \cdot \Delta k) &= \sin(\omega_j \cdot pos)\cos(\omega_j \cdot \Delta k) + \cos(\omega_j \cdot pos)\sin(\omega_j \cdot \Delta k)\\
+\cos(\omega_j \cdot pos + \omega_j \cdot \Delta k) &= \cos(\omega_j \cdot pos)\cos(\omega_j \cdot \Delta k) - \sin(\omega_j \cdot pos)\sin(\omega_j \cdot \Delta k)
 \end{align}
 $$
 
@@ -342,20 +337,22 @@ $$
 
 ## Properties of the Positional Encoding (3)
 
-- Notice that the terms $\cos(\omega_i \cdot k)$ and $\sin(\omega_i \cdot k)$ are constants once we pick a fixed distance $k$. 
+- Notice that the terms $\cos(\omega_j \cdot \Delta k)$ and $\sin(\omega_j \cdot \Delta k)$ are constants once we pick a fixed distance $k$. 
 - We can rewrite the equations above as a matrix multiplication:
 $$
 \begin{align}
-\begin{bmatrix} \sin(\omega_i(pos+k)) \\ \cos(\omega_i(pos+k)) \end{bmatrix} &= \begin{bmatrix} \cos(\omega_i k) & \sin(\omega_i k) \\ -\sin(\omega_i k) & \cos(\omega_i k) \end{bmatrix} \begin{bmatrix} \sin(\omega_i pos) \\ \cos(\omega_i pos) \end{bmatrix}\\
-&= \begin{bmatrix}\cos(\omega_i k) \sin(\omega_i pos) +\sin(\omega_i k)  \cos(\omega_i pos)\\
--\sin(\omega_i k)\sin(\omega_i pos) +\cos(\omega_i k)\cos(\omega_i pos) 
+\begin{bmatrix} \sin(\omega_j(pos+\Delta k)) \\ \cos(\omega_j(pos+\Delta k)) \end{bmatrix} &= \begin{bmatrix} \cos(\omega_j \Delta k) & \sin(\omega_j \Delta k) 
+\\ -\sin(\omega_j \Delta k) & \cos(\omega_j \Delta k) \end{bmatrix} 
+\begin{bmatrix} \sin(\omega_j pos) \\ \cos(\omega_j pos) \end{bmatrix}\\
+&= \begin{bmatrix}\cos(\omega_j \Delta k) \sin(\omega_j pos) +\sin(\omega_j \Delta k)  \cos(\omega_j pos)\\
+-\sin(\omega_j \Delta k)\sin(\omega_j pos) +\cos(\omega_j \Delta k)\cos(\omega_j pos) 
 \end{bmatrix}
 \end{align}
 $$
 
-- Define $M_k = \begin{bmatrix} \cos(\omega_i k) & \sin(\omega_i k) \\ -\sin(\omega_i k) & \cos(\omega_i k) \end{bmatrix}$, so that $PE_{pos+k} = M_k \cdot PE_{pos}$.
-- $M_k$ is a **rotation matrix**: $\det(M_k) = \cos^2(\omega_i k) + \sin^2(\omega_i k) = 1$, and $M_k M_k^\top = I$, so $M_k$ is orthogonal with determinant 1.
-- Crucially, $M_k$ depends only on the offset $k$ (and frequency $\omega_i$) — and not on the absolute position $pos$.
+- Define $M_{\Delta k} = \begin{bmatrix} \cos(\omega_j \Delta k) & \sin(\omega_j \Delta k \\ -\sin(\omega_j \Delta k) & \cos(\omega_j \Delta k) \end{bmatrix}$, so that $PE_{pos+k} = M_k \cdot PE_{pos}$.
+- $M_{\Delta k}$ is a **rotation matrix**: $\det(M_{\Delta k}) = \cos^2(\omega_j \Delta k) + \sin^2(\omega_j \Delta k) = 1$, and $M_{\Delta k} M_{\Delta k}^\top = I$, so $M_{\Delta k}$ is orthogonal with determinant 1.
+- Crucially, $M_{\Delta k}$ depends only on the offset $\Delta k$ (and frequency $\omega_j$) — and not on the absolute position $pos$.
 
 ## PE Encodings: Review
 
@@ -376,7 +373,6 @@ image: https://github.com/hkproj/bert-from-scratch
 - Because of the way these waves overlap, the dot product between the encodings of two tokens decays as the distance between them increases
 - When we add the positional vector ($P$) to the word embedding ($E$), the resulting vector is $X = E + P$.
 - When the attention mechanism calculates the dot product between a Query ($Q$) and a Key ($K$) a combination of semantics (word embeddings) and location (positional encodings) is taken into account.
-- To gain intuition, let's ignore the weight matrices $W_Q$ and $W_K$ for now.
 
 ## Distance (2)
 
@@ -397,7 +393,7 @@ This results in four distinct terms
 ## How the Model Separates "Meaning" from "Distance"?
 
 - __High Dimensionality__: In a 512 or 1024-dimensional space, there is a lot of "room." 
-- The model the model has room to partially separate certain dimensions primarily for semantic meaning and other dimensions primarily for positional signal.
+- The model has room to partially separate certain dimensions primarily for semantic meaning and other dimensions primarily for positional signal.
 
 
 - __Learned Projections__: The weight matrices ($W_Q, W_K, W_V$) act as filters.^[We will look closely at these matrices later on] Through training, the model learns to project the "summed" vector into a subspace where the positional information is amplified when it needs to know distance, and the semantic information is amplified when it needs to know meaning. 
@@ -422,7 +418,7 @@ $$(E_{v} + P_v) \cdot (E_{w} + P_w) \approx \underbrace{(E_{v} \cdot E_{w})}_{\t
 - Approach adopted by many major LLMs including Llama (Meta), PaLM (Google), and Mistral.^[Su (2024) RoFormer: : Enhanced transformer with Rotary Position Embedding. Neurocomput]
 :::
 ::: {.column width="60%"}
-![RoPE](img/RoPE.svg){#fig-rnn-vs-transform width=80% fig-align="center"}
+![](img/RoPE.svg){#fig-rnn-vs-transform width=80% fig-align="center"}
 :::
 ::::
 
@@ -471,10 +467,13 @@ $$(E_{v} + P_v) \cdot (E_{w} + P_w) \approx \underbrace{(E_{v} \cdot E_{w})}_{\t
 
 ::: {.mybox}
 **Attention**:
+
 - The transformer purely relies on the attention mechanism to capture the dependency among input tokens
-- Multihead attention applies multiple heads in parallels
+- Multi-head attention applies multiple heads in parallel
 - By splitting queries, keys, and values into smaller subspaces, different heads focus on distinct relationships, grammar rules, or word meanings simultaneously before combining the results
 :::
+
+* In this lecture, we will focus on the attention mechanism itself. In the next lecture, we will introduce multi-head attention.
 
 ## The Encoder: Attention
 
@@ -495,7 +494,7 @@ draw_encoder_compact(highlight='ffn')
 
 ::: {.column width="50%"}
 ### Core encoder block
-The transformer architecture is built around a core encoder block that processes sequential data three three principle components
+The transformer architecture is built around a core encoder block that processes sequential data with three principle components
 
 - A self-attention mechanism
 - Layer normalization
@@ -506,22 +505,24 @@ The transformer architecture is built around a core encoder block that processes
 
 # Self-attention: Key ideas
 
-* The input to the encoder layer can be represented by a matrix $\mathbf{X}$ with $n$ tokens and $d$ features ($n \times d$):
+*  The input to the encoder is a [sequence]{.emph} of tokens (derived from the words of a sentence) where each [token]{.emph}  is embedded into the same d-dimensional vector space. 
+* The input to the encoder layer can be represented by a matrix $\mathbf{X}$ where each row corresponds to one such embedded vector, with one row per token ($n$ tokens represented as embeddings with $d$ dimensions):
 $$
 \mathbf{X} = \begin{bmatrix} 
 x_{1,1} & x_{1,2} & \cdots & x_{1,d} \\
 x_{2,1} & x_{2,2} & \cdots & x_{2,d} \\
 \vdots & & \ddots & \vdots  \\
 x_{n,1} & x_{n,2} & \cdots & x_{n,d} \\
-\end{bmatrix}
+\end{bmatrix}^{(n \times d)}
 $$
 
 * Each row corresponds to the embedded representation of one token: $\mathbf{x}_{i} \in \mathbb{R}^d$
-* The self-attention mechanism transforms $\mathbf{X}$ through learned weight matrices $\mathbf{W}^{Q}$, $\mathbf{W}^{K}$, and $\mathbf{W}^{V} \in \mathbb{R}^{d \times d}$ to obtain the query, key, and value matrices:
 
 
 
 # Self-attention: Dimensionality Check
+
+* The self-attention mechanism transforms $\mathbf{X}$ through learned weight matrices $\mathbf{W}^{Q}$, $\mathbf{W}^{K}$, and $\mathbf{W}^{V} \in \mathbb{R}^{d \times d}$ to obtain the query, key, and value matrices:
 
 - An input sequence $\mathbf{X}$ is an $n \times d$ matrix ($n$ tokens, $d$ features).
 - Each row is a token (sum of embedding and positional matrix)
@@ -540,6 +541,8 @@ $$
 \underset{(n \times d)}{\mathbf{Q}} = \underset{(n \times d)}{\mathbf{X}} \times \underset{(d \times d)}{\mathbf{W}^{Q}}
 \quad\quad \text{(etc.)}
 $$
+
+
 
 ## Big picture: Attention
 
@@ -618,69 +621,6 @@ The Functional Roles: a useful intuition is that they act as two different "filt
 
 
 
-
-
-
-## The scaling factor
-
-- The scaling factor $\frac{1}{\sqrt{d_k}}$ is needed to keep the gradients in a good range
-- We will derive a simplified/intuitive explanation of why this tends to work
-- Assume  $q_1, q_2, \ldots, q_{d_k}, k_1,k_2,\ldots, k_{d_k}$ are mutually independent random variables, each with mean 0 and variance 1. with dimension $d_k=64$ 
-* Thus, $\mathbf{q}_i \perp \mathbf{k}_j$ (query and key are independent of each other): this implies that $\mathbb{E}[\mathbf{q}_i \mathbf{k}_j]=0$ and that $\mathbb{E}[\mathbf{q}_i^2 \mathbf{k}_j^2]=\mathbb{E}[\mathbf{q}_i^2]\mathbb{E}[\mathbf{k}_j^2]$
-
-
-::: {.tiny-credit}
-Derivation from [Vaswani A et al. (2017) Attention Is All You Need. arXiv 1706.03762](https://arxiv.org/abs/1706.03762)
-:::
-
-
-## Proof
-
-The dot product $q \cdot k$ for $d_k$ dimensions is defined as:
-
-$$
-S = \sum_{i=1}^{d_k} q_i k_i
-$$
-
-::: {tiny-credit}
-This is the same computation as a single entry  $\mathrm{score}_{i,j}$ 
-of the  $QK^T$ matrix — here we drop the token indices $i,j$
-since the variance argument holds for any single query–key pair.
-:::
-
-To find the variance of $S$, we first look at the variance of a single term $q_i k_i$:$$Var(q_i k_i) = E[(q_i k_i)^2] - (E[q_i k_i])^2$$Mean of the product: Since $q_i$ and $k_i$ are independent, $E[q_i k_i] = E[q_i]E[k_i] = 0 \cdot 0 = 0$.
-
-- Expected value of the square: $E[q_i^2 k_i^2] = E[q_i^2]E[k_i^2]$. Since $Var(X) = E[X^2] - (E[X])^2$, and $E[X]=0$, then $E[X^2] = Var(X) = 1$. 
-- Thus, $E[q_i^2 k_i^2] = 1 \cdot 1 = 1$.
-- Variance of one term: $Var(q_i k_i) = 1 - 0 = 1$.
-
-## Proof (2)
-
-**Why variance adds under independence.** For any two random variables $X, Y$:
-$$
-\text{Var}(X+Y) = \text{Var}(X) + \text{Var}(Y) + 2\,\text{Cov}(X,Y)
-$$
-The covariance term vanishes when $X$ and $Y$ are independent, since $\text{Cov}(X,Y) = \mathbb{E}[XY]-\mathbb{E}[X]\mathbb{E}[Y] = 0$ whenever $X \perp Y$. This extends to a sum of $d_k$ mutually independent terms: all cross-covariance terms vanish, leaving only the individual variances.
-
-- Because $q_1,\ldots,q_{d_k}$ and $k_1,\ldots,k_{d_k}$ are mutually independent (by assumption ), the products $q_m k_m$ for different $m$ are independent, and their covariances are all 0.
-- So the variance of the sum collapses to the sum of the variances:
-
-$$
-\text{Var}(S) = \text{Var}\left(\sum_{m=1}^{d_k} q_m k_m\right) = \sum_{m=1}^{d_k} \text{Var}(q_m k_m) = \sum_{m=1}^{d_k} 1 = d_k
-$$
-
-## Proof (3): Dividing by $\sqrt{d_k}$
-
-Recall the scaling rule for variance: for a constant $c$, $\text{Var}(cX) = c^2\,\text{Var}(X)$.
-
-- Applying this with $c = \dfrac{1}{\sqrt{d_k}}$ and $X = S$:
-
-$$
-\text{Var}\left(\frac{S}{\sqrt{d_k}}\right) = \left(\frac{1}{\sqrt{d_k}}\right)^2 \text{Var}(S) = \frac{1}{d_k}\cdot d_k = 1
-$$
-
-- So dividing the raw dot product by $\sqrt{d_k}$ (not $d_k$ itself) exactly restores unit variance, regardless of $d_k$.
-- This keeps the inputs to softmax in a stable range: without scaling, large-magnitude scores push softmax into extremely peaked (near one-hot) distributions, where gradients with respect to the inputs vanish almost everywhere — the "exploding/vanishing gradients" problem.
 
 
 
@@ -778,7 +718,7 @@ $$\underbrace{V}_{n \times d_v} = \underbrace{X}_{n \times d} \times \underbrace
 
 ## The Weighted Sum
 
-We take our $n \times n$ attention weights and multiply them by our $n \times d_v$ Values.
+- We take our $n \times n$ attention weights and multiply them by our $n \times d_v$ Values.
 
 $$\text{Output} = \underbrace{\text{Softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)}_{n \times n} \times \underbrace{V}_{n \times d_v}$$
 
@@ -787,6 +727,76 @@ To see what happens to Word 1, look at the first row of the multiplication:
 $$\text{Output}_1 = \alpha_{1,1}v_1 + \alpha_{1,2}v_2 + \dots + \alpha_{1,n}v_n$$   
 
 - The Final Output is a $n \times d_v$ matrix representing the context-aware version of each token.
+
+
+
+
+## The scaling factor
+
+::: {.mybox}
+Why do we scale the attention score by $\frac{1}{\sqrt{d_k}}$? 
+:::
+
+* The scaling factor $\frac{1}{\sqrt{d_k}}$ is needed to keep the gradients in a good range
+* We will derive a simplified/intuitive explanation of why this tends to work
+* Assume  $q_1, q_2, \ldots, q_{d_k}, k_1,k_2,\ldots, k_{d_k}$ are mutually independent random variables, each with mean 0 and variance 1. with dimension $d_k=64$ 
+* Thus, $\mathbf{q}_i \perp \mathbf{k}_j$ (query and key are independent of each other): this implies that $\mathbb{E}[\mathbf{q}_i \mathbf{k}_j]=0$ and that $\mathbb{E}[\mathbf{q}_i^2 \mathbf{k}_j^2]=\mathbb{E}[\mathbf{q}_i^2]\mathbb{E}[\mathbf{k}_j^2]$
+
+
+::: {.tiny-credit}
+Derivation from [Vaswani A et al. (2017) Attention Is All You Need. arXiv 1706.03762](https://arxiv.org/abs/1706.03762)
+:::
+
+
+## Proof
+
+The dot product $q \cdot k$ for $d_k$ dimensions is defined as:
+
+$$
+S = \sum_{i=1}^{d_k} q_i k_i
+$$
+
+::: {tiny-credit}
+This is the same computation as a single entry  $\mathrm{score}_{i,j}$ 
+of the  $QK^T$ matrix — here we drop the token indices $i,j$
+since the variance argument holds for any single query–key pair.
+:::
+
+To find the variance of $S$, we first look at the variance of a single term $q_i k_i$:$$Var(q_i k_i) = E[(q_i k_i)^2] - (E[q_i k_i])^2$$Mean of the product: Since $q_i$ and $k_i$ are independent, $E[q_i k_i] = E[q_i]E[k_i] = 0 \cdot 0 = 0$.
+
+- Expected value of the square: $E[q_i^2 k_i^2] = E[q_i^2]E[k_i^2]$. Since $Var(X) = E[X^2] - (E[X])^2$, and $E[X]=0$, then $E[X^2] = Var(X) = 1$. 
+- Thus, $E[q_i^2 k_i^2] = 1 \cdot 1 = 1$.
+- Variance of one term: $Var(q_i k_i) = 1 - 0 = 1$.
+
+## Proof (2)
+
+**Why variance adds under independence.** For any two random variables $X, Y$:
+$$
+\text{Var}(X+Y) = \text{Var}(X) + \text{Var}(Y) + 2\,\text{Cov}(X,Y)
+$$
+The covariance term vanishes when $X$ and $Y$ are independent, since $\text{Cov}(X,Y) = \mathbb{E}[XY]-\mathbb{E}[X]\mathbb{E}[Y] = 0$ whenever $X \perp Y$. This extends to a sum of $d_k$ mutually independent terms: all cross-covariance terms vanish, leaving only the individual variances.
+
+- Because $q_1,\ldots,q_{d_k}$ and $k_1,\ldots,k_{d_k}$ are mutually independent (by assumption ), the products $q_m k_m$ for different $m$ are independent, and their covariances are all 0.
+- So the variance of the sum collapses to the sum of the variances:
+
+$$
+\text{Var}(S) = \text{Var}\left(\sum_{m=1}^{d_k} q_m k_m\right) = \sum_{m=1}^{d_k} \text{Var}(q_m k_m) = \sum_{m=1}^{d_k} 1 = d_k
+$$
+
+## Proof (3): Dividing by $\sqrt{d_k}$
+
+Recall the scaling rule for variance: for a constant $c$, $\text{Var}(cX) = c^2\,\text{Var}(X)$.
+
+- Applying this with $c = \dfrac{1}{\sqrt{d_k}}$ and $X = S$:
+
+$$
+\text{Var}\left(\frac{S}{\sqrt{d_k}}\right) = \left(\frac{1}{\sqrt{d_k}}\right)^2 \text{Var}(S) = \frac{1}{d_k}\cdot d_k = 1
+$$
+
+- So dividing the raw dot product by $\sqrt{d_k}$ (not $d_k$ itself) exactly restores unit variance, regardless of $d_k$.
+- This keeps the inputs to softmax in a stable range: without scaling, large-magnitude scores push softmax into extremely peaked (near one-hot) distributions, where gradients with respect to the inputs vanish almost everywhere — the "exploding/vanishing gradients" problem.
+
+
 
 ## Attention: Example
 
@@ -916,8 +926,7 @@ $$\text{Output}_j = (\gamma_j \cdot \hat{x}_j) + \beta_j$$
 
 ## LN: Effects
 
-- In a transformer model, layer normalization is applied after the multi-head atten-
-tion mechanism and after the feedforward network. 
+- In a transformer model, layer normalization is applied after the multi-head attention mechanism and after the feedforward network. 
 - This ensures that the outputs of these components have a stable distribution, which is crucial for the model’s ability
 to learn effectively.
 
