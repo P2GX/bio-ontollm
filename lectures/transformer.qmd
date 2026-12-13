@@ -518,43 +518,28 @@ $$
 
 * Each row corresponds to the embedded representation of one token: $\mathbf{x}_{i} \in \mathbb{R}^d$
 
-
-
-# Self-attention: Dimensionality Check
-
-* The self-attention mechanism transforms $\mathbf{X}$ through learned weight matrices $\mathbf{W}^{Q}$, $\mathbf{W}^{K}$, and $\mathbf{W}^{V} \in \mathbb{R}^{d \times d}$ to obtain the query, key, and value matrices:
-
-- An input sequence $\mathbf{X}$ is an $n \times d$ matrix ($n$ tokens, $d$ features).
-- Each row is a token (sum of embedding and positional matrix)
-- For each token $x_i$ (a $1 \times d$ row vector):
-$$
-\underbrace{q_i}_{1 \times d} = \underbrace{x_i}_{1 \times d} \times \underbrace{W^Q}_{d \times d}
-$$
-
-- Equivalently, we can represent the operations in matrix form
-
-$$
-\mathbf{Q} = \mathbf{X}\mathbf{W}^{Q}, \quad \mathbf{K} = \mathbf{X}\mathbf{W}^{K}, \quad \mathbf{V} = \mathbf{X}\mathbf{W}^{V}
-$$
-
-$$
-\underset{(n \times d)}{\mathbf{Q}} = \underset{(n \times d)}{\mathbf{X}} \times \underset{(d \times d)}{\mathbf{W}^{Q}}
-\quad\quad \text{(etc.)}
-$$
-
-
-
 ## Big picture: Attention
 
 ::: {.mybox}
 **At a high level**
 
+- The values of $X$ will be used to create three matrices: $Q$ (query), $K$ (key), and $V$ (value).
+- We first focus on understanding the attention mechanism itself, then turn to how these matrices are constructed from $X$.
 - The token currently being predicted is mapped to a *query* vector $\mathbf{q} \in \mathbb{R}^{d_k}$
 - The tokens in the context are mapped to *key* vectors $\mathbf{k}_t \in \mathbb{R}^{d_k}$ and to *value* vectors $\mathbf{v}_t \in \mathbb{R}^{d_k}$
 - $d_v$ is the dimensionality of the query and key vectors
 - $d_v$ can differ from $d_k$; it sets the dimensionality of the attention output.
 - In practice, $d_k = d_v$ is a common simplifying choice
 :::
+
+$$
+A(\mathbf{Q},\mathbf{K},\mathbf{V})= \mathrm{softmax}\left(\dfrac{\mathbf{QK}^T}{\sqrt{d_k}}\right)\,V
+$$
+
+
+![](./img/Attention_3blue_1brown.png){width="40%" fig-align="center"}
+
+## Attention function
 
 - The inner products 
 $$
@@ -563,11 +548,6 @@ $$
 are interpreted as <span style="background-color: #e0f2fe; padding: 2px 6px; border-radius: 4px;">The degree
 to which token $t\in V$ is important for predicting the current token $q$</span>.
 - $\mathbf{q}^T\mathbf{k}_t$ is a scalar number. Taken over all $t$, we obtain a distribution over the context tokens that is used to combine the value vectors
-
-
-## Attention function
-
-
 - The attention function $A(Q,K,V)$ is typically caculated in steps. First, we calculate the
 attention scores as a similarity measure between the query vectors and the key vectors.
 $$
@@ -584,43 +564,6 @@ $$
 a_{ij} = \dfrac{e^{S_{i,j}}}{\sum_{k=1}^n e^{S_{i,k}}}
 $$
 - The $a_{ij}$ indicate the relative importance of the $j^{th}$ key vector to the $i^{th}$ query vector.
-
-## Attention function
-
-- The  output of the attention mechanism is computed as a weighted sum of the value vectors:
-$$
-\mathbf{z}_{i} = \sum_{j=1}^n a_{ij}\mathbf{v}_j
-$$
-
-- $\mathbf{v}_j$ is the $j^{th}$ value vector
-- $\mathbf{z}_{i}$ is the output vector corresponding to the  $i^{th}$ query vector. 
-- We can express this in matrix form as
-
-$$
-A(\mathbf{Q},\mathbf{K},\mathbf{V})= \mathrm{softmax}\left(\dfrac{\mathbf{QK}^T}{\sqrt{d_k}}\right)
-$$
-
-The attention mapping is
-
-- linear, allowing it to combine different sets
-of value vectors in a controlled manner
-- Invariant Under Permutations: The order of the tokens does not effect the result of the calculations (which is why the positional encodings are needed)
-- Commutative: If multiple heads are applied, the order of application does not matter (see below)
-
-
-
-## $W^K$ versus $W^Q$
-
-The Functional Roles: a useful intuition is that they act as two different "filters" applied to the same input data:
-
-- $W^K$ (The Key Matrix): intuitively, learns to describe a token so it can be "found" by relevant queries.
-- $W^Q$ (The Query Matrix): intuitively, learns to encode what the current token needs from its context.
-
-- This is a simplifying explanation — $W^Q$ and $W^K$ are trained jointly and don't have separately interpretable roles in general. 
-- Empirically, it has been shown that different attention heads may specialize to recognizable syntactic/semantic relations, e.g. heads that reliably attend from verbs to their direct objects, or from determiners to nouns.^[Clark et al. (2019), "What Does BERT Look at? An Analysis of BERT's Attention," Proceedings of the 2019 ACL Workshop BlackboxNLP]
-
-
-
 
 
 
@@ -688,33 +631,28 @@ In this resulting matrix:
 
 - $\sum_{j=1}^{n} \alpha_{i,j} = 1$ (Each row sums to 1).
 - $\alpha_{1,2}$ is the percentage of attention Word 1 pays to Word 2.
-
-## Value Vectors
-
-- Value vectors contain detailed information about each token
-- They are transformed embeddings that are weighted and summed based on the attention scores
-- Intuitively, the value vector contains the potential meanings of a word, and the attention scores determine which meanings are most relevant within a given context
-- We get the value vectors analogously from a learned $W^V$
-
-$$
-V = XW^V = 
-\begin{bmatrix}
-v_{11} & v_{12} & \dots  & v_{1d_v} \\
-v_{21} & v_{22} & \dots  & v_{2d_v} \\
-\vdots & \vdots & \ddots & \vdots    \\
-v_{n1} & v_{n2} & \dots  & v_{nd_v}
-\end{bmatrix}_{n \times d_v}
-$$
-
-## Calculating Values
-Now that we have a matrix of Attention Weights ($\alpha$), we use them to take a weighted average of the information stored in the Value matrix ($V$).
-
-* **The Value Matrix ($V$)**: Just like $Q$ and $K$, the Value matrix is created by projecting the input $X$ through a learnable weight matrix $W^V$:
-$$\underbrace{V}_{n \times d_v} = \underbrace{X}_{n \times d} \times \underbrace{W^V}_{d \times d_v}$$
-
-- $d$ is the dimension of the input embeddings (typically, $d>d_k$)
-- The output dimension of attention is $d_v$, i.e., attention's output width is set entirely by the Value projection
-- The Value represents the actual "content" of the word. 
+  ## Attention function
+  
+  - The  output of the attention mechanism is computed as a weighted sum of the value vectors:
+  $$
+  \mathbf{z}_{i} = \sum_{j=1}^n a_{ij}\mathbf{v}_j
+  $$
+  
+  - $\mathbf{v}_j$ is the $j^{th}$ value vector
+  - $\mathbf{z}_{i}$ is the output vector corresponding to the  $i^{th}$ query vector. 
+  - We can express this in matrix form as
+  
+  $$
+  A(\mathbf{Q},\mathbf{K},\mathbf{V})= \mathrm{softmax}\left(\dfrac{\mathbf{QK}^T}{\sqrt{d_k}}\right) \,V
+  $$
+  
+  The attention mapping is
+  
+  - Linear in $V$, allowing it to combine different sets
+  of value vectors in a controlled manner
+  - Invariant Under Permutations: The order of the tokens does not effect the result of the calculations (which is why the positional encodings are needed)
+  - Commutative: If multiple heads are applied, the order of application does not matter (see below)
+  
 
 ## The Weighted Sum
 
@@ -729,7 +667,66 @@ $$\text{Output}_1 = \alpha_{1,1}v_1 + \alpha_{1,2}v_2 + \dots + \alpha_{1,n}v_n$
 - The Final Output is a $n \times d_v$ matrix representing the context-aware version of each token.
 
 
+# Self-attention: Constructing Q, K, and V
 
+* The self-attention mechanism transforms $\mathbf{X}$ through learned weight matrices $\mathbf{W}^{Q}$, $\mathbf{W}^{K}$, and $\mathbf{W}^{V} \in \mathbb{R}^{d \times d}$ to obtain the query, key, and value matrices:
+
+- An input sequence $\mathbf{X}$ is an $n \times d$ matrix ($n$ tokens, $d$ features).
+- Each row is a token (sum of embedding and positional matrix)
+- For each token $x_i$ (a $1 \times d$ row vector):
+$$
+\underbrace{q_i}_{1 \times d} = \underbrace{x_i}_{1 \times d} \times \underbrace{W^Q}_{d \times d}
+$$
+
+- Equivalently, we can represent the operations in matrix form
+
+$$
+\mathbf{Q} = \mathbf{X}\mathbf{W}^{Q}, \quad \mathbf{K} = \mathbf{X}\mathbf{W}^{K}, \quad \mathbf{V} = \mathbf{X}\mathbf{W}^{V}
+$$
+
+$$
+\underset{(n \times d)}{\mathbf{Q}} = \underset{(n \times d)}{\mathbf{X}} \times \underset{(d \times d)}{\mathbf{W}^{Q}}
+\quad\quad \text{(etc.)}
+$$
+
+## $W^K$ versus $W^Q$
+
+The Functional Roles: a useful intuition is that they act as two different "filters" applied to the same input data:
+
+- $W^K$ (The Key Matrix): intuitively, learns to describe a token so it can be "found" by relevant queries.
+- $W^Q$ (The Query Matrix): intuitively, learns to encode what the current token needs from its context.
+
+- This is a simplifying explanation — $W^Q$ and $W^K$ are trained jointly and don't have separately interpretable roles in general. 
+- Empirically, it has been shown that different attention heads may specialize to recognizable syntactic/semantic relations, e.g. heads that reliably attend from verbs to their direct objects, or from determiners to nouns.^[Clark et al. (2019), "What Does BERT Look at? An Analysis of BERT's Attention," Proceedings of the 2019 ACL Workshop BlackboxNLP]
+
+
+## Value Vectors
+
+- Value vectors contain detailed information about each token
+- They are transformed embeddings that are weighted and summed based on the attention scores
+- Intuitively, the value vector contains the potential meanings of a word, and the attention scores determine which meanings are most relevant within a given context
+
+
+## Calculating Values
+Now that we have a matrix of Attention Weights ($\alpha$), we use them to take a weighted average of the information stored in the Value matrix ($V$).
+
+* **The Value Matrix ($V$)**: Just like $Q$ and $K$, the Value matrix is created by projecting the input $X$ through a learnable weight matrix $W^V$:
+$$\underbrace{V}_{n \times d_v} = \underbrace{X}_{n \times d} \times \underbrace{W^V}_{d \times d_v}$$
+
+- $d$ is the dimension of the input embeddings (typically, $d>d_k$)
+- The output dimension of attention is $d_v$, i.e., attention's output width is set entirely by the Value projection
+- The Value represents the actual "content" of the word. 
+- We get the value vectors analogously from a learned $W^V$
+
+$$
+V = XW^V = 
+\begin{bmatrix}
+v_{11} & v_{12} & \dots  & v_{1d_v} \\
+v_{21} & v_{22} & \dots  & v_{2d_v} \\
+\vdots & \vdots & \ddots & \vdots    \\
+v_{n1} & v_{n2} & \dots  & v_{nd_v}
+\end{bmatrix}_{n \times d_v}
+$$
 
 ## The scaling factor
 
