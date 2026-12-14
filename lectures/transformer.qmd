@@ -31,9 +31,9 @@ This lecture provides an introduction to the transformer architecture with a foc
 - [Embeddings](#embeddings) (See also [Lecture 8, Embeddings and Tokens](./embeddings.qmd))
 - [Positional encodings](#positional)
 - [Attention](#attention)
-- [Layer Normalization](#layernorm)
+- [Add and Norm](#layernorm)
 - [Feed-Forward Network (FFN)](#ffn)
-- [Layer Normalization (2)](#layernorm2)
+- [Add and Norm (2)](#layernorm2)
 
 
 
@@ -67,7 +67,7 @@ This lecture provides an introduction to the transformer architecture with a foc
 :::
 
 ::: {.toc-item}
-4. Layer Normalization
+4. Add and Norm
 :::
 
 :::
@@ -155,7 +155,7 @@ $$
 :::
 
 ::: {.toc-item}
-4. Layer Normalization
+4. Add and Norm
 :::
 
 
@@ -418,7 +418,7 @@ $$(E_{v} + P_v) \cdot (E_{w} + P_w) \approx \underbrace{(E_{v} \cdot E_{w})}_{\t
 - Approach adopted by many major LLMs including Llama (Meta), PaLM (Google), and Mistral.^[Su (2024) RoFormer: : Enhanced transformer with Rotary Position Embedding. Neurocomput]
 :::
 ::: {.column width="60%"}
-![](img/RoPE.svg){#fig-rnn-vs-transform width=80% fig-align="center"}
+![](./img/RoPE.svg){#fig-rnn-vs-transform fig-align="right"}
 :::
 ::::
 
@@ -453,7 +453,7 @@ $$(E_{v} + P_v) \cdot (E_{w} + P_w) \approx \underbrace{(E_{v} \cdot E_{w})}_{\t
 :::
 
 ::: {.toc-item}
-4. Layer Normalization
+4. Add and Norm
 :::
 
 :::
@@ -695,7 +695,6 @@ The Functional Roles: a useful intuition is that they act as two different "filt
 
 - This is a simplification — $W^Q$ and $W^K$ are trained jointly and don't have separately interpretable roles in general. 
 - Empirically, it has been shown that different attention heads may specialize to recognizable syntactic/semantic relations, e.g. heads that reliably attend from verbs to their direct objects, or from determiners to nouns.^[Clark et al. (2019), "What Does BERT Look at? An Analysis of BERT's Attention," Proceedings of the 2019 ACL Workshop BlackboxNLP]
-![](./img/Attention_3blue_1brown.png){width="70%" fig-align="center"}^[Image from [3blue1brown's video](https://www.youtube.com/watch?v=eMlx5fFNoYc&list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi&index=7) about attention, highly recommended. Comments on cross attention in the next lecture.]
 
 
 ## Calculating Values
@@ -788,7 +787,7 @@ $$
 
 ## Attention: Example
 
-![](./img/attention-law.png){width="40%" fig-align="left"}
+![](./img/attention-law.png){width="40%" fig-align="center"}
 
 - Many of the attention heads attend to a distant dependency of
 the verb ‘making’, completing the phrase ‘making...more difficult’. Attentions here shown only for
@@ -806,7 +805,7 @@ the word ‘making’.
 - We will cover multihead attention in the section lecture on transformers
 
 
-# Section 4: Layer Normalization {#layernorm}
+# Section 4: Layer Normalization and Residual Connections {#layernorm}
 
 :::: {.columns}
 
@@ -835,7 +834,7 @@ the word ‘making’.
 :::
 
 ::: {.toc-item .toc-active}
-4. Layer Normalization
+4. Add and Norm
 :::
 
 :::
@@ -952,7 +951,7 @@ Singh P and Raman B (2025) The Geometry of Intelligence: Foundations of Transfor
 :::
 
 ::: {.toc-item }
-4. Layer Normalization
+4. Add and Norm
 :::
 
 ::: {.toc-item .toc-active}
@@ -967,33 +966,18 @@ Singh P and Raman B (2025) The Geometry of Intelligence: Foundations of Transfor
 ## Feed-Forward Network (FFN)
 
 ::: {.mybox}
-**FFN**:
-
-- The transformer uses a FFN layer identical to the layers used in deep learning
-:::
-
-* the FFN transforms that information for each single word, adds necessary nonlinearity, stores factual knowledge, and holds most of the model's parameters
-* The FFN enhances performance of the transformer by  introducing non-linear transformations at each token position.
+- Transformers use the widespread FFN layers applied **position-wise**, transforming information for each word^[Image from [3blue1brown's video](https://www.youtube.com/watch?v=eMlx5fFNoYc&list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi&index=7)]. 
+* FFN add necessary nonlinearity, store factual knowledge, and hold most of the model's parameters
 * It consists of two linear transformations and a non-linear activation function (typically ReLU or GELU).
-
-
-
-## FFN layer
 
 $$
 FFN(x) = \text{GELU}(xW_1 + b_1)W_2 + b_2
 $$
-
-
-::: {.callout-note icon=false}
-
-## activation functions
-
-After matrix multiplication (linear), a non-linear activation function is applied, which makes the neural network a non-linear function, allowing it to achieve complex behavior. ReLu is the most widely use activation function (simple, fast to compute)
-
 :::
 
----
+![](./img/MLP_3blue_1brown.png){width=52% height=3.4in fig-align="center"}
+
+
 
 ## Rectified Linear Unit (ReLU) 
 
@@ -1072,7 +1056,7 @@ plot_activations(show_gelu=True)
 
 
 
-# Section 6: Layer Normalization {#layernorm2}
+# Section 6: Add and Norm {#layernorm2}
 
 ::: {.columns}
 
@@ -1101,7 +1085,7 @@ plot_activations(show_gelu=True)
 :::
 
 ::: {.toc-item}
-4. Layer Normalization
+4. Add and Norm
 :::
 
 ::: {.toc-item}
