@@ -533,6 +533,45 @@ $$
 - Row "automaton": weight $\approx[0.095, 0.156, 0.233, 0.517]$ — the only row using the **full** softmax, since nothing is masked.
 - Notice the upper triangle is exactly $0$ in every row 
 
+## Learning parameters
+
+::: {.mybox}
+**Causal language modeling**
+
+- A decoder is trained to predict each token given only the tokens that came before it.
+- The basic back-propagation from previous lectures is used to train LLM parameters as well
+- An Adam optimizer is most frequently used to implement gradient descent
+- This is an **autoregressive** factorization of the joint probability of a sequence:
+
+$$
+P(x_1,\ldots,x_n) = \prod_{t=1}^n P(x_t \mid x_1,\ldots,x_{t-1})
+$$
+:::
+
+- The model doesn't predict the whole sentence at once — it predicts one conditional distribution per position, and the chain rule of probability guarantees these conditionals multiply out to the joint probability of the full sequence.
+- This factorization is exactly *why* causal masking (Section 2) is needed: each factor $P(x_t \mid x_1,\ldots,x_{t-1})$ must only depend on the past, or the factorization isn't valid.
+
+## Comparison to Masked Language Modeling
+- [11.4.2.2.](https://d2l.ai/chapter_transformers/encoders-decoders.html)
+
+
+
+## Full Encoder-Decoder
+
+- show again the full picture
+- show how the two interact (w/o cross attention, next slide)
+- show the info/token flow through the thing with the translation example
+- list of where this is still useful: multimodal models?
+
+## Self vs. Cross Attention
+
+- work through the details of cross attention
+- examples
+- peculiarities
+![](./img/Attention_3blue_1brown.png){width="70%" fig-align="center"}^[Image from [3blue1brown's video](https://www.youtube.com/watch?v=eMlx5fFNoYc&list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi&index=7) about attention, highly recommended.]
+
+
+
 ## Pretraining
 
 ::: {.mybox}
@@ -557,9 +596,6 @@ $$
 - Conversation text may help LLMs get better at chatting (train on social media data, e.g., Reddit)
 - Books: May help LLMs "understand" complicated topics better than webpages/social media
 - Stack exchange/GitHub: Help LLMs "understand" code
-
-## Pretraining
-
 - Size of training data
 
 | LLM    | Param count  | Size    |
@@ -593,30 +629,12 @@ Kaplan J et al. (2020) [Scaling Laws for Neural Language Models. arXiv 2001.0836
 Hoffmann J et al. (2022) [Training Compute-Optimal Large Language Models. arXiv 2203.15556](https://arxiv.org/abs/2203.15556)
 :::
 
-## Masked Language Modeling, Encoder vs Decoder
-
-## Full Encoder-Decoder and Cross Attention
-![](./img/Attention_3blue_1brown.png){width="70%" fig-align="center"}^[Image from [3blue1brown's video](https://www.youtube.com/watch?v=eMlx5fFNoYc&list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi&index=7) about attention, highly recommended.]
-
-
-## Pretraining: Learning parameters
-
-::: {.mybox}
-**Causal language modeling**
-
-- A decoder is trained to predict each token given only the tokens that came before it.
-- The basic back-propagation from previous lectures is used to train LLM parameters as well
-- An Adam optimizer is most frequently used to implement gradient descent
-- This is an **autoregressive** factorization of the joint probability of a sequence:
-
-$$
-P(x_1,\ldots,x_n) = \prod_{t=1}^n P(x_t \mid x_1,\ldots,x_{t-1})
-$$
-:::
-
-- The model doesn't predict the whole sentence at once — it predicts one conditional distribution per position, and the chain rule of probability guarantees these conditionals multiply out to the joint probability of the full sequence.
-- This factorization is exactly *why* causal masking (Section 2) is needed: each factor $P(x_t \mid x_1,\ldots,x_{t-1})$ must only depend on the past, or the factorization isn't valid.
-
+## Computatinal Complexity and Linear Attention
+- attention scales quadratically
+- show this and other interesting scalings
+- performers?
+- flash attention
+- SSMs such as Hyena, Mamba,...
 
 ## The Loss Function
 
@@ -660,6 +678,29 @@ Continuing "I am an automaton" — suppose after "I am an" the model's predicted
 - The true next token is "automaton," with predicted probability $0.55$.
 - The loss at this position is $-\log(0.55) \approx 0.598$.
 - If the model had instead assigned "automaton" a probability of, say, $0.01$, the loss would jump to $-\log(0.01)\approx 4.6$ — cross-entropy penalizes confident wrong predictions much more heavily than uncertain ones.
+
+## What Comes After Pretraining?
+
+- What is fine tuning
+- how to get a chatbot: IFT --> more later in the course
+- prompt engineering, or in context learning (few shot, chain of thought, RAG, ...) vs fine tuning 
+
+## Fine Tuning
+
+- Full parameter update
+- linear probing with frozen parameters
+- PEFT exists such as LoRA and IA3
+- show some real example
+
+## LoRA
+
+- low rank matrices ...
+
+![](./img/lora.png){fig-align="center"}
+
+::: {.tiny-credit}
+Lu J (2024) [Low-Rank Approximation, Adaptation, and Other Tales. arXiv 2408.05883](https://arxiv.org/abs/2408.05883)
+:::
 
 ## KV Cache {#kvcache}
 
@@ -778,15 +819,6 @@ $$
 DeepSeek-AI (2024) [DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model. arXiv 2405.04434](https://arxiv.org/abs/2405.04434)
 :::
 
-## LORA
-
-- We will return to low-rank approximation (LORA) in a subsequent lecture
-
-![](./img/lora.png){fig-align="center"}
-
-::: {.tiny-credit}
-Lu J (2024) [Low-Rank Approximation, Adaptation, and Other Tales. arXiv 2408.05883](https://arxiv.org/abs/2408.05883)
-:::
 
 ## Sources
 
