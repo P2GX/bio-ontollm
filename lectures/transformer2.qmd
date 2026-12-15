@@ -593,6 +593,12 @@ Kaplan J et al. (2020) [Scaling Laws for Neural Language Models. arXiv 2001.0836
 Hoffmann J et al. (2022) [Training Compute-Optimal Large Language Models. arXiv 2203.15556](https://arxiv.org/abs/2203.15556)
 :::
 
+## Masked Language Modeling, Encoder vs Decoder
+
+## Full Encoder-Decoder and Cross Attention
+![](./img/Attention_3blue_1brown.png){width="70%" fig-align="center"}^[Image from [3blue1brown's video](https://www.youtube.com/watch?v=eMlx5fFNoYc&list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi&index=7) about attention, highly recommended.]
+
+
 ## Pretraining: Learning parameters
 
 ::: {.mybox}

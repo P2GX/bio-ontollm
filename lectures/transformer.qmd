@@ -31,9 +31,9 @@ This lecture provides an introduction to the transformer architecture with a foc
 - [Embeddings](#embeddings) (See also [Lecture 8, Embeddings and Tokens](./embeddings.qmd))
 - [Positional encodings](#positional)
 - [Attention](#attention)
-- [Layer Normalization](#layernorm)
+- [Add and Norm](#layernorm)
 - [Feed-Forward Network (FFN)](#ffn)
-- [Layer Normalization (2)](#layernorm2)
+- [Add and Norm (2)](#layernorm2)
 
 
 
@@ -67,7 +67,7 @@ This lecture provides an introduction to the transformer architecture with a foc
 :::
 
 ::: {.toc-item}
-4. Layer Normalization
+4. Add and Norm
 :::
 
 :::
@@ -155,7 +155,7 @@ $$
 :::
 
 ::: {.toc-item}
-4. Layer Normalization
+4. Add and Norm
 :::
 
 
@@ -418,7 +418,7 @@ $$(E_{v} + P_v) \cdot (E_{w} + P_w) \approx \underbrace{(E_{v} \cdot E_{w})}_{\t
 - Approach adopted by many major LLMs including Llama (Meta), PaLM (Google), and Mistral.^[Su (2024) RoFormer: : Enhanced transformer with Rotary Position Embedding. Neurocomput]
 :::
 ::: {.column width="60%"}
-![](img/RoPE.svg){#fig-rnn-vs-transform width=80% fig-align="center"}
+![](./img/RoPE.svg){#fig-rnn-vs-transform fig-align="right"}
 :::
 ::::
 
@@ -453,7 +453,7 @@ $$(E_{v} + P_v) \cdot (E_{w} + P_w) \approx \underbrace{(E_{v} \cdot E_{w})}_{\t
 :::
 
 ::: {.toc-item}
-4. Layer Normalization
+4. Add and Norm
 :::
 
 :::
@@ -503,7 +503,7 @@ The transformer architecture is built around a core encoder block that processes
 
 ::::
 
-# Self-attention: Key ideas
+# From Tokens to Attention
 
 *  The input to the encoder is a [sequence]{.emph} of tokens (derived from the words of a sentence) where each [token]{.emph}  is embedded into the same d-dimensional vector space. 
 * The input to the encoder layer can be represented by a matrix $\mathbf{X}$ where each row corresponds to one such embedded vector, with one row per token ($n$ tokens represented as embeddings with $d$ dimensions):
@@ -518,43 +518,25 @@ $$
 
 * Each row corresponds to the embedded representation of one token: $\mathbf{x}_{i} \in \mathbb{R}^d$
 
-
-
-# Self-attention: Dimensionality Check
-
-* The self-attention mechanism transforms $\mathbf{X}$ through learned weight matrices $\mathbf{W}^{Q}$, $\mathbf{W}^{K}$, and $\mathbf{W}^{V} \in \mathbb{R}^{d \times d}$ to obtain the query, key, and value matrices:
-
-- An input sequence $\mathbf{X}$ is an $n \times d$ matrix ($n$ tokens, $d$ features).
-- Each row is a token (sum of embedding and positional matrix)
-- For each token $x_i$ (a $1 \times d$ row vector):
-$$
-\underbrace{q_i}_{1 \times d} = \underbrace{x_i}_{1 \times d} \times \underbrace{W^Q}_{d \times d}
-$$
-
-- Equivalently, we can represent the operations in matrix form
-
-$$
-\mathbf{Q} = \mathbf{X}\mathbf{W}^{Q}, \quad \mathbf{K} = \mathbf{X}\mathbf{W}^{K}, \quad \mathbf{V} = \mathbf{X}\mathbf{W}^{V}
-$$
-
-$$
-\underset{(n \times d)}{\mathbf{Q}} = \underset{(n \times d)}{\mathbf{X}} \times \underset{(d \times d)}{\mathbf{W}^{Q}}
-\quad\quad \text{(etc.)}
-$$
-
-
-
 ## Big picture: Attention
 
 ::: {.mybox}
 **At a high level**
 
+- The values of $X$ will be used to create three matrices: $Q$ (query), $K$ (key), and $V$ (value).
+- We first focus on understanding the attention mechanism itself, then turn to how these matrices are constructed from $X$.
 - The token currently being predicted is mapped to a *query* vector $\mathbf{q} \in \mathbb{R}^{d_k}$
 - The tokens in the context are mapped to *key* vectors $\mathbf{k}_t \in \mathbb{R}^{d_k}$ and to *value* vectors $\mathbf{v}_t \in \mathbb{R}^{d_k}$
 - $d_v$ is the dimensionality of the query and key vectors
 - $d_v$ can differ from $d_k$; it sets the dimensionality of the attention output.
 - In practice, $d_k = d_v$ is a common simplifying choice
+- Let us look at the compact formula for attention and take it apart one piece at a time
+$$
+A(\mathbf{Q},\mathbf{K},\mathbf{V})= \mathrm{softmax}\left(\dfrac{\mathbf{QK}^T}{\sqrt{d_k}}\right)\,V
+$$
 :::
+
+## Attention function
 
 - The inner products 
 $$
@@ -563,70 +545,27 @@ $$
 are interpreted as <span style="background-color: #e0f2fe; padding: 2px 6px; border-radius: 4px;">The degree
 to which token $t\in V$ is important for predicting the current token $q$</span>.
 - $\mathbf{q}^T\mathbf{k}_t$ is a scalar number. Taken over all $t$, we obtain a distribution over the context tokens that is used to combine the value vectors
-
-
-## Attention function
-
-
-- The attention function $A(Q,K,V)$ is typically caculated in steps. First, we calculate the
+- The attention function $A(Q,K,V)$ is typically calculated in steps. First, we calculate the
 attention scores as a similarity measure between the query vectors and the key vectors.
 $$
 S_{i,j} =  \dfrac{\langle \mathbf{q}_i, \mathbf{k}_j\rangle}{\sqrt{d_k}} = \dfrac{\mathbf{q}_i^T\mathbf{k}_j}{\sqrt{d_k}} 
 $$
 
-- $ \mathbf{q}_i$: the $i^{th}$ query vector and $\mathbf{k}_j$: $j^{th}$ key vector
+- $\mathbf{q}_i$: the $i^{th}$ query vector and $\mathbf{k}_j$: $j^{th}$ key vector
 - $d_k$ is the dimensionality of the key vectors
 - $\langle \mathbf{q}_i, \mathbf{k}_j\rangle$ denotes the dot product.
 - The scaling factor $\frac{1}{\sqrt{d_k}}$ is introduced to mitigate the effect of increasing dimensionality (See below)
-- The attention scores $S_{i,j}$ are then normalized using the softmax function to produce
-the attention weights:
-$$
-a_{ij} = \dfrac{e^{S_{i,j}}}{\sum_{k=1}^n e^{S_{i,k}}}
-$$
-- The $a_{ij}$ indicate the relative importance of the $j^{th}$ key vector to the $i^{th}$ query vector.
-
-## Attention function
-
-- The  output of the attention mechanism is computed as a weighted sum of the value vectors:
-$$
-\mathbf{z}_{i} = \sum_{j=1}^n a_{ij}\mathbf{v}_j
-$$
-
-- $\mathbf{v}_j$ is the $j^{th}$ value vector
-- $\mathbf{z}_{i}$ is the output vector corresponding to the  $i^{th}$ query vector. 
-- We can express this in matrix form as
-
-$$
-A(\mathbf{Q},\mathbf{K},\mathbf{V})= \mathrm{softmax}\left(\dfrac{\mathbf{QK}^T}{\sqrt{d_k}}\right)
-$$
-
-The attention mapping is
-
-- linear, allowing it to combine different sets
-of value vectors in a controlled manner
-- Invariant Under Permutations: The order of the tokens does not effect the result of the calculations (which is why the positional encodings are needed)
-- Commutative: If multiple heads are applied, the order of application does not matter (see below)
-
-
-
-## $W^K$ versus $W^Q$
-
-The Functional Roles: a useful intuition is that they act as two different "filters" applied to the same input data:
-
-- $W^K$ (The Key Matrix): intuitively, learns to describe a token so it can be "found" by relevant queries.
-- $W^Q$ (The Query Matrix): intuitively, learns to encode what the current token needs from its context.
-
-- This is a simplifying explanation — $W^Q$ and $W^K$ are trained jointly and don't have separately interpretable roles in general. 
-- Empirically, it has been shown that different attention heads may specialize to recognizable syntactic/semantic relations, e.g. heads that reliably attend from verbs to their direct objects, or from determiners to nouns.^[Clark et al. (2019), "What Does BERT Look at? An Analysis of BERT's Attention," Proceedings of the 2019 ACL Workshop BlackboxNLP]
-
-
-
 
 
 
 ## Softmax and attention
-
-Recall the definition of softmax:
+- The attention scores $S_{i,j}$ are then normalized using the softmax function to produce
+the attention weights:
+$$
+\text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)
+ \longrightarrow a_{ij} = \dfrac{e^{S_{i,j}}}{\sum_{k=1}^n e^{S_{i,k}}}
+$$
+- The $a_{ij}$ indicate the relative importance of the $j^{th}$ key vector to the $i^{th}$ query vector.
 
 $$
 \begin{bmatrix} 
@@ -650,13 +589,8 @@ $$
 
 - Each row in the $QK^\top$ matrix represents a single word's "view" of the entire sentence.
 - Row 1: How much Word 1 cares about [Word 1, Word 2, ..., Word $n$].
-- Row 2: How much Word 2 cares about [Word 1, Word 2, ..., Word $n$].
-- etc.
+- Row 2: How much Word 2 cares about [Word 1, Word 2, ..., Word $n$], etc.
 - Since we want each word to "distribute" its attention across the sentence, the scores in each row must sum to 1.0.
-
-$$
-\text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)
-$$
 
 ## Softmax and attention (2)
 
@@ -676,24 +610,102 @@ q_n \cdot k_1 & q_n \cdot k_2 & \dots & q_n \cdot k_n
 \right) = 
 \underbrace{
 \begin{bmatrix} 
-\alpha_{1,1} & \alpha_{1,2} & \dots & \alpha_{1,n} \\
-\alpha_{2,1} & \alpha_{2,2} & \dots & \alpha_{2,n} \\
+a_{1,1} & a_{1,2} & \dots & a_{1,n} \\
+a_{2,1} & a_{2,2} & \dots & a_{2,n} \\
 \vdots & \vdots & \ddots & \vdots \\
-\alpha_{n,1} & \alpha_{n,2} & \dots & \alpha_{n,n}
+a_{n,1} & a_{n,2} & \dots & a_{n,n}
 \end{bmatrix}
 }_{\text{Attention Weights } (n \times n)}
 $$
 
 In this resulting matrix:
 
-- $\sum_{j=1}^{n} \alpha_{i,j} = 1$ (Each row sums to 1).
-- $\alpha_{1,2}$ is the percentage of attention Word 1 pays to Word 2.
+- $\sum_{j=1}^{n} a_{i,j} = 1$ (Each row sums to 1).
+- $a_{1,2}$ is the percentage of attention Word 1 pays to Word 2.
+  
+  
 
-## Value Vectors
+## The Weighted Sum
+- The output of the attention mechanism is computed as a weighted sum of the value vectors:
+$$
+\mathbf{z}_{i} = \sum_{j=1}^n a_{i,j}\mathbf{v}_j
+$$
 
+- $\mathbf{v}_j$ is the $j^{th}$ value vector
+- $\mathbf{z}_{i}$ is the output vector corresponding to the  $i^{th}$ query vector. 
 - Value vectors contain detailed information about each token
 - They are transformed embeddings that are weighted and summed based on the attention scores
 - Intuitively, the value vector contains the potential meanings of a word, and the attention scores determine which meanings are most relevant within a given context
+
+
+To see what happens to Word 1, look at the first of the $z$ values:
+
+$$\mathbf{z_1} = a_{1,1}\mathbf{v_1} + a_{1,2}\mathbf{v_2} + \dots + a_{1,n}\mathbf{v_n}$$   
+
+- The final output $Z$ is a $n \times d_v$ matrix representing the context-aware version of each token.
+
+
+## Attention
+
+- The matrix form of the output $z$ are the $n \times n$ attention weights multiplied by our $n \times d_v$ Values.
+$$Z = \underbrace{\text{Softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)}_{n \times n} \times \underbrace{V}_{n \times d_v}$$
+
+- Using $Z$ is usual for outputs of a deep learning layer
+- But this is really exactly the matrix form we started from
+
+$$
+A(\mathbf{Q},\mathbf{K},\mathbf{V})= \mathrm{softmax}\left(\dfrac{\mathbf{QK}^T}{\sqrt{d_k}}\right) \,V
+$$
+
+The attention mapping is
+
+- Linear in $V$, allowing it to combine different sets
+of value vectors in a controlled manner
+- Invariant Under Permutations: The order of the tokens does not effect the result of the calculations (which is why the positional encodings are needed)
+- Commutative: If multiple heads are applied, the order of application does not matter (see below)
+
+# Self-attention: Constructing Q, K, and V
+
+* The self-attention mechanism transforms $\mathbf{X}$ through learned weight matrices $\mathbf{W}^{Q}$, $\mathbf{W}^{K}$, and $\mathbf{W}^{V}$ to obtain the query, key, and value matrices:
+
+- An input sequence $\mathbf{X}$ is an $n \times d$ matrix ($n$ tokens, $d$ vector components).
+- Each row is a token (sum of embedding and positional matrix)
+- For each token $x_i$ (a $1 \times d$ row vector):
+$$
+\underbrace{q_i}_{1 \times d} = \underbrace{x_i}_{1 \times d} \times \underbrace{W^Q}_{d \times d_k}
+$$
+
+- Equivalently, we can represent the operations in matrix form
+
+$$
+\mathbf{Q} = \mathbf{X}\mathbf{W}^{Q}, \quad \mathbf{K} = \mathbf{X}\mathbf{W}^{K}, \quad \mathbf{V} = \mathbf{X}\mathbf{W}^{V}
+$$
+
+$$
+\underset{(n \times d_k)}{\mathbf{Q}} = \underset{(n \times d)}{\mathbf{X}} \times \underset{(d \times d_k)}{\mathbf{W}^{Q}}
+\quad\quad \text{(etc.)}
+$$
+
+## $W^K$ versus $W^Q$
+
+The Functional Roles: a useful intuition is that they act as two different "filters" applied to the same input data:
+
+- $W^K$ (The Key Matrix): intuitively, learns to describe a token so it can be "found" by relevant queries.
+- $W^Q$ (The Query Matrix): intuitively, learns to encode what the current token needs from its context.
+
+- This is a simplification — $W^Q$ and $W^K$ are trained jointly and don't have separately interpretable roles in general. 
+- Empirically, it has been shown that different attention heads may specialize to recognizable syntactic/semantic relations, e.g. heads that reliably attend from verbs to their direct objects, or from determiners to nouns.^[Clark et al. (2019), "What Does BERT Look at? An Analysis of BERT's Attention," Proceedings of the 2019 ACL Workshop BlackboxNLP]
+
+
+## Calculating Values
+Recall that values only enter after we have a matrix of Attention Weights ($a$), which we use to take a weighted average of the information stored in the Value matrix ($V$).
+
+* **The Value Matrix ($V$)**: Just like $Q$ and $K$, the Value matrix is created by projecting the input $X$ through a learnable weight matrix $W^V$:
+$$\underbrace{V}_{n \times d_v} = \underbrace{X}_{n \times d} \times \underbrace{W^V}_{d \times d_v}$$
+
+- $d$ is the dimension of the input embeddings (typically, $d>d_k$)
+- The output dimension of attention is $d_v$, i.e., attention's output width is set entirely by the Value projection
+- The Value represents the actual "content" of the word. 
 - We get the value vectors analogously from a learned $W^V$
 
 $$
@@ -705,31 +717,6 @@ v_{21} & v_{22} & \dots  & v_{2d_v} \\
 v_{n1} & v_{n2} & \dots  & v_{nd_v}
 \end{bmatrix}_{n \times d_v}
 $$
-
-## Calculating Values
-Now that we have a matrix of Attention Weights ($\alpha$), we use them to take a weighted average of the information stored in the Value matrix ($V$).
-
-* **The Value Matrix ($V$)**: Just like $Q$ and $K$, the Value matrix is created by projecting the input $X$ through a learnable weight matrix $W^V$:
-$$\underbrace{V}_{n \times d_v} = \underbrace{X}_{n \times d} \times \underbrace{W^V}_{d \times d_v}$$
-
-- $d$ is the dimension of the input embeddings (typically, $d>d_k$)
-- The output dimension of attention is $d_v$, i.e., attention's output width is set entirely by the Value projection
-- The Value represents the actual "content" of the word. 
-
-## The Weighted Sum
-
-- We take our $n \times n$ attention weights and multiply them by our $n \times d_v$ Values.
-
-$$\text{Output} = \underbrace{\text{Softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)}_{n \times n} \times \underbrace{V}_{n \times d_v}$$
-
-To see what happens to Word 1, look at the first row of the multiplication:
-
-$$\text{Output}_1 = \alpha_{1,1}v_1 + \alpha_{1,2}v_2 + \dots + \alpha_{1,n}v_n$$   
-
-- The Final Output is a $n \times d_v$ matrix representing the context-aware version of each token.
-
-
-
 
 ## The scaling factor
 
@@ -818,7 +805,7 @@ the word ‘making’.
 - We will cover multihead attention in the section lecture on transformers
 
 
-# Section 4: Layer Normalization {#layernorm}
+# Section 4: Layer Normalization and Residual Connections {#layernorm}
 
 :::: {.columns}
 
@@ -847,7 +834,7 @@ the word ‘making’.
 :::
 
 ::: {.toc-item .toc-active}
-4. Layer Normalization
+4. Add and Norm
 :::
 
 :::
@@ -964,7 +951,7 @@ Singh P and Raman B (2025) The Geometry of Intelligence: Foundations of Transfor
 :::
 
 ::: {.toc-item }
-4. Layer Normalization
+4. Add and Norm
 :::
 
 ::: {.toc-item .toc-active}
@@ -979,33 +966,18 @@ Singh P and Raman B (2025) The Geometry of Intelligence: Foundations of Transfor
 ## Feed-Forward Network (FFN)
 
 ::: {.mybox}
-**FFN**:
-
-- The transformer uses a FFN layer identical to the layers used in deep learning
-:::
-
-* the FFN transforms that information for each single word, adds necessary nonlinearity, stores factual knowledge, and holds most of the model's parameters
-* The FFN enhances performance of the transformer by  introducing non-linear transformations at each token position.
+- Transformers use the widespread FFN layers applied **position-wise**, transforming information for each word^[Image from [3blue1brown's video](https://www.youtube.com/watch?v=eMlx5fFNoYc&list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi&index=7)]. 
+* FFN add necessary nonlinearity, store factual knowledge, and hold most of the model's parameters
 * It consists of two linear transformations and a non-linear activation function (typically ReLU or GELU).
-
-
-
-## FFN layer
 
 $$
 FFN(x) = \text{GELU}(xW_1 + b_1)W_2 + b_2
 $$
-
-
-::: {.callout-note icon=false}
-
-## activation functions
-
-After matrix multiplication (linear), a non-linear activation function is applied, which makes the neural network a non-linear function, allowing it to achieve complex behavior. ReLu is the most widely use activation function (simple, fast to compute)
-
 :::
 
----
+![](./img/MLP_3blue_1brown.png){width=52% height=3.4in fig-align="center"}
+
+
 
 ## Rectified Linear Unit (ReLU) 
 
@@ -1084,7 +1056,7 @@ plot_activations(show_gelu=True)
 
 
 
-# Section 6: Layer Normalization {#layernorm2}
+# Section 6: Add and Norm {#layernorm2}
 
 ::: {.columns}
 
@@ -1113,7 +1085,7 @@ plot_activations(show_gelu=True)
 :::
 
 ::: {.toc-item}
-4. Layer Normalization
+4. Add and Norm
 :::
 
 ::: {.toc-item}
