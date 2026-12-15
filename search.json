@@ -123,14 +123,14 @@
     "href": "lectures/transformer.html#overview",
     "title": "Approaches to biomedical knowledge",
     "section": "Overview",
-    "text": "Overview\n\n\n\n\n\n\nGame plan\n\n\nThis lecture provides an introduction to the transformer architecture with a focus on the encoder.\n\n\n\n\nEmbeddings (See also Lecture 8, Embeddings and Tokens)\nPositional encodings\nAttention\nLayer Normalization\nFeed-Forward Network (FFN)\nLayer Normalization (2)"
+    "text": "Overview\n\n\n\n\n\n\nGame plan\n\n\nThis lecture provides an introduction to the transformer architecture with a focus on the encoder.\n\n\n\n\nEmbeddings (See also Lecture 8, Embeddings and Tokens)\nPositional encodings\nAttention\nAdd and Norm\nFeed-Forward Network (FFN)\nAdd and Norm (2)"
   },
   {
     "objectID": "lectures/transformer.html#section-1-tokenization-and-embeddings",
     "href": "lectures/transformer.html#section-1-tokenization-and-embeddings",
     "title": "Approaches to biomedical knowledge",
     "section": "Section 1: Tokenization and Embeddings",
-    "text": "Section 1: Tokenization and Embeddings\n\n\n\n\n\n\n\n\n\n\n\n\nTokenization and Embeddings\n\n\n\n\nPositional Encodings\n\n\n\n\nMulti-head attention\n\n\n\n\nLayer Normalization"
+    "text": "Section 1: Tokenization and Embeddings\n\n\n\n\n\n\n\n\n\n\n\n\nTokenization and Embeddings\n\n\n\n\nPositional Encodings\n\n\n\n\nMulti-head attention\n\n\n\n\nAdd and Norm"
   },
   {
     "objectID": "lectures/transformer.html#tokenization-embedding",
@@ -151,7 +151,7 @@
     "href": "lectures/transformer.html#positional",
     "title": "Approaches to biomedical knowledge",
     "section": "Section 2: Positional Encodings",
-    "text": "Section 2: Positional Encodings\n\n\n\n\n\n\n\n\n\n\n\n\nTokenization and Embeddings\n\n\n\n\nPositional Encodings\n\n\n\n\nMulti-head attention\n\n\n\n\nLayer Normalization"
+    "text": "Section 2: Positional Encodings\n\n\n\n\n\n\n\n\n\n\n\n\nTokenization and Embeddings\n\n\n\n\nPositional Encodings\n\n\n\n\nMulti-head attention\n\n\n\n\nAdd and Norm"
   },
   {
     "objectID": "lectures/transformer.html#positional-encoding",
@@ -277,63 +277,56 @@
     "href": "lectures/transformer.html#big-picture-attention",
     "title": "Approaches to biomedical knowledge",
     "section": "Big picture: Attention",
-    "text": "Big picture: Attention\n\nAt a high level\n\nThe token currently being predicted is mapped to a query vector \\(\\mathbf{q} \\in \\mathbb{R}^{d_k}\\)\nThe tokens in the context are mapped to key vectors \\(\\mathbf{k}_t \\in \\mathbb{R}^{d_k}\\) and to value vectors \\(\\mathbf{v}_t \\in \\mathbb{R}^{d_k}\\)\n\\(d_v\\) is the dimensionality of the query and key vectors\n\\(d_v\\) can differ from \\(d_k\\); it sets the dimensionality of the attention output.\nIn practice, \\(d_k = d_v\\) is a common simplifying choice\n\n\n\nThe inner products \\[\n\\mathbf{q}^T\\mathbf{k}_t\n\\] are interpreted as The degree to which token \\(t\\in V\\) is important for predicting the current token \\(q\\).\n\\(\\mathbf{q}^T\\mathbf{k}_t\\) is a scalar number. Taken over all \\(t\\), we obtain a distribution over the context tokens that is used to combine the value vectors"
+    "text": "Big picture: Attention\n\nAt a high level\n\nThe values of \\(X\\) will be used to create three matrices: \\(Q\\) (query), \\(K\\) (key), and \\(V\\) (value).\nWe first focus on understanding the attention mechanism itself, then turn to how these matrices are constructed from \\(X\\).\nThe token currently being predicted is mapped to a query vector \\(\\mathbf{q} \\in \\mathbb{R}^{d_k}\\)\nThe tokens in the context are mapped to key vectors \\(\\mathbf{k}_t \\in \\mathbb{R}^{d_k}\\) and to value vectors \\(\\mathbf{v}_t \\in \\mathbb{R}^{d_k}\\)\n\\(d_v\\) is the dimensionality of the query and key vectors\n\\(d_v\\) can differ from \\(d_k\\); it sets the dimensionality of the attention output.\nIn practice, \\(d_k = d_v\\) is a common simplifying choice\nLet us look at the compact formula for attention and take it apart one piece at a time \\[\nA(\\mathbf{Q},\\mathbf{K},\\mathbf{V})= \\mathrm{softmax}\\left(\\dfrac{\\mathbf{QK}^T}{\\sqrt{d_k}}\\right)\\,V\n\\]"
   },
   {
     "objectID": "lectures/transformer.html#attention-function",
     "href": "lectures/transformer.html#attention-function",
     "title": "Approaches to biomedical knowledge",
     "section": "Attention function",
-    "text": "Attention function\n\nThe attention function \\(A(Q,K,V)\\) is typically caculated in steps. First, we calculate the attention scores as a similarity measure between the query vectors and the key vectors. \\[\nS_{i,j} =  \\dfrac{\\langle \\mathbf{q}_i, \\mathbf{k}_j\\rangle}{\\sqrt{d_k}} = \\dfrac{\\mathbf{q}_i^T\\mathbf{k}_j}{\\sqrt{d_k}}\n\\]\n$ _i$: the \\(i^{th}\\) query vector and \\(\\mathbf{k}_j\\): \\(j^{th}\\) key vector\n\\(d_k\\) is the dimensionality of the key vectors\n\\(\\langle \\mathbf{q}_i, \\mathbf{k}_j\\rangle\\) denotes the dot product.\nThe scaling factor \\(\\frac{1}{\\sqrt{d_k}}\\) is introduced to mitigate the effect of increasing dimensionality (See below)\nThe attention scores \\(S_{i,j}\\) are then normalized using the softmax function to produce the attention weights: \\[\na_{ij} = \\dfrac{e^{S_{i,j}}}{\\sum_{k=1}^n e^{S_{i,k}}}\n\\]\nThe \\(a_{ij}\\) indicate the relative importance of the \\(j^{th}\\) key vector to the \\(i^{th}\\) query vector."
-  },
-  {
-    "objectID": "lectures/transformer.html#attention-function-1",
-    "href": "lectures/transformer.html#attention-function-1",
-    "title": "Approaches to biomedical knowledge",
-    "section": "Attention function",
-    "text": "Attention function\n\nThe output of the attention mechanism is computed as a weighted sum of the value vectors: \\[\n\\mathbf{z}_{i} = \\sum_{j=1}^n a_{ij}\\mathbf{v}_j\n\\]\n\\(\\mathbf{v}_j\\) is the \\(j^{th}\\) value vector\n\\(\\mathbf{z}_{i}\\) is the output vector corresponding to the \\(i^{th}\\) query vector.\nWe can express this in matrix form as\n\n\\[\nA(\\mathbf{Q},\\mathbf{K},\\mathbf{V})= \\mathrm{softmax}\\left(\\dfrac{\\mathbf{QK}^T}{\\sqrt{d_k}}\\right)\n\\]\nThe attention mapping is\n\nlinear, allowing it to combine different sets of value vectors in a controlled manner\nInvariant Under Permutations: The order of the tokens does not effect the result of the calculations (which is why the positional encodings are needed)\nCommutative: If multiple heads are applied, the order of application does not matter (see below)"
-  },
-  {
-    "objectID": "lectures/transformer.html#wk-versus-wq",
-    "href": "lectures/transformer.html#wk-versus-wq",
-    "title": "Approaches to biomedical knowledge",
-    "section": "\\(W^K\\) versus \\(W^Q\\)",
-    "text": "\\(W^K\\) versus \\(W^Q\\)\nThe Functional Roles: a useful intuition is that they act as two different “filters” applied to the same input data:\n\n\\(W^K\\) (The Key Matrix): intuitively, learns to describe a token so it can be “found” by relevant queries.\n\\(W^Q\\) (The Query Matrix): intuitively, learns to encode what the current token needs from its context.\nThis is a simplifying explanation — \\(W^Q\\) and \\(W^K\\) are trained jointly and don’t have separately interpretable roles in general.\nEmpirically, it has been shown that different attention heads may specialize to recognizable syntactic/semantic relations, e.g. heads that reliably attend from verbs to their direct objects, or from determiners to nouns.1\n\nClark et al. (2019), “What Does BERT Look at? An Analysis of BERT’s Attention,” Proceedings of the 2019 ACL Workshop BlackboxNLP"
+    "text": "Attention function\n\nThe inner products \\[\n\\mathbf{q}^T\\mathbf{k}_t\n\\] are interpreted as The degree to which token \\(t\\in V\\) is important for predicting the current token \\(q\\).\n\\(\\mathbf{q}^T\\mathbf{k}_t\\) is a scalar number. Taken over all \\(t\\), we obtain a distribution over the context tokens that is used to combine the value vectors\nThe attention function \\(A(Q,K,V)\\) is typically calculated in steps. First, we calculate the attention scores as a similarity measure between the query vectors and the key vectors. \\[\nS_{i,j} =  \\dfrac{\\langle \\mathbf{q}_i, \\mathbf{k}_j\\rangle}{\\sqrt{d_k}} = \\dfrac{\\mathbf{q}_i^T\\mathbf{k}_j}{\\sqrt{d_k}}\n\\]\n\\(\\mathbf{q}_i\\): the \\(i^{th}\\) query vector and \\(\\mathbf{k}_j\\): \\(j^{th}\\) key vector\n\\(d_k\\) is the dimensionality of the key vectors\n\\(\\langle \\mathbf{q}_i, \\mathbf{k}_j\\rangle\\) denotes the dot product.\nThe scaling factor \\(\\frac{1}{\\sqrt{d_k}}\\) is introduced to mitigate the effect of increasing dimensionality (See below)"
   },
   {
     "objectID": "lectures/transformer.html#softmax-and-attention",
     "href": "lectures/transformer.html#softmax-and-attention",
     "title": "Approaches to biomedical knowledge",
     "section": "Softmax and attention",
-    "text": "Softmax and attention\nRecall the definition of softmax:\n\\[\n\\begin{bmatrix}\n1.3 \\\\\n5.1\\\\\n2.2 \\\\\n0.7 \\\\\n1.1\n\\end{bmatrix}\n\\rightarrow\n\\dfrac{e^{z_i}}{\\sum_{j=1}^K e^{z_j}}\n\\rightarrow\n\\begin{bmatrix}\n0.02 \\\\\n0.90\\\\\n0.05 \\\\\n0.01 \\\\\n0.02\n\\end{bmatrix}\n\\]\n\nEach row in the \\(QK^\\top\\) matrix represents a single word’s “view” of the entire sentence.\nRow 1: How much Word 1 cares about [Word 1, Word 2, …, Word \\(n\\)].\nRow 2: How much Word 2 cares about [Word 1, Word 2, …, Word \\(n\\)].\netc.\nSince we want each word to “distribute” its attention across the sentence, the scores in each row must sum to 1.0.\n\n\\[\n\\text{softmax}\\left(\\frac{QK^\\top}{\\sqrt{d_k}}\\right)\n\\]"
+    "text": "Softmax and attention\n\nThe attention scores \\(S_{i,j}\\) are then normalized using the softmax function to produce the attention weights: \\[\n\\text{softmax}\\left(\\frac{QK^\\top}{\\sqrt{d_k}}\\right)\n\\longrightarrow a_{ij} = \\dfrac{e^{S_{i,j}}}{\\sum_{k=1}^n e^{S_{i,k}}}\n\\]\nThe \\(a_{ij}\\) indicate the relative importance of the \\(j^{th}\\) key vector to the \\(i^{th}\\) query vector.\n\n\\[\n\\begin{bmatrix}\n1.3 \\\\\n5.1\\\\\n2.2 \\\\\n0.7 \\\\\n1.1\n\\end{bmatrix}\n\\rightarrow\n\\dfrac{e^{z_i}}{\\sum_{j=1}^K e^{z_j}}\n\\rightarrow\n\\begin{bmatrix}\n0.02 \\\\\n0.90\\\\\n0.05 \\\\\n0.01 \\\\\n0.02\n\\end{bmatrix}\n\\]\n\nEach row in the \\(QK^\\top\\) matrix represents a single word’s “view” of the entire sentence.\nRow 1: How much Word 1 cares about [Word 1, Word 2, …, Word \\(n\\)].\nRow 2: How much Word 2 cares about [Word 1, Word 2, …, Word \\(n\\)], etc.\nSince we want each word to “distribute” its attention across the sentence, the scores in each row must sum to 1.0."
   },
   {
     "objectID": "lectures/transformer.html#softmax-and-attention-2",
     "href": "lectures/transformer.html#softmax-and-attention-2",
     "title": "Approaches to biomedical knowledge",
     "section": "Softmax and attention (2)",
-    "text": "Softmax and attention (2)\n\nIn detail, the operation looks like this:\n\n\\[\n\\text{Softmax} \\left(\n\\frac{1}{\\sqrt{d_k}} \\times\n\\underbrace{\n\\begin{bmatrix}\nq_1 \\cdot k_1 & q_1 \\cdot k_2 & \\dots & q_1 \\cdot k_n \\\\\nq_2 \\cdot k_1 & q_2 \\cdot k_2 & \\dots & q_2 \\cdot k_n \\\\\n\\vdots & \\vdots & \\ddots & \\vdots \\\\\nq_n \\cdot k_1 & q_n \\cdot k_2 & \\dots & q_n \\cdot k_n\n\\end{bmatrix}\n}_{\\text{Raw Scores } (n \\times n)}\n\\right) =\n\\underbrace{\n\\begin{bmatrix}\n\\alpha_{1,1} & \\alpha_{1,2} & \\dots & \\alpha_{1,n} \\\\\n\\alpha_{2,1} & \\alpha_{2,2} & \\dots & \\alpha_{2,n} \\\\\n\\vdots & \\vdots & \\ddots & \\vdots \\\\\n\\alpha_{n,1} & \\alpha_{n,2} & \\dots & \\alpha_{n,n}\n\\end{bmatrix}\n}_{\\text{Attention Weights } (n \\times n)}\n\\]\nIn this resulting matrix:\n\n\\(\\sum_{j=1}^{n} \\alpha_{i,j} = 1\\) (Each row sums to 1).\n\\(\\alpha_{1,2}\\) is the percentage of attention Word 1 pays to Word 2."
-  },
-  {
-    "objectID": "lectures/transformer.html#value-vectors",
-    "href": "lectures/transformer.html#value-vectors",
-    "title": "Approaches to biomedical knowledge",
-    "section": "Value Vectors",
-    "text": "Value Vectors\n\nValue vectors contain detailed information about each token\nThey are transformed embeddings that are weighted and summed based on the attention scores\nIntuitively, the value vector contains the potential meanings of a word, and the attention scores determine which meanings are most relevant within a given context\nWe get the value vectors analogously from a learned \\(W^V\\)\n\n\\[\nV = XW^V =\n\\begin{bmatrix}\nv_{11} & v_{12} & \\dots  & v_{1d_v} \\\\\nv_{21} & v_{22} & \\dots  & v_{2d_v} \\\\\n\\vdots & \\vdots & \\ddots & \\vdots    \\\\\nv_{n1} & v_{n2} & \\dots  & v_{nd_v}\n\\end{bmatrix}_{n \\times d_v}\n\\]"
-  },
-  {
-    "objectID": "lectures/transformer.html#calculating-values",
-    "href": "lectures/transformer.html#calculating-values",
-    "title": "Approaches to biomedical knowledge",
-    "section": "Calculating Values",
-    "text": "Calculating Values\nNow that we have a matrix of Attention Weights (\\(\\alpha\\)), we use them to take a weighted average of the information stored in the Value matrix (\\(V\\)).\n\nThe Value Matrix (\\(V\\)): Just like \\(Q\\) and \\(K\\), the Value matrix is created by projecting the input \\(X\\) through a learnable weight matrix \\(W^V\\): \\[\\underbrace{V}_{n \\times d_v} = \\underbrace{X}_{n \\times d} \\times \\underbrace{W^V}_{d \\times d_v}\\]\n\\(d\\) is the dimension of the input embeddings (typically, \\(d&gt;d_k\\))\nThe output dimension of attention is \\(d_v\\), i.e., attention’s output width is set entirely by the Value projection\nThe Value represents the actual “content” of the word."
+    "text": "Softmax and attention (2)\n\nIn detail, the operation looks like this:\n\n\\[\n\\text{Softmax} \\left(\n\\frac{1}{\\sqrt{d_k}} \\times\n\\underbrace{\n\\begin{bmatrix}\nq_1 \\cdot k_1 & q_1 \\cdot k_2 & \\dots & q_1 \\cdot k_n \\\\\nq_2 \\cdot k_1 & q_2 \\cdot k_2 & \\dots & q_2 \\cdot k_n \\\\\n\\vdots & \\vdots & \\ddots & \\vdots \\\\\nq_n \\cdot k_1 & q_n \\cdot k_2 & \\dots & q_n \\cdot k_n\n\\end{bmatrix}\n}_{\\text{Raw Scores } (n \\times n)}\n\\right) =\n\\underbrace{\n\\begin{bmatrix}\na_{1,1} & a_{1,2} & \\dots & a_{1,n} \\\\\na_{2,1} & a_{2,2} & \\dots & a_{2,n} \\\\\n\\vdots & \\vdots & \\ddots & \\vdots \\\\\na_{n,1} & a_{n,2} & \\dots & a_{n,n}\n\\end{bmatrix}\n}_{\\text{Attention Weights } (n \\times n)}\n\\]\nIn this resulting matrix:\n\n\\(\\sum_{j=1}^{n} a_{i,j} = 1\\) (Each row sums to 1).\n\\(a_{1,2}\\) is the percentage of attention Word 1 pays to Word 2."
   },
   {
     "objectID": "lectures/transformer.html#the-weighted-sum",
     "href": "lectures/transformer.html#the-weighted-sum",
     "title": "Approaches to biomedical knowledge",
     "section": "The Weighted Sum",
-    "text": "The Weighted Sum\n\nWe take our \\(n \\times n\\) attention weights and multiply them by our \\(n \\times d_v\\) Values.\n\n\\[\\text{Output} = \\underbrace{\\text{Softmax}\\left(\\frac{QK^\\top}{\\sqrt{d_k}}\\right)}_{n \\times n} \\times \\underbrace{V}_{n \\times d_v}\\]\nTo see what happens to Word 1, look at the first row of the multiplication:\n\\[\\text{Output}_1 = \\alpha_{1,1}v_1 + \\alpha_{1,2}v_2 + \\dots + \\alpha_{1,n}v_n\\]\n\nThe Final Output is a \\(n \\times d_v\\) matrix representing the context-aware version of each token."
+    "text": "The Weighted Sum\n\nThe output of the attention mechanism is computed as a weighted sum of the value vectors: \\[\n\\mathbf{z}_{i} = \\sum_{j=1}^n a_{i,j}\\mathbf{v}_j\n\\]\n\\(\\mathbf{v}_j\\) is the \\(j^{th}\\) value vector\n\\(\\mathbf{z}_{i}\\) is the output vector corresponding to the \\(i^{th}\\) query vector.\nValue vectors contain detailed information about each token\nThey are transformed embeddings that are weighted and summed based on the attention scores\nIntuitively, the value vector contains the potential meanings of a word, and the attention scores determine which meanings are most relevant within a given context\n\nTo see what happens to Word 1, look at the first of the \\(z\\) values:\n\\[\\mathbf{z_1} = a_{1,1}\\mathbf{v_1} + a_{1,2}\\mathbf{v_2} + \\dots + a_{1,n}\\mathbf{v_n}\\]\n\nThe final output \\(Z\\) is a \\(n \\times d_v\\) matrix representing the context-aware version of each token."
+  },
+  {
+    "objectID": "lectures/transformer.html#attention-2",
+    "href": "lectures/transformer.html#attention-2",
+    "title": "Approaches to biomedical knowledge",
+    "section": "Attention",
+    "text": "Attention\n\nThe matrix form of the output \\(z\\) are the \\(n \\times n\\) attention weights multiplied by our \\(n \\times d_v\\) Values. \\[Z = \\underbrace{\\text{Softmax}\\left(\\frac{QK^\\top}{\\sqrt{d_k}}\\right)}_{n \\times n} \\times \\underbrace{V}_{n \\times d_v}\\]\nUsing \\(Z\\) is usual for outputs of a deep learning layer\nBut this is really exactly the matrix form we started from\n\n\\[\nA(\\mathbf{Q},\\mathbf{K},\\mathbf{V})= \\mathrm{softmax}\\left(\\dfrac{\\mathbf{QK}^T}{\\sqrt{d_k}}\\right) \\,V\n\\]\nThe attention mapping is\n\nLinear in \\(V\\), allowing it to combine different sets of value vectors in a controlled manner\nInvariant Under Permutations: The order of the tokens does not effect the result of the calculations (which is why the positional encodings are needed)\nCommutative: If multiple heads are applied, the order of application does not matter (see below)"
+  },
+  {
+    "objectID": "lectures/transformer.html#wk-versus-wq",
+    "href": "lectures/transformer.html#wk-versus-wq",
+    "title": "Approaches to biomedical knowledge",
+    "section": "\\(W^K\\) versus \\(W^Q\\)",
+    "text": "\\(W^K\\) versus \\(W^Q\\)\nThe Functional Roles: a useful intuition is that they act as two different “filters” applied to the same input data:\n\n\\(W^K\\) (The Key Matrix): intuitively, learns to describe a token so it can be “found” by relevant queries.\n\\(W^Q\\) (The Query Matrix): intuitively, learns to encode what the current token needs from its context.\nThis is a simplification — \\(W^Q\\) and \\(W^K\\) are trained jointly and don’t have separately interpretable roles in general.\nEmpirically, it has been shown that different attention heads may specialize to recognizable syntactic/semantic relations, e.g. heads that reliably attend from verbs to their direct objects, or from determiners to nouns.1\n\nClark et al. (2019), “What Does BERT Look at? An Analysis of BERT’s Attention,” Proceedings of the 2019 ACL Workshop BlackboxNLP"
+  },
+  {
+    "objectID": "lectures/transformer.html#calculating-values",
+    "href": "lectures/transformer.html#calculating-values",
+    "title": "Approaches to biomedical knowledge",
+    "section": "Calculating Values",
+    "text": "Calculating Values\nRecall that values only enter after we have a matrix of Attention Weights (\\(a\\)), which we use to take a weighted average of the information stored in the Value matrix (\\(V\\)).\n\nThe Value Matrix (\\(V\\)): Just like \\(Q\\) and \\(K\\), the Value matrix is created by projecting the input \\(X\\) through a learnable weight matrix \\(W^V\\): \\[\\underbrace{V}_{n \\times d_v} = \\underbrace{X}_{n \\times d} \\times \\underbrace{W^V}_{d \\times d_v}\\]\n\\(d\\) is the dimension of the input embeddings (typically, \\(d&gt;d_k\\))\nThe output dimension of attention is \\(d_v\\), i.e., attention’s output width is set entirely by the Value projection\nThe Value represents the actual “content” of the word.\nWe get the value vectors analogously from a learned \\(W^V\\)\n\n\\[\nV = XW^V =\n\\begin{bmatrix}\nv_{11} & v_{12} & \\dots  & v_{1d_v} \\\\\nv_{21} & v_{22} & \\dots  & v_{2d_v} \\\\\n\\vdots & \\vdots & \\ddots & \\vdots    \\\\\nv_{n1} & v_{n2} & \\dots  & v_{nd_v}\n\\end{bmatrix}_{n \\times d_v}\n\\]"
   },
   {
     "objectID": "lectures/transformer.html#the-scaling-factor",
@@ -417,14 +410,7 @@
     "href": "lectures/transformer.html#feed-forward-network-ffn",
     "title": "Approaches to biomedical knowledge",
     "section": "Feed-Forward Network (FFN)",
-    "text": "Feed-Forward Network (FFN)\n\nFFN:\n\nThe transformer uses a FFN layer identical to the layers used in deep learning\n\n\n\nthe FFN transforms that information for each single word, adds necessary nonlinearity, stores factual knowledge, and holds most of the model’s parameters\nThe FFN enhances performance of the transformer by introducing non-linear transformations at each token position.\nIt consists of two linear transformations and a non-linear activation function (typically ReLU or GELU)."
-  },
-  {
-    "objectID": "lectures/transformer.html#ffn-layer",
-    "href": "lectures/transformer.html#ffn-layer",
-    "title": "Approaches to biomedical knowledge",
-    "section": "FFN layer",
-    "text": "FFN layer\n\\[\nFFN(x) = \\text{GELU}(xW_1 + b_1)W_2 + b_2\n\\]\n\n\n\nactivation functions\n\n\nAfter matrix multiplication (linear), a non-linear activation function is applied, which makes the neural network a non-linear function, allowing it to achieve complex behavior. ReLu is the most widely use activation function (simple, fast to compute)"
+    "text": "Feed-Forward Network (FFN)\n\n\nTransformers use the widespread FFN layers applied position-wise, transforming information for each word1.\nFFN add necessary nonlinearity, store factual knowledge, and hold most of the model’s parameters\nIt consists of two linear transformations and a non-linear activation function (typically ReLU or GELU).\n\n\\[\nFFN(x) = \\text{GELU}(xW_1 + b_1)W_2 + b_2\n\\]\n\n\n\n\n\n\nImage from 3blue1brown’s video"
   },
   {
     "objectID": "lectures/transformer.html#rectified-linear-unit-relu",
@@ -1772,28 +1758,28 @@
     "href": "lectures/mgsa.html#mcmc-run-with-start-position-x_00-d10",
     "title": "Approaches to biomedical knowledge",
     "section": "MCMC: Run with start position \\(x_0=0\\), \\(d=10\\)",
-    "text": "MCMC: Run with start position \\(x_0=0\\), \\(d=10\\)\n\n\nAcceptance rate: 31.58%\n\n\n\n\n\n\n\n\n\n\n\nTop panel (“trace”): The value \\(x_t\\) at each iteration\nAcceptance rate of about 33% is considered optimal"
+    "text": "MCMC: Run with start position \\(x_0=0\\), \\(d=10\\)\n\n\nAcceptance rate: 31.54%\n\n\n\n\n\n\n\n\n\n\n\nTop panel (“trace”): The value \\(x_t\\) at each iteration\nAcceptance rate of about 33% is considered optimal"
   },
   {
     "objectID": "lectures/mgsa.html#mcmc-run-with-start-position-x_00-d0.1",
     "href": "lectures/mgsa.html#mcmc-run-with-start-position-x_00-d0.1",
     "title": "Approaches to biomedical knowledge",
     "section": "MCMC: Run with start position \\(x_0=0\\), \\(d=0.1\\)",
-    "text": "MCMC: Run with start position \\(x_0=0\\), \\(d=0.1\\)\n\n\nAcceptance rate: 99.60%\n\n\n\n\n\n\n\n\n\n\n\nVery small proposal width, so that we have not reached true distribution for much of the run\nVery high acceptance rate\nThe chain has not (yet) explored the entire space"
+    "text": "MCMC: Run with start position \\(x_0=0\\), \\(d=0.1\\)\n\n\nAcceptance rate: 98.66%\n\n\n\n\n\n\n\n\n\n\n\nVery small proposal width, so that we have not reached true distribution for much of the run\nVery high acceptance rate\nThe chain has not (yet) explored the entire space"
   },
   {
     "objectID": "lectures/mgsa.html#mcmc-run-with-start-position-x_00-d100",
     "href": "lectures/mgsa.html#mcmc-run-with-start-position-x_00-d100",
     "title": "Approaches to biomedical knowledge",
     "section": "MCMC: Run with start position \\(x_0=0\\), \\(d=100\\)",
-    "text": "MCMC: Run with start position \\(x_0=0\\), \\(d=100\\)\n\n\nAcceptance rate: 2.88%\n\n\n\n\n\n\n\n\n\n\n\nVery large proposal width\nThe chain often proposes values very far away from the true value, so there is a Very low acceptance rate"
+    "text": "MCMC: Run with start position \\(x_0=0\\), \\(d=100\\)\n\n\nAcceptance rate: 3.22%\n\n\n\n\n\n\n\n\n\n\n\nVery large proposal width\nThe chain often proposes values very far away from the true value, so there is a Very low acceptance rate"
   },
   {
     "objectID": "lectures/mgsa.html#mcmc-run-with-start-position-x_0-1000-d10",
     "href": "lectures/mgsa.html#mcmc-run-with-start-position-x_0-1000-d10",
     "title": "Approaches to biomedical knowledge",
     "section": "MCMC: Run with start position \\(x_0=-1000\\), \\(d=10\\)",
-    "text": "MCMC: Run with start position \\(x_0=-1000\\), \\(d=10\\)\n\n\nAcceptance rate: 35.52%\n\n\n\n\n\n\n\n\n\n\n\nWe start very far away from the true distribution\nIt takes the chain about 1000 iterations, but it does seem to reach the true distribution\nThe chain has a dependency on the starting distribution"
+    "text": "MCMC: Run with start position \\(x_0=-1000\\), \\(d=10\\)\n\n\nAcceptance rate: 34.94%\n\n\n\n\n\n\n\n\n\n\n\nWe start very far away from the true distribution\nIt takes the chain about 1000 iterations, but it does seem to reach the true distribution\nThe chain has a dependency on the starting distribution"
   },
   {
     "objectID": "lectures/mgsa.html#mcmc-wrap-up",
@@ -6452,6 +6438,20 @@
     "title": "Approaches to biomedical knowledge",
     "section": "Optimal model size",
     "text": "Optimal model size\n\nOn the other hand, what if we have a fixed compute budget and cannot increase the number of parameters or the amount of data without limit?\nThe authors investigatef the optimal model size and number of tokens for training a transformer language model under a given compute budget.\nThey found that current large language models are significantly undertrained, a consequence of the recent focus on scaling language models whilst keeping the amount of training data constant.\n\n\n\nHoffmann J et al. (2022) Training Compute-Optimal Large Language Models. arXiv 2203.15556"
+  },
+  {
+    "objectID": "lectures/transformer2.html#masked-language-modeling-encoder-vs-decoder",
+    "href": "lectures/transformer2.html#masked-language-modeling-encoder-vs-decoder",
+    "title": "Approaches to biomedical knowledge",
+    "section": "Masked Language Modeling, Encoder vs Decoder",
+    "text": "Masked Language Modeling, Encoder vs Decoder"
+  },
+  {
+    "objectID": "lectures/transformer2.html#full-encoder-decoder-and-cross-attention",
+    "href": "lectures/transformer2.html#full-encoder-decoder-and-cross-attention",
+    "title": "Approaches to biomedical knowledge",
+    "section": "Full Encoder-Decoder and Cross Attention",
+    "text": "Full Encoder-Decoder and Cross Attention\n1\nImage from 3blue1brown’s video about attention, highly recommended."
   },
   {
     "objectID": "lectures/transformer2.html#pretraining-learning-parameters",
