@@ -130,7 +130,7 @@
     "href": "lectures/transformer.html#section-1-tokenization-and-embeddings",
     "title": "Approaches to biomedical knowledge",
     "section": "Section 1: Tokenization and Embeddings",
-    "text": "Section 1: Tokenization and Embeddings\n\n\n\n\n\n\n\n\n\n\n\n\nTokenization and Embeddings\n\n\n\n\nPositional Encodings\n\n\n\n\nMulti-head attention\n\n\n\n\nAdd and Norm"
+    "text": "Section 1: Tokenization and Embeddings\n\n\n\n\n\n\n\n\n\n\n\n\nTokenization and Embeddings\n\n\n\n\nPositional Encodings\n\n\n\n\nMulti-head attention\n\n\n\n\nAdd and Norm (Attention)"
   },
   {
     "objectID": "lectures/transformer.html#tokenization-embedding",
@@ -151,7 +151,7 @@
     "href": "lectures/transformer.html#positional",
     "title": "Approaches to biomedical knowledge",
     "section": "Section 2: Positional Encodings",
-    "text": "Section 2: Positional Encodings\n\n\n\n\n\n\n\n\n\n\n\n\nTokenization and Embeddings\n\n\n\n\nPositional Encodings\n\n\n\n\nMulti-head attention\n\n\n\n\nAdd and Norm"
+    "text": "Section 2: Positional Encodings\n\n\n\n\n\n\n\n\n\n\n\n\nTokenization and Embeddings\n\n\n\n\nPositional Encodings\n\n\n\n\nMulti-head attention\n\n\n\n\nAdd and Norm (Attention)"
   },
   {
     "objectID": "lectures/transformer.html#positional-encoding",
@@ -277,7 +277,7 @@
     "href": "lectures/transformer.html#big-picture-attention",
     "title": "Approaches to biomedical knowledge",
     "section": "Big picture: Attention",
-    "text": "Big picture: Attention\n\nAt a high level\n\nThe values of \\(X\\) will be used to create three matrices: \\(Q\\) (query), \\(K\\) (key), and \\(V\\) (value).\nWe first focus on understanding the attention mechanism itself, then turn to how these matrices are constructed from \\(X\\).\nThe token currently being predicted is mapped to a query vector \\(\\mathbf{q} \\in \\mathbb{R}^{d_k}\\)\nThe tokens in the context are mapped to key vectors \\(\\mathbf{k}_t \\in \\mathbb{R}^{d_k}\\) and to value vectors \\(\\mathbf{v}_t \\in \\mathbb{R}^{d_k}\\)\n\\(d_v\\) is the dimensionality of the query and key vectors\n\\(d_v\\) can differ from \\(d_k\\); it sets the dimensionality of the attention output.\nIn practice, \\(d_k = d_v\\) is a common simplifying choice\nLet us look at the compact formula for attention and take it apart one piece at a time \\[\nA(\\mathbf{Q},\\mathbf{K},\\mathbf{V})= \\mathrm{softmax}\\left(\\dfrac{\\mathbf{QK}^T}{\\sqrt{d_k}}\\right)\\,V\n\\]"
+    "text": "Big picture: Attention\n\nAt a high level\n\nThe rows of \\(\\mathbf{X}\\) (token representations) are used to create three matrices: \\(\\mathbf{Q}\\) (query), \\(\\mathbf{K}\\) (key), \\(\\mathbf{V}\\) (value).\nEach token is mapped to a query \\(\\mathbf{q}\\in\\mathbb{R}^{d_k}\\) (e.g. the token being predicted), and the tokens in the context to keys \\(\\mathbf{k}_t\\in\\mathbb{R}^{d_k}\\) and values \\(\\mathbf{v}_t\\in\\mathbb{R}^{d_v}\\).\nQueries and keys share the dimension \\(d_k\\), so that \\(\\mathbf{q}\\cdot\\mathbf{k}_t\\) is defined.\n\\(d_v\\) may differ from \\(d_k\\); it sets the dimension of the attention output. In practice \\(d_k=d_v\\) is a common choice.\nWe first study the attention mechanism, then how \\(\\mathbf{Q},\\mathbf{K},\\mathbf{V}\\) are constructed from \\(\\mathbf{X}\\).\n\nCompact formula, which we now take apart one piece at a time: \\[\n\\operatorname{Attention}(\\mathbf{Q},\\mathbf{K},\\mathbf{V})=\\operatorname{softmax}\\!\\left(\\frac{\\mathbf{Q}\\mathbf{K}^\\top}{\\sqrt{d_k}}\\right)\\mathbf{V}\n\\]"
   },
   {
     "objectID": "lectures/transformer.html#attention-function",
@@ -291,49 +291,49 @@
     "href": "lectures/transformer.html#softmax-and-attention",
     "title": "Approaches to biomedical knowledge",
     "section": "Softmax and attention",
-    "text": "Softmax and attention\n\nThe attention scores \\(S_{i,j}\\) are then normalized using the softmax function to produce the attention weights: \\[\n\\text{softmax}\\left(\\frac{QK^\\top}{\\sqrt{d_k}}\\right)\n\\longrightarrow a_{ij} = \\dfrac{e^{S_{i,j}}}{\\sum_{k=1}^n e^{S_{i,k}}}\n\\]\nThe \\(a_{ij}\\) indicate the relative importance of the \\(j^{th}\\) key vector to the \\(i^{th}\\) query vector.\n\n\\[\n\\begin{bmatrix}\n1.3 \\\\\n5.1\\\\\n2.2 \\\\\n0.7 \\\\\n1.1\n\\end{bmatrix}\n\\rightarrow\n\\dfrac{e^{z_i}}{\\sum_{j=1}^K e^{z_j}}\n\\rightarrow\n\\begin{bmatrix}\n0.02 \\\\\n0.90\\\\\n0.05 \\\\\n0.01 \\\\\n0.02\n\\end{bmatrix}\n\\]\n\nEach row in the \\(QK^\\top\\) matrix represents a single word’s “view” of the entire sentence.\nRow 1: How much Word 1 cares about [Word 1, Word 2, …, Word \\(n\\)].\nRow 2: How much Word 2 cares about [Word 1, Word 2, …, Word \\(n\\)], etc.\nSince we want each word to “distribute” its attention across the sentence, the scores in each row must sum to 1.0."
+    "text": "Softmax and attention\n\nScaled scores: \\(S=\\dfrac{QK^\\top}{\\sqrt{d_k}}\\); softmax is applied to each row of \\(S\\):\n\n\\[\na_{ij}=\\frac{e^{S_{ij}}}{\\sum_{l=1}^{n}e^{S_{il}}}\n\\qquad A=\\operatorname{softmax}(S)\\ \\text{(row-wise)}\n\\]\n\n\\(a_{ij}\\) is the relative importance of key \\(j\\) for query \\(i\\).\n\n\nExample: row \\(i\\) of \\(S\\), one score per key (word \\(j=1,\\dots,5\\)):\n\\[\n\\underbrace{\\begin{bmatrix}1.3 & 5.1 & 2.2 & 0.7 & 1.1\\end{bmatrix}}_{\\text{row } i \\text{ of } S}\n\\;\\xrightarrow{\\ \\operatorname{softmax}\\ }\\;\n\\underbrace{\\begin{bmatrix}0.02 & 0.90 & 0.05 & 0.01 & 0.02\\end{bmatrix}}_{\\text{row } i \\text{ of } A}\n\\]\n\n\n\\[\\sum_{j=1}^{5}a_{ij}=0.02+0.90+0.05+0.01+0.02=1\\]\n\n\n\nRow \\(i\\) of \\(A\\): how much word \\(i\\) attends to [word 1, word 2, …, word \\(n\\)].\nEach word distributes its attention over the sentence, so each row sums to 1."
   },
   {
     "objectID": "lectures/transformer.html#softmax-and-attention-2",
     "href": "lectures/transformer.html#softmax-and-attention-2",
     "title": "Approaches to biomedical knowledge",
     "section": "Softmax and attention (2)",
-    "text": "Softmax and attention (2)\n\nIn detail, the operation looks like this:\n\n\\[\n\\text{Softmax} \\left(\n\\frac{1}{\\sqrt{d_k}} \\times\n\\underbrace{\n\\begin{bmatrix}\nq_1 \\cdot k_1 & q_1 \\cdot k_2 & \\dots & q_1 \\cdot k_n \\\\\nq_2 \\cdot k_1 & q_2 \\cdot k_2 & \\dots & q_2 \\cdot k_n \\\\\n\\vdots & \\vdots & \\ddots & \\vdots \\\\\nq_n \\cdot k_1 & q_n \\cdot k_2 & \\dots & q_n \\cdot k_n\n\\end{bmatrix}\n}_{\\text{Raw Scores } (n \\times n)}\n\\right) =\n\\underbrace{\n\\begin{bmatrix}\na_{1,1} & a_{1,2} & \\dots & a_{1,n} \\\\\na_{2,1} & a_{2,2} & \\dots & a_{2,n} \\\\\n\\vdots & \\vdots & \\ddots & \\vdots \\\\\na_{n,1} & a_{n,2} & \\dots & a_{n,n}\n\\end{bmatrix}\n}_{\\text{Attention Weights } (n \\times n)}\n\\]\nIn this resulting matrix:\n\n\\(\\sum_{j=1}^{n} a_{i,j} = 1\\) (Each row sums to 1).\n\\(a_{1,2}\\) is the percentage of attention Word 1 pays to Word 2."
+    "text": "Softmax and attention (2)\nWith \\(q_i\\) and \\(k_j\\) the rows of \\(Q\\) and \\(K\\) (\\(n\\) = number of tokens), softmax is applied to each row:\n\\[\n\\operatorname{softmax}_{\\text{row}}\\!\\left(\n\\frac{1}{\\sqrt{d_k}}\n\\underbrace{\\begin{bmatrix}\n\\color{red}{q_1\\!\\cdot\\! k_1} & \\color{red}{q_1\\!\\cdot\\! k_2} & \\color{red}{\\dots} & \\color{red}{q_1\\!\\cdot\\! k_n} \\\\\nq_2\\!\\cdot\\! k_1 & q_2\\!\\cdot\\! k_2 & \\dots & q_2\\!\\cdot\\! k_n \\\\\n\\vdots & \\vdots & \\ddots & \\vdots \\\\\nq_n\\!\\cdot\\! k_1 & q_n\\!\\cdot\\! k_2 & \\dots & q_n\\!\\cdot\\! k_n\n\\end{bmatrix}}_{\\text{raw scores}\\ QK^\\top\\ (n\\times n)}\n\\right)=\n\\underbrace{\\begin{bmatrix}\n\\color{red}{a_{1,1}} & \\color{red}{a_{1,2}} & \\color{red}{\\dots} & \\color{red}{a_{1,n}} \\\\\na_{2,1} & a_{2,2} & \\dots & a_{2,n} \\\\\n\\vdots & \\vdots & \\ddots & \\vdots \\\\\na_{n,1} & a_{n,2} & \\dots & a_{n,n}\n\\end{bmatrix}}_{\\text{attention weights}\\ A\\ (n\\times n)}\n\\]\nIn the resulting matrix:\n\n\\(a_{i,j}&gt;0\\) and \\(\\sum_{j=1}^{n}a_{i,j}=1\\): each row is a probability distribution.\n\\(a_{1,2}\\) is the fraction of its attention that word 1 pays to word 2."
   },
   {
     "objectID": "lectures/transformer.html#the-weighted-sum",
     "href": "lectures/transformer.html#the-weighted-sum",
     "title": "Approaches to biomedical knowledge",
     "section": "The Weighted Sum",
-    "text": "The Weighted Sum\n\nThe output of the attention mechanism is computed as a weighted sum of the value vectors: \\[\n\\mathbf{z}_{i} = \\sum_{j=1}^n a_{i,j}\\mathbf{v}_j\n\\]\n\\(\\mathbf{v}_j\\) is the \\(j^{th}\\) value vector\n\\(\\mathbf{z}_{i}\\) is the output vector corresponding to the \\(i^{th}\\) query vector.\nValue vectors contain detailed information about each token\nThey are transformed embeddings that are weighted and summed based on the attention scores\nIntuitively, the value vector contains the potential meanings of a word, and the attention scores determine which meanings are most relevant within a given context\n\nTo see what happens to Word 1, look at the first of the \\(z\\) values:\n\\[\\mathbf{z_1} = a_{1,1}\\mathbf{v_1} + a_{1,2}\\mathbf{v_2} + \\dots + a_{1,n}\\mathbf{v_n}\\]\n\nThe final output \\(Z\\) is a \\(n \\times d_v\\) matrix representing the context-aware version of each token."
+    "text": "The Weighted Sum\n\nOutput for query \\(i\\) is a weighted sum of the value vectors, using the attention weights \\(a_{i,j}\\):\n\n\\[\n\\mathbf{z}_{i}=\\sum_{j=1}^{n}a_{i,j}\\,\\mathbf{v}_j\n\\qquad\\text{e.g. }\\;\n\\mathbf{z}_{1}=a_{1,1}\\mathbf{v}_1+a_{1,2}\\mathbf{v}_2+\\dots+a_{1,n}\\mathbf{v}_n\n\\]\n\n\nAll rows at once: \\[Z=AV,\\qquad A\\in\\mathbb{R}^{n\\times n},\\;V\\in\\mathbb{R}^{n\\times d_v},\\;Z\\in\\mathbb{R}^{n\\times d_v}\\] Row \\(i\\) of \\(Z\\) is \\(\\mathbf{z}_i\\): the context-aware version of token \\(i\\).\n\n\n\n\n\\(\\mathbf{v}_j\\) is the value vector of token \\(j\\) (a learned projection of its embedding, \\(V=XW^V\\)).\nKeys decide where to look; values are what gets passed on.\nBecause \\(a_{i,j}\\ge0\\) and \\(\\sum_j a_{i,j}=1\\), \\(\\mathbf{z}_i\\) is a weighted average of the \\(\\mathbf{v}_j\\): tokens with high weight contribute most."
   },
   {
-    "objectID": "lectures/transformer.html#attention-2",
-    "href": "lectures/transformer.html#attention-2",
+    "objectID": "lectures/transformer.html#attention-in-matrix-form",
+    "href": "lectures/transformer.html#attention-in-matrix-form",
     "title": "Approaches to biomedical knowledge",
-    "section": "Attention",
-    "text": "Attention\n\nThe matrix form of the output \\(z\\) are the \\(n \\times n\\) attention weights multiplied by our \\(n \\times d_v\\) Values. \\[Z = \\underbrace{\\text{Softmax}\\left(\\frac{QK^\\top}{\\sqrt{d_k}}\\right)}_{n \\times n} \\times \\underbrace{V}_{n \\times d_v}\\]\nUsing \\(Z\\) is usual for outputs of a deep learning layer\nBut this is really exactly the matrix form we started from\n\n\\[\nA(\\mathbf{Q},\\mathbf{K},\\mathbf{V})= \\mathrm{softmax}\\left(\\dfrac{\\mathbf{QK}^T}{\\sqrt{d_k}}\\right) \\,V\n\\]\nThe attention mapping is\n\nLinear in \\(V\\), allowing it to combine different sets of value vectors in a controlled manner\nInvariant Under Permutations: The order of the tokens does not effect the result of the calculations (which is why the positional encodings are needed)\nCommutative: If multiple heads are applied, the order of application does not matter (see below)"
+    "section": "Attention in matrix form",
+    "text": "Attention in matrix form\n\\[\nZ=\\operatorname{Attention}(Q,K,V)=\\underbrace{\\operatorname{softmax}\\!\\left(\\frac{QK^\\top}{\\sqrt{d_k}}\\right)}_{A\\ (n\\times n)}\\;\\underbrace{V}_{n\\times d_v}\n\\]\n\n\\(Q,K\\in\\mathbb{R}^{n\\times d_k}\\), \\(V\\in\\mathbb{R}^{n\\times d_v}\\); \\(Z\\in\\mathbb{R}^{n\\times d_v}\\) is the output of the layer.\n\\(Z\\) is the usual name for the output of a layer.\n\n\nProperties:\n\nLinear in \\(V\\) (for fixed \\(A\\)): each output row is a convex combination of the value vectors.\nPermutation equivariant: permuting the tokens permutes the rows of \\(Z\\) in the same way. The order is not used, which is why positional encodings are needed.\nHeads are independent: in multi-head attention the heads are computed in parallel and concatenated, so their order does not matter (see below)."
   },
   {
     "objectID": "lectures/transformer.html#wk-versus-wq",
     "href": "lectures/transformer.html#wk-versus-wq",
     "title": "Approaches to biomedical knowledge",
     "section": "\\(W^K\\) versus \\(W^Q\\)",
-    "text": "\\(W^K\\) versus \\(W^Q\\)\nThe Functional Roles: a useful intuition is that they act as two different “filters” applied to the same input data:\n\n\\(W^K\\) (The Key Matrix): intuitively, learns to describe a token so it can be “found” by relevant queries.\n\\(W^Q\\) (The Query Matrix): intuitively, learns to encode what the current token needs from its context.\nThis is a simplification — \\(W^Q\\) and \\(W^K\\) are trained jointly and don’t have separately interpretable roles in general.\nEmpirically, it has been shown that different attention heads may specialize to recognizable syntactic/semantic relations, e.g. heads that reliably attend from verbs to their direct objects, or from determiners to nouns.1\n\nClark et al. (2019), “What Does BERT Look at? An Analysis of BERT’s Attention,” Proceedings of the 2019 ACL Workshop BlackboxNLP"
+    "text": "\\(W^K\\) versus \\(W^Q\\)\nBoth are learned linear projections of the same input \\(\\mathbf{x}_i\\), but they play different roles:\n\n\\(\\mathbf{W}^Q\\) (query): intuitively, encodes what token \\(i\\) is looking for in its context.\n\\(\\mathbf{W}^K\\) (key): intuitively, describes token \\(j\\) so that relevant queries can find it.\n\n\\[\n\\mathrm{score}_{ij}=\\mathbf{q}_i\\cdot\\mathbf{k}_j=\\mathbf{x}_i\\,\\mathbf{W}^Q(\\mathbf{W}^K)^\\top\\mathbf{x}_j^\\top\n\\]\n\nCaveat. This is a simplification. Only the product \\(\\mathbf{W}^Q(\\mathbf{W}^K)^\\top\\) enters the score, and the two are trained jointly, so they have no separately interpretable roles. Empirically, individual heads do specialise, e.g. in determiner–noun or verb–object relations (Clark et al., 2019).\n\n\n\nClark K et al. (2019) What Does BERT Look At? An Analysis of BERT’s Attention. arXiv 1906.04341"
   },
   {
     "objectID": "lectures/transformer.html#calculating-values",
     "href": "lectures/transformer.html#calculating-values",
     "title": "Approaches to biomedical knowledge",
     "section": "Calculating Values",
-    "text": "Calculating Values\nRecall that values only enter after we have a matrix of Attention Weights (\\(a\\)), which we use to take a weighted average of the information stored in the Value matrix (\\(V\\)).\n\nThe Value Matrix (\\(V\\)): Just like \\(Q\\) and \\(K\\), the Value matrix is created by projecting the input \\(X\\) through a learnable weight matrix \\(W^V\\): \\[\\underbrace{V}_{n \\times d_v} = \\underbrace{X}_{n \\times d} \\times \\underbrace{W^V}_{d \\times d_v}\\]\n\\(d\\) is the dimension of the input embeddings (typically, \\(d&gt;d_k\\))\nThe output dimension of attention is \\(d_v\\), i.e., attention’s output width is set entirely by the Value projection\nThe Value represents the actual “content” of the word.\nWe get the value vectors analogously from a learned \\(W^V\\)\n\n\\[\nV = XW^V =\n\\begin{bmatrix}\nv_{11} & v_{12} & \\dots  & v_{1d_v} \\\\\nv_{21} & v_{22} & \\dots  & v_{2d_v} \\\\\n\\vdots & \\vdots & \\ddots & \\vdots    \\\\\nv_{n1} & v_{n2} & \\dots  & v_{nd_v}\n\\end{bmatrix}_{n \\times d_v}\n\\]"
+    "text": "Calculating Values\n\nThe value matrix is a third learned projection of the same input: \\[\n\\underbrace{\\mathbf{V}}_{n\\times d_v}=\\underbrace{\\mathbf{X}}_{n\\times d}\\;\\underbrace{\\mathbf{W}^V}_{d\\times d_v},\n\\qquad\n\\mathbf{v}_j=\\mathbf{x}_j\\mathbf{W}^V\\in\\mathbb{R}^{d_v}\n\\]\n\n\nRow \\(j\\) of \\(\\mathbf{V}\\) is the information token \\(j\\) contributes if it is attended to. Keys decide whether it is attended to, and values decide what is passed on.\n\\(d_v\\) may differ from \\(d_k\\). It sets the width of the attention output.\nPer head, typically \\(d_k=d_v=d/h\\) (e.g. \\(512/8=64\\)). The heads’ outputs are concatenated and projected back to width \\(d\\) by \\(\\mathbf{W}^O\\).\nValues enter only after the attention weights \\(\\mathbf{A}\\) have been computed. Each output row is a weighted average of the rows of \\(\\mathbf{V}\\).\n\n\\[\nV = XW^V =\n\\begin{bmatrix}\nv_{11} & v_{12} & \\dots  & v_{1d_v} \\\\\nv_{21} & v_{22} & \\dots  & v_{2d_v} \\\\\n\\vdots & \\vdots & \\ddots & \\vdots    \\\\\nv_{n1} & v_{n2} & \\dots  & v_{nd_v}\n\\end{bmatrix}_{n \\times d_v}\n\\]"
   },
   {
     "objectID": "lectures/transformer.html#the-scaling-factor",
     "href": "lectures/transformer.html#the-scaling-factor",
     "title": "Approaches to biomedical knowledge",
     "section": "The scaling factor",
-    "text": "The scaling factor\n\nWhy do we scale the attention score by \\(\\frac{1}{\\sqrt{d_k}}\\)?\n\n\nThe scaling factor \\(\\frac{1}{\\sqrt{d_k}}\\) is needed to keep the gradients in a good range\nWe will derive a simplified/intuitive explanation of why this tends to work\nAssume \\(q_1, q_2, \\ldots, q_{d_k}, k_1,k_2,\\ldots, k_{d_k}\\) are mutually independent random variables, each with mean 0 and variance 1. with dimension \\(d_k=64\\)\nThus, \\(\\mathbf{q}_i \\perp \\mathbf{k}_j\\) (query and key are independent of each other): this implies that \\(\\mathbb{E}[\\mathbf{q}_i \\mathbf{k}_j]=0\\) and that \\(\\mathbb{E}[\\mathbf{q}_i^2 \\mathbf{k}_j^2]=\\mathbb{E}[\\mathbf{q}_i^2]\\mathbb{E}[\\mathbf{k}_j^2]\\)\n\n\nDerivation from Vaswani A et al. (2017) Attention Is All You Need. arXiv 1706.03762"
+    "text": "The scaling factor\n\nWhy do we divide the dot-product scores by \\(\\sqrt{d_k}\\)?\n\n\nWithout scaling, the scores \\(\\mathbf{q}\\cdot\\mathbf{k}\\) grow with \\(d_k\\), which saturates the softmax and starves it of gradient.\nA simplified argument, following the footnote in Vaswani et al. (2017). Assume that the components \\(q_1,\\ldots,q_{d_k}\\) and \\(k_1,\\ldots,k_{d_k}\\) are mutually independent with mean 0 and variance 1 (e.g. \\(d_k=64\\)).\nThen each product \\(q_mk_m\\) has\n\n\\(\\mathbb{E}[q_mk_m]=\\mathbb{E}[q_m]\\,\\mathbb{E}[k_m]=0\\), and\n\\(\\mathbb{E}[q_m^2k_m^2]=\\mathbb{E}[q_m^2]\\,\\mathbb{E}[k_m^2]=1\\), by independence.\n\nThis is a heuristic that holds at initialisation. After training, the components are neither independent nor of unit variance.\n\n\n\nVaswani A et al. (2017) Attention Is All You Need. arXiv 1706.03762"
   },
   {
     "objectID": "lectures/transformer.html#proof",
@@ -347,14 +347,14 @@
     "href": "lectures/transformer.html#proof-2",
     "title": "Approaches to biomedical knowledge",
     "section": "Proof (2)",
-    "text": "Proof (2)\nWhy variance adds under independence. For any two random variables \\(X, Y\\): \\[\n\\text{Var}(X+Y) = \\text{Var}(X) + \\text{Var}(Y) + 2\\,\\text{Cov}(X,Y)\n\\] The covariance term vanishes when \\(X\\) and \\(Y\\) are independent, since \\(\\text{Cov}(X,Y) = \\mathbb{E}[XY]-\\mathbb{E}[X]\\mathbb{E}[Y] = 0\\) whenever \\(X \\perp Y\\). This extends to a sum of \\(d_k\\) mutually independent terms: all cross-covariance terms vanish, leaving only the individual variances.\n\nBecause \\(q_1,\\ldots,q_{d_k}\\) and \\(k_1,\\ldots,k_{d_k}\\) are mutually independent (by assumption ), the products \\(q_m k_m\\) for different \\(m\\) are independent, and their covariances are all 0.\nSo the variance of the sum collapses to the sum of the variances:\n\n\\[\n\\text{Var}(S) = \\text{Var}\\left(\\sum_{m=1}^{d_k} q_m k_m\\right) = \\sum_{m=1}^{d_k} \\text{Var}(q_m k_m) = \\sum_{m=1}^{d_k} 1 = d_k\n\\]"
+    "text": "Proof (2)\n\nFact. If \\(X_1,\\ldots,X_n\\) are independent, then \\[\n\\operatorname{Var}\\Bigl(\\sum_{m=1}^{n}X_m\\Bigr)=\\sum_{m=1}^{n}\\operatorname{Var}(X_m).\n\\] In general \\(\\operatorname{Var}\\bigl(\\sum X_m\\bigr)=\\sum\\operatorname{Var}(X_m)+2\\sum_{m&lt;n}\\operatorname{Cov}(X_m,X_n)\\). Independence gives \\(\\mathbb{E}[X_mX_n]=\\mathbb{E}[X_m]\\mathbb{E}[X_n]\\), so every covariance is \\(0\\).\n\nApply this with \\(X_m=q_mk_m\\):\n\nEach \\(X_m\\) depends only on the pair \\((q_m,k_m)\\), and these pairs are disjoint. Since all the components are mutually independent, the products \\(X_1,\\ldots,X_{d_k}\\) are independent.\nEach term has \\(\\operatorname{Var}(q_mk_m)=1\\), from the previous slide.\n\n\\[\n\\operatorname{Var}(S)=\\operatorname{Var}\\Bigl(\\sum_{m=1}^{d_k}q_mk_m\\Bigr)=\\sum_{m=1}^{d_k}\\operatorname{Var}(q_mk_m)=\\sum_{m=1}^{d_k}1=d_k .\n\\]\nSo the standard deviation of the raw score is \\(\\sqrt{d_k}\\): it grows with \\(d_k\\) (for \\(d_k=64\\) it is \\(8\\))."
   },
   {
     "objectID": "lectures/transformer.html#proof-3-dividing-by-sqrtd_k",
     "href": "lectures/transformer.html#proof-3-dividing-by-sqrtd_k",
     "title": "Approaches to biomedical knowledge",
     "section": "Proof (3): Dividing by \\(\\sqrt{d_k}\\)",
-    "text": "Proof (3): Dividing by \\(\\sqrt{d_k}\\)\nRecall the scaling rule for variance: for a constant \\(c\\), \\(\\text{Var}(cX) = c^2\\,\\text{Var}(X)\\).\n\nApplying this with \\(c = \\dfrac{1}{\\sqrt{d_k}}\\) and \\(X = S\\):\n\n\\[\n\\text{Var}\\left(\\frac{S}{\\sqrt{d_k}}\\right) = \\left(\\frac{1}{\\sqrt{d_k}}\\right)^2 \\text{Var}(S) = \\frac{1}{d_k}\\cdot d_k = 1\n\\]\n\nSo dividing the raw dot product by \\(\\sqrt{d_k}\\) (not \\(d_k\\) itself) exactly restores unit variance, regardless of \\(d_k\\).\nThis keeps the inputs to softmax in a stable range: without scaling, large-magnitude scores push softmax into extremely peaked (near one-hot) distributions, where gradients with respect to the inputs vanish almost everywhere — the “exploding/vanishing gradients” problem."
+    "text": "Proof (3): Dividing by \\(\\sqrt{d_k}\\)\n\nFact. For a constant \\(c\\): \\(\\operatorname{Var}(cX)=c^2\\operatorname{Var}(X)\\).\n\nApply this with \\(c=1/\\sqrt{d_k}\\) and \\(X=S\\): \\[\n\\operatorname{Var}\\!\\left(\\frac{S}{\\sqrt{d_k}}\\right)=\\frac{1}{d_k}\\operatorname{Var}(S)=\\frac{1}{d_k}\\cdot d_k=1 .\n\\]\n\nUnder these assumptions, the scaled scores have unit variance regardless of \\(d_k\\).\nWhy \\(\\sqrt{d_k}\\) and not \\(d_k\\)? Dividing by \\(d_k\\) gives variance \\(1/d_k\\), so the scores shrink as \\(d_k\\) grows and the softmax becomes nearly uniform. \\(\\sqrt{d_k}\\) is the standard deviation of \\(S\\).\nWhy it matters: for \\(d_k=64\\), unscaled scores have standard deviation \\(8\\). The softmax then puts almost all its weight on one token, and its gradient is \\[\\frac{\\partial a_j}{\\partial s_k}=a_j(\\delta_{jk}-a_k)\\approx 0 \\quad\\text{when some } a_j\\approx 1 .\\] So learning stalls: a vanishing gradient through a saturated softmax.\n\n\nHeuristic at initialisation; trained weights need not satisfy the independence assumptions."
   },
   {
     "objectID": "lectures/transformer.html#attention-example",
@@ -375,35 +375,35 @@
     "href": "lectures/transformer.html#layer-normalization",
     "title": "Approaches to biomedical knowledge",
     "section": "Layer Normalization",
-    "text": "Layer Normalization\n\nLayer normalization:\n\na technique that normalizes the activations within each layer of the network, ensuring that they have a consistent distribution.\n\n\n\nFor an input to a layer \\(\\mathbf{x} = \\left[x_1, x_2, \\ldots, x_d \\right]\\) where \\(d\\) is the dimensionality\nThe mean is \\(\\mu_x = \\frac{1}{d}\\sum_{i=1}^d x_i\\)\nThe variance is \\(\\sigma^2 = \\frac{1}{d}\\sum_{i=1}^d (x_i-\\mu_x)^2\\)\n\\(\\hat{x}_i = \\frac{x_i-\\mu_x}{\\sqrt{\\sigma^2+\\epsilon}}\\) (\\(\\epsilon\\) is a small constant for numerical stability)\n\\(\\mathrm{LayerNorm}(\\mathbf{x}) = \\gamma \\odot \\hat{x}_i + \\beta\\)\n\\(\\gamma\\) and \\(\\beta\\) are learnable parameters that scale and shift the normalized output\n\n\nBa JL et al. (2016) Layer Normalization. arXiv 1607.06450"
+    "text": "Layer Normalization\n\nLayer normalization rescales each token’s vector to zero mean and unit variance, using statistics computed across its \\(d\\) features, separately for every token.\n\nFor one token’s vector \\(\\mathbf{x}=[x_1,\\ldots,x_d]\\) (a row of \\(\\mathbf{X}\\)):\n\nMean: \\(\\mu=\\dfrac{1}{d}\\displaystyle\\sum_{i=1}^{d}x_i\\)\nVariance: \\(\\sigma^2=\\dfrac{1}{d}\\displaystyle\\sum_{i=1}^{d}(x_i-\\mu)^2\\)\nNormalise: \\(\\hat{x}_i=\\dfrac{x_i-\\mu}{\\sqrt{\\sigma^2+\\epsilon}}\\), with \\(\\epsilon\\) a small constant (e.g. \\(10^{-5}\\)) for numerical stability\nRescale: \\(\\mathrm{LayerNorm}(\\mathbf{x})=\\boldsymbol\\gamma\\odot\\hat{\\mathbf{x}}+\\boldsymbol\\beta\\), where \\(\\boldsymbol\\gamma,\\boldsymbol\\beta\\in\\mathbb{R}^d\\) are learned (initialised to \\(\\mathbf{1}\\) and \\(\\mathbf{0}\\))\n\n\nBatch norm vs layer norm. Batch norm normalises each feature across the batch. Layer norm normalises each example across its features, so it does not depend on batch size or sequence length.\n\n\nBa, Kiros & Hinton (2016) Layer Normalization. arXiv 1607.06450"
   },
   {
-    "objectID": "lectures/transformer.html#layer-normalization-ln",
-    "href": "lectures/transformer.html#layer-normalization-ln",
+    "objectID": "lectures/transformer.html#layer-normalization-in-the-transformer",
+    "href": "lectures/transformer.html#layer-normalization-in-the-transformer",
     "title": "Approaches to biomedical knowledge",
-    "section": "Layer Normalization (LN)",
-    "text": "Layer Normalization (LN)\n\nLN greatly contributes to stabilizing training and optimizing performance in deep learning models, especially in transformers. It works by normalizing the activations at each layer, ensuring a more consistent gradient flow during training.\n\nTwo flavors:\n\nPost-LN transformer applies normalization after the addition of the layer’s output with the residual connection’s output.1\nPre-LN transformers apply normalization before self-attention and feed-forward layers. This configuration is used in modern architectures such as GPT, Llama, and Vision Transformers.2\n\nVaswani et al. (2017) 31st Conference on Neural Information Processing Systems (NIPS)Xiong R, et al., On layer normalization in the transformer architecture. In International Conference on Machine Learning, PMLR, 2020."
+    "section": "Layer Normalization in the transformer",
+    "text": "Layer Normalization in the transformer\nEach sublayer (attention or feed-forward) is wrapped in a residual connection and a layer norm. There are two arrangements:\n\nPost-LN (original transformer)1 \\[\\mathbf{x}_{\\ell+1}=\\mathrm{LN}\\bigl(\\mathbf{x}_\\ell+\\mathrm{Sublayer}(\\mathbf{x}_\\ell)\\bigr)\\]\nPre-LN (most modern models)2 \\[\\mathbf{x}_{\\ell+1}=\\mathbf{x}_\\ell+\\mathrm{Sublayer}\\bigl(\\mathrm{LN}(\\mathbf{x}_\\ell)\\bigr)\\]\n\n\nPost-LN: gradients near the output are large at initialisation, so training needs learning-rate warm-up.\nPre-LN: the residual path is untouched, so gradients flow more evenly and training is more stable. It is used from GPT-2 onward and in Vision Transformers. Llama is also pre-norm, but uses the simpler RMSNorm.\n\nVaswani et al. (2017) Attention Is All You Need, NeurIPS.Xiong et al. (2020) On Layer Normalization in the Transformer Architecture, ICML."
   },
   {
-    "objectID": "lectures/transformer.html#ln-step-1-add",
-    "href": "lectures/transformer.html#ln-step-1-add",
+    "objectID": "lectures/transformer.html#add-norm-residual-connection-add",
+    "href": "lectures/transformer.html#add-norm-residual-connection-add",
     "title": "Approaches to biomedical knowledge",
-    "section": "LN step 1: Add",
-    "text": "LN step 1: Add\nThe layer performs an Add and Norm operation:\n\nAdd is a Residual Connection (also called a Skip Connection).\nOutput: \\[\\text{Output} = X + Sublayer(X)\\]\nstrictly element-wise addition, e.g., for token \\(i\\) and feature \\(j\\):\n\n\\[\\text{Output}_{i,j} = x_{i,j} + \\text{Sublayer}(X)_{i,j}\\]\n\nIntuition: This operation can be regarded as \\(X + f(X)\\). During backpropagation, we calculate the first derivative as\n\n\\[\\frac{\\partial(X + f(X))}{\\partial X} = 1 + f'(X)\\]\n\nEven if the sublayer’s gradient \\(f'(X)\\) is near zero (the “vanishing gradient” problem), the total gradient is still at least \\(1\\).1\n\nHe K, et al., Deep Residual Learning for Image Recognition, 2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)"
+    "section": "Add & Norm: Residual connection (“Add”)",
+    "text": "Add & Norm: Residual connection (“Add”)\nIn the original (Post-LN) transformer each sublayer is wrapped as \\(\\mathrm{LN}\\bigl(\\mathbf{X}+\\mathrm{Sublayer}(\\mathbf{X})\\bigr)\\). The Add is a residual (skip) connection:\n\\[\\mathbf{Y}=\\mathbf{X}+\\mathrm{Sublayer}(\\mathbf{X}),\\qquad Y_{ij}=x_{ij}+\\mathrm{Sublayer}(\\mathbf{X})_{ij}\\]\n\nThe addition is element-wise, so \\(\\mathrm{Sublayer}(\\mathbf{X})\\) must also be \\(n\\times d\\). That is why every sublayer outputs width \\(d\\).\nThe sublayer learns a correction to its input, not a whole new representation.\n\n\nWhy it helps training. For one token, \\(\\mathbf{y}=\\mathbf{x}+f(\\mathbf{x})\\) has Jacobian \\(\\mathbf{I}+\\mathbf{J}_f\\), so \\[\\frac{\\partial L}{\\partial\\mathbf{x}}=\\frac{\\partial L}{\\partial\\mathbf{y}}\\,(\\mathbf{I}+\\mathbf{J}_f).\\] Even if \\(\\mathbf{J}_f\\approx\\mathbf{0}\\), the identity term passes the gradient through unchanged, so it can reach early layers.1\n\n\nThis identity path is fully clean only in Pre-LN. In Post-LN the LN sits on the residual path, so the gradient also passes through each LN.\n\nHe et al. (2016) Deep Residual Learning for Image Recognition, CVPR (the ResNet paper)."
   },
   {
-    "objectID": "lectures/transformer.html#ln-step-2-norm",
-    "href": "lectures/transformer.html#ln-step-2-norm",
+    "objectID": "lectures/transformer.html#add-norm-layer-norm",
+    "href": "lectures/transformer.html#add-norm-layer-norm",
     "title": "Approaches to biomedical knowledge",
-    "section": "LN step 2: Norm",
-    "text": "LN step 2: Norm\n\n\n\n\n\n\nNorm\n\n\nThe normalization step ensures that values do no not explode1\n\\[ \\text{LayerNorm}(Z) = \\gamma \\odot \\left( \\frac{Z - \\mu}{\\sqrt{\\sigma^2 + \\epsilon}} \\right) + \\beta\\]\n\n\n\n\nMean (\\(\\mu\\)): Average of the \\(d\\) values for a specific token.\nVariance (\\(\\sigma^2\\)): Corresponding variance.\nStandardization: mean of 0 and a variance of 1. Before this step, values can be highly divergent which would lead to softmax saturation problems\n\\(\\gamma\\) and \\(\\beta\\) are learnable parameters. They are vectors of size \\(d\\) (same dimension as the input embedding):\n\n\\[\\text{Output}_j = (\\gamma_j \\cdot \\hat{x}_j) + \\beta_j\\]\n\nBefore training, all \\(\\gamma\\) values are initialized to 1 and all \\(\\beta\\) values are initialized to 0.\n\nThe \\(\\odot\\) symbol represents element-wise multiplication."
+    "section": "Add & Norm: Layer norm",
+    "text": "Add & Norm: Layer norm\n\n\n\nNorm\n\n\nApply layer norm to \\(\\mathbf{Z}=\\mathbf{X}+\\mathrm{Sublayer}(\\mathbf{X})\\), row by row (each token separately): \\[\n\\mathrm{LayerNorm}(\\mathbf{z})=\\boldsymbol\\gamma\\odot\\underbrace{\\frac{\\mathbf{z}-\\mu}{\\sqrt{\\sigma^2+\\epsilon}}}_{\\hat{\\mathbf{z}}}+\\boldsymbol\\beta\n\\]\n\n\n\n\n\\(\\mu,\\sigma^2\\): mean and variance of the \\(d\\) features of that one token. Here \\(\\odot\\) is element-wise multiplication.\n\\(\\hat{\\mathbf{z}}\\) has mean \\(0\\) and variance \\(\\approx1\\) (the \\(\\epsilon\\) keeps it just below \\(1\\)). Each sublayer adds to the residual stream, so without this step the magnitude would drift upward with depth, and large inputs mean large attention scores.\n\\(\\boldsymbol\\gamma,\\boldsymbol\\beta\\in\\mathbb{R}^d\\) are learned, one value per feature, shared by all tokens in that layer. They are initialised to \\(\\mathbf{1}\\) and \\(\\mathbf{0}\\). They let the model undo the normalisation where that helps."
   },
   {
-    "objectID": "lectures/transformer.html#ln-effects",
-    "href": "lectures/transformer.html#ln-effects",
+    "objectID": "lectures/transformer.html#layer-norm-effects",
+    "href": "lectures/transformer.html#layer-norm-effects",
     "title": "Approaches to biomedical knowledge",
-    "section": "LN: Effects",
-    "text": "LN: Effects\n\nIn a transformer model, layer normalization is applied after the multi-head attention mechanism and after the feedforward network.\nThis ensures that the outputs of these components have a stable distribution, which is crucial for the model’s ability to learn effectively.\n\n\nSingh P and Raman B (2025) The Geometry of Intelligence: Foundations of Transformer Networks in Deep Learning. January 2025. ISBN: 978-981-96-4705-7."
+    "section": "Layer norm: effects",
+    "text": "Layer norm: effects\n\nSummary of Add & Norm. In each block the residual connection preserves the input and gradient path, and layer norm keeps each token vector at a fixed scale.\n\n\nStable scale: activations don’t drift in magnitude with depth, and attention scores stay in a reasonable range.\nEasier optimisation: Post-LN needs learning-rate warm-up, and Pre-LN trains stably without it (Xiong et al., 2020).\nNo batch dependence: statistics come from one token’s \\(d\\) features, so it works for any batch size and sequence length, including a single example at inference.\nScale invariance: \\(\\mathrm{LN}(c\\,\\mathbf{x})=\\mathrm{LN}(\\mathbf{x})\\) for \\(c&gt;0\\), up to \\(\\epsilon\\).\nCost: each token’s overall magnitude is discarded. RMSNorm (used in Llama) drops the mean-centring and \\(\\boldsymbol\\beta\\) and performs about as well.\nWhy LN helps is still debated, and part of the benefit may come from its gradient behaviour rather than the normalisation itself.\n\n\nBa, Kiros & Hinton (2016) arXiv 1607.06450. Xiong et al. (2020) ICML. Further reading: Singh & Raman (2025)."
   },
   {
     "objectID": "lectures/transformer.html#feed-forward-network-ffn",
@@ -427,11 +427,11 @@
     "text": "Gaussian Error Linear Unit (GELU)\n\n\n\nGELU has several desirable attributes: smoothness, differentiability, and ability to approximate the widely used ReLU function.\nGELU is used in many tools including BERT and GPT\nGELU weights the input by its magnitude\n\n\\[\\text{GELU}(x) = x \\Phi(x) \\approx 0.5x \\left( 1 + \\tanh \\left( \\sqrt{\\frac{2}{\\pi}} (x + 0.044715x^3) \\right) \\right)\\]\n\n\\(\\Phi(x)\\) is the Cumulative Distribution Function (CDF) of the standard normal distribution. The BERT paper uses a fast approximation (shown on right)1\n\n\n\n\n\n\n\n\n\n\n\n\nLee, M, Mathematical Analysis and Performance Evaluation of the GELU Activation Function in Deep Learning, Journal of Mathematics, 2023"
   },
   {
-    "objectID": "lectures/transformer.html#layer-normalization-2",
-    "href": "lectures/transformer.html#layer-normalization-2",
+    "objectID": "lectures/transformer.html#add-norm-after-the-ffn",
+    "href": "lectures/transformer.html#add-norm-after-the-ffn",
     "title": "Approaches to biomedical knowledge",
-    "section": "Layer Normalization (2)",
-    "text": "Layer Normalization (2)\n\nThe First Add & Norm stabilized the Attention layer.\nThis Second Add & Norm stabilizes the FFN layer.\n(This ordering reflects the original Post-LN design;1 Pre-LN architectures norm before each sublayer instead.)\n\n\\[\\text{Layer Output} = \\text{LayerNorm} \\left(\n\\underbrace{X_{\\text{post-attn}}}_{\\text{Base}} + \\underbrace{\\text{FFN}(X_{\\text{post-attn}})}_{\\text{FFN output}}   \n\\right)\n\\]\nSimilar to the previous add & norm layer, this one has two purposes\n\nThe “Add” (Residual): ensures that even if the FFN didn’t learn anything useful for a particular token (e.g. a common word like “the” or “a”), the original context from the attention layer is preserved.\nThe “Norm” (LayerNorm): rescales the \\(d\\) features so their magnitude doesn’t grow progressively larger from layer to layer (e.g. \\(d=768\\) across \\(L=12\\) layers for BERT-Base).\nThe output of this final Norm has exactly the same shape as the input at the very start of the layer: \\(n \\times d\\).\n\nVaswani et al. (2017) 31st Conference on Neural Information Processing Systems (NIPS)"
+    "section": "Add & Norm after the FFN",
+    "text": "Add & Norm after the FFN\nThe same block now wraps the FFN: \\[\n\\mathbf{X}_{\\text{out}}=\\mathrm{LayerNorm}\\bigl(\\mathbf{X}_{\\text{attn}}+\\mathrm{FFN}(\\mathbf{X}_{\\text{attn}})\\bigr)\n\\]\n\nAdd: if the FFN contributes little for a token (e.g. “the”), the context from attention passes through unchanged.\nNorm: keeps the magnitude from growing across layers.\nThe output is \\(n\\times d\\), the same shape as the block’s input, so encoder blocks stack: the output feeds the next block (\\(L=12\\) blocks and \\(d=768\\) in BERT-Base)."
   },
   {
     "objectID": "lectures/transformer.html#conclusion",
@@ -1758,28 +1758,28 @@
     "href": "lectures/mgsa.html#mcmc-run-with-start-position-x_00-d10",
     "title": "Approaches to biomedical knowledge",
     "section": "MCMC: Run with start position \\(x_0=0\\), \\(d=10\\)",
-    "text": "MCMC: Run with start position \\(x_0=0\\), \\(d=10\\)\n\n\nAcceptance rate: 31.54%\n\n\n\n\n\n\n\n\n\n\n\nTop panel (“trace”): The value \\(x_t\\) at each iteration\nAcceptance rate of about 33% is considered optimal"
+    "text": "MCMC: Run with start position \\(x_0=0\\), \\(d=10\\)\n\n\nAcceptance rate: 31.68%\n\n\n\n\n\n\n\n\n\n\n\nTop panel (“trace”): The value \\(x_t\\) at each iteration\nAcceptance rate of about 33% is considered optimal"
   },
   {
     "objectID": "lectures/mgsa.html#mcmc-run-with-start-position-x_00-d0.1",
     "href": "lectures/mgsa.html#mcmc-run-with-start-position-x_00-d0.1",
     "title": "Approaches to biomedical knowledge",
     "section": "MCMC: Run with start position \\(x_0=0\\), \\(d=0.1\\)",
-    "text": "MCMC: Run with start position \\(x_0=0\\), \\(d=0.1\\)\n\n\nAcceptance rate: 98.66%\n\n\n\n\n\n\n\n\n\n\n\nVery small proposal width, so that we have not reached true distribution for much of the run\nVery high acceptance rate\nThe chain has not (yet) explored the entire space"
+    "text": "MCMC: Run with start position \\(x_0=0\\), \\(d=0.1\\)\n\n\nAcceptance rate: 99.12%\n\n\n\n\n\n\n\n\n\n\n\nVery small proposal width, so that we have not reached true distribution for much of the run\nVery high acceptance rate\nThe chain has not (yet) explored the entire space"
   },
   {
     "objectID": "lectures/mgsa.html#mcmc-run-with-start-position-x_00-d100",
     "href": "lectures/mgsa.html#mcmc-run-with-start-position-x_00-d100",
     "title": "Approaches to biomedical knowledge",
     "section": "MCMC: Run with start position \\(x_0=0\\), \\(d=100\\)",
-    "text": "MCMC: Run with start position \\(x_0=0\\), \\(d=100\\)\n\n\nAcceptance rate: 3.22%\n\n\n\n\n\n\n\n\n\n\n\nVery large proposal width\nThe chain often proposes values very far away from the true value, so there is a Very low acceptance rate"
+    "text": "MCMC: Run with start position \\(x_0=0\\), \\(d=100\\)\n\n\nAcceptance rate: 3.44%\n\n\n\n\n\n\n\n\n\n\n\nVery large proposal width\nThe chain often proposes values very far away from the true value, so there is a Very low acceptance rate"
   },
   {
     "objectID": "lectures/mgsa.html#mcmc-run-with-start-position-x_0-1000-d10",
     "href": "lectures/mgsa.html#mcmc-run-with-start-position-x_0-1000-d10",
     "title": "Approaches to biomedical knowledge",
     "section": "MCMC: Run with start position \\(x_0=-1000\\), \\(d=10\\)",
-    "text": "MCMC: Run with start position \\(x_0=-1000\\), \\(d=10\\)\n\n\nAcceptance rate: 34.94%\n\n\n\n\n\n\n\n\n\n\n\nWe start very far away from the true distribution\nIt takes the chain about 1000 iterations, but it does seem to reach the true distribution\nThe chain has a dependency on the starting distribution"
+    "text": "MCMC: Run with start position \\(x_0=-1000\\), \\(d=10\\)\n\n\nAcceptance rate: 35.06%\n\n\n\n\n\n\n\n\n\n\n\nWe start very far away from the true distribution\nIt takes the chain about 1000 iterations, but it does seem to reach the true distribution\nThe chain has a dependency on the starting distribution"
   },
   {
     "objectID": "lectures/mgsa.html#mcmc-wrap-up",
