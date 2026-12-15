@@ -21,16 +21,15 @@ format:
     controls: true
 ---
 
-
 ## Overview
 
-::: {.callout-note}
+::: callout-note
 ## Game plan
-This lecture provides an introduction to the transformer architecture with a focus on the decoder. 
+
+This lecture provides an introduction to the transformer architecture with a focus on the decoder.
 :::
 
-Important:
-- https://arxiv.org/pdf/2305.17026
+Important: - https://arxiv.org/pdf/2305.17026
 
 - [Transformer models (recap)](#recap)
 - [Decoder models](#decoders)
@@ -41,40 +40,35 @@ Important:
 
 ## Transformer models {#recap}
 
-
 ![](./img/transformer-evolution.png){width="40%" fig-align="center"}
 
-::: {.tiny-credit}
+::: tiny-credit
 Amatriain X et al. (2024) [Transformer models: an introduction and catalog. arXiv 2302.07730](https://arxiv.org/abs/2302.07730)
 :::
 
 ## Transformer models
 
-::: {.mybox}
+::: mybox
 **An embarassment of riches**
 
 - As can be seen in the previous slide, a large number of different transformer models have been developed
 - They can be grouped largerly in encoder-decoder, encoder-only, and decoder-only
 :::
 
-- The original paper, "Attention is all you need...", described an encoder-decoder transformer 
-- This architecture is well suited for sequence-to-sequence tasks such as machine translation 
+- The original paper, "Attention is all you need...", described an encoder-decoder transformer
+- This architecture is well suited for sequence-to-sequence tasks such as machine translation
 - Last week, we focused on an introduction to the encoder model
 - This week, we will provide additional detail and focus mainly on decoder-only models and on training
 
 ## Decoder models {#decoders}
 
-::: {.mybox}
-A **decoder-only transformer** is an autoregressive neural network architecture that uses masked causal 
-self-attention to predict the next token in a sequence.
+::: mybox
+A **decoder-only transformer** is an autoregressive neural network architecture that uses masked causal self-attention to predict the next token in a sequence.
 :::
 
-
-
-:::: {.columms}
-::: { .column width=70%}
-
-* **Input processing**:
+::::: columms
+::: {.column width="70%"}
+- **Input processing**:
   - GPT-like models are decoder-only models
   - Inputs (i.e., tokenized prompt) are embedded and encoded
   - Positional encodings are added to the input embeddings
@@ -83,157 +77,154 @@ self-attention to predict the next token in a sequence.
   - Parallel process
 :::
 
-::: { .column width=30%}
-![](./img/gpt-arch.png){width=80%}
-
-
+::: {.column width="30%"}
+![](./img/gpt-arch.png){width="80%"}
 :::
-::::
+:::::
 
-::: {.tiny-credit}
+::: tiny-credit
 image: Perez L et al. (2021)[Automatic Code Generation using Pre-Trained Language Models. arXiv 2102.10535](https://arxiv.org/abs/2102.10535)
 :::
 
-
 ## Recap
 
-* Recall encoder algorithm from the previous lecture:
+- Recall encoder algorithm from the previous lecture:
 
++--------------------------------------------------------------------------------------+------------------------------------+--------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Tensor                                                                               | Dimension                          | Example            | Explanation                                                                                                                                                                        |
++======================================================================================+====================================+====================+====================================================================================================================================================================================+
+| Input sequence \                                                                     |                                    |                    | Input tokens with additional beginning/end of sequence tokens                                                                                                                      |
+| \[BOS\] The quick brown fox jumps over the lazy dog \[EOS\]                          |                                    |                    |                                                                                                                                                                                    |
++--------------------------------------------------------------------------------------+------------------------------------+--------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Tokenized Input sequence \                                                           | \$N\$                              | \$11\$             | Number of tokens, including \[BOS\]/\[EOS\]                                                                                                                                        |
+| \[50256, 791, 4062, 14198, 39935, 35308, 927, 279, 16053, 5679, 50256\]              |                                    |                    |                                                                                                                                                                                    |
++--------------------------------------------------------------------------------------+------------------------------------+--------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| \$\\mathbf{X}\$: Input embeddings                                                    | \$N\\times d\_{hidden}\$           | \$11\\times 512\$  | \$d\_{hidden}\$ is the embedding dimension                                                                                                                                         |
++--------------------------------------------------------------------------------------+------------------------------------+--------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| \$\\mathbf{W}\^Q\$: query weights\                                                   | \$d\_{hidden}\\times d\_{hidden}\$ | \$512\\times 512\$ | Learnable model weights (single-head attention, so \$d_k=d\_{hidden}\$)                                                                                                            |
+| \$\\mathbf{W}\^K\$: key weights\                                                     |                                    |                    |                                                                                                                                                                                    |
+| \$\\mathbf{W}\^V\$: value weights                                                    |                                    |                    |                                                                                                                                                                                    |
++--------------------------------------------------------------------------------------+------------------------------------+--------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| \$\\mathbf{Q}=\\mathbf{XW}\^Q\$: query matrix\                                       | \$N\\times d\_{hidden}\$           | \$11\\times 512\$  | \$\\mathbf{Q}\$: What each token needs to know from others\                                                                                                                        |
+| \$\\mathbf{K}=\\mathbf{XW}\^K\$: key matrix\                                         |                                    |                    | \$\\mathbf{K}\$: What information each token provides\                                                                                                                             |
+| \$\\mathbf{V}=\\mathbf{XW}\^V\$: value matrix                                        |                                    |                    | \$\\mathbf{V}\$: Content each token shares when attended to                                                                                                                        |
++--------------------------------------------------------------------------------------+------------------------------------+--------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| \$\\mathbf{QK}\^T\$: attention scores                                                | \$N\\times N\$                     | \$11\\times 11\$   | How well each token's query matches the keys of the other tokens                                                                                                                   |
++--------------------------------------------------------------------------------------+------------------------------------+--------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| \$\\mathrm{softmax}\\left(\\dfrac{\\mathbf{QK}\^T}{\\sqrt{d_k}}\\right)\\mathbf{V}\$ | \$N\\times d\_{hidden}\$           | \$11\\times 512\$  | Attention weights applied to Values — context-aware token representations                                                                                                          |
++--------------------------------------------------------------------------------------+------------------------------------+--------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| \$\\times\\ \\mathbf{W}\^O\$: output projection *(optional here)*                    | \$N\\times d\_{hidden}\$           | \$11\\times 512\$  | Required to combine multiple heads back to \$d\_{hidden}\$; with a single head the shape already matches, so \$W\^O\$ is optional (often kept anyway for extra learnable capacity) |
++--------------------------------------------------------------------------------------+------------------------------------+--------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Add & Norm                                                                           | \$N\\times d\_{hidden}\$           | \$11\\times 512\$  | Residual connection + LayerNorm (see Part 1)                                                                                                                                       |
++--------------------------------------------------------------------------------------+------------------------------------+--------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| FFN: \$\\text{GELU}(\\mathbf{X}W_1+b_1)W_2+b_2\$                                     | \$N\\times d\_{hidden}\$           | \$11\\times 512\$  | Position-wise, applied independently per token; expands to \$d\_{ff}\$ (e.g. \$2048\$) and projects back (see Part 1)                                                              |
++--------------------------------------------------------------------------------------+------------------------------------+--------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
-<table class="reveal-table small-table">
-  <thead>
-    <tr><th>Tensor</th><th>Dimension</th><th>Example</th><th>Explanation</th></tr>
-  </thead>
-  <tbody>
-    <tr class="fragment"><td>Input sequence <br/>[BOS] The quick brown fox jumps over the lazy dog [EOS]</td><td></td><td></td><td>Input tokens with additional beginning/end of sequence tokens</td></tr>
-    <tr class="fragment"><td>Tokenized Input sequence <br/>[50256, 791, 4062, 14198, 39935, 35308, 927, 279, 16053, 5679, 50256]</td><td>$N$</td><td>$11$</td><td>Number of tokens, including [BOS]/[EOS]</td></tr>
-    <tr class="fragment"><td>$\mathbf{X}$: Input embeddings</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>$d_{hidden}$ is the embedding dimension</td></tr>
-    <tr class="fragment">
-    <td>$\mathbf{W}^Q$: query weights<br/>
-    $\mathbf{W}^K$: key weights<br/>
-    $\mathbf{W}^V$: value weights</td><td>$d_{hidden}\times d_{hidden}$</td><td>$512\times 512$</td><td>Learnable model weights (single-head attention, so $d_k=d_{hidden}$)</td></tr>
-    <tr class="fragment"><td>$\mathbf{Q}=\mathbf{XW}^Q$: query matrix<br/>
-    $\mathbf{K}=\mathbf{XW}^K$: key matrix<br/>
-    $\mathbf{V}=\mathbf{XW}^V$: value matrix</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>
-    $\mathbf{Q}$: What each token needs to know from others<br/>
-    $\mathbf{K}$: What information each token provides<br/>
-    $\mathbf{V}$: Content each token shares when attended to</td></tr>
-    <tr class="fragment"><td>$\mathbf{QK}^T$: attention scores</td><td>$N\times N$</td><td>$11\times 11$</td><td>How well each token's query matches the keys of the other tokens</td></tr>
-    <tr class="fragment"><td>$\mathrm{softmax}\left(\dfrac{\mathbf{QK}^T}{\sqrt{d_k}}\right)\mathbf{V}$</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>Attention weights applied to Values — context-aware token representations</td></tr>
-    <tr class="fragment"><td>$\times\ \mathbf{W}^O$: output projection <em>(optional here)</em></td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>Required to combine multiple heads back to $d_{hidden}$; with a single head the shape already matches, so $W^O$ is optional (often kept anyway for extra learnable capacity)</td></tr>
-    <tr class="fragment"><td>Add &amp; Norm</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>Residual connection + LayerNorm (see Part 1)</td></tr>
-    <tr class="fragment"><td>FFN: $\text{GELU}(\mathbf{X}W_1+b_1)W_2+b_2$</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>Position-wise, applied independently per token; expands to $d_{ff}$ (e.g. $2048$) and projects back (see Part 1)</td></tr>
-</tbody>
-</table>
-
-::: {.small-text}
+::: small-text
 This recap shows single-head attention, so $d_k=d_{hidden}$
 :::
 
-
-::: {.tiny-credit}
+::: tiny-credit
 Adapted from: Simon J Decoder-only inference: A step-by-step dive ([video](https://www.youtube.com/watch?v=cl3MAhAr9-M))
 :::
 
-
 ## Multihead attention {#multihead}
 
-:::: {.columns}
-::: {.column width=50%}
-![](./img/single-head-attn.png){width=40%}
+::::::: columns
+:::: {.column width="50%"}
+![](./img/single-head-attn.png){width="40%"}
 
-:::{.small-text}
-* Scaled dot-product attention
-:::
-:::
-::: {.column width=50%}
-![](./img/multihead-attn.png){width=60%}
-
-:::{.small-text}
-* Multihead attention -- several attention layers running in parallel
-:::
+::: small-text
+- Scaled dot-product attention
 :::
 ::::
 
-::: {.tiny-credit}
+:::: {.column width="50%"}
+![](./img/multihead-attn.png){width="60%"}
+
+::: small-text
+- Multihead attention -- several attention layers running in parallel
+:::
+::::
+:::::::
+
+::: tiny-credit
 [Vaswani A et al. (2017) Attention Is All You Need. arXiv 1706.03762](https://arxiv.org/abs/1706.03762)
 :::
 
 ## Multihead attention
 
-- Instead of performing a single attention function with $d_{hidden}$-dimensional keys, queries, and values 
+- Instead of performing a single attention function with $d_{hidden}$-dimensional keys, queries, and values
 - It is beneficial to linearly project the queries, keys, and values $h$ times with different linear Projections
 - The results are concatenated and once again projected resulting in the final values
 
 $$
 \mathrm{MultiHead}(Q,K,V) = \mathrm{Concat}(\mathrm{head}_1, \ldots,\mathrm{head}_h)\mathrm{W}^{O}
-$$
-where
-$$
+$$ where $$
 \mathrm{head}_i = \mathrm{Attention}(QW_i^Q, KW_i^K, VW_i^V)
 $$
 
-* In the original paper, the authors use $h=8$ (8 heads)
-* Then, $d_k=d_v=d_{hidden}/h = 64$ because $d_{hidden} =512$ (In the paper $d_{hidden}$ is called $d_{model}$)
-* dimension check: $W_i^Q$ and $W_i^K$ are $d_{hidden}\times d_k$, $W_i^V$ is $d_{hidden}\times d_v$, and $\mathrm{W}^{O}$ is $hd_v \times d_{hidden}$
+- In the original paper, the authors use $h=8$ (8 heads)
+- Then, $d_k=d_v=d_{hidden}/h = 64$ because $d_{hidden} =512$ (In the paper $d_{hidden}$ is called $d_{model}$)
+- dimension check: $W_i^Q$ and $W_i^K$ are $d_{hidden}\times d_k$, $W_i^V$ is $d_{hidden}\times d_v$, and $\mathrm{W}^{O}$ is $hd_v \times d_{hidden}$
 
 ## Multihead attention
 
-
-:::: {.columns}
-::: {.column width=35%}
-![](./img/multihead-attn.png){width=60%}
-
-
+::::: columns
+::: {.column width="35%"}
+![](./img/multihead-attn.png){width="60%"}
 :::
-::: {.column width=60%}
 
+::: {.column width="60%"}
 - All heads get the full input sequence, but only see a subset of the embedding dimensions
 - Each head has its own Q,K,V matrices
-- All heads compute attention scores in parallel 
+- All heads compute attention scores in parallel
 - Main benefit: Multihead attention allows the model to jointly attend to information from different representation subspaces at different positions. With a single attention head, averaging inhibits this.
 - i.e., MHA yields better models!
-
 :::
-::::
+:::::
 
-::: {.tiny-credit}
+::: tiny-credit
 [Vaswani A et al. (2017) Attention Is All You Need. arXiv 1706.03762](https://arxiv.org/abs/1706.03762)
 :::
 
 ## MHA step by step
 
-<table class="reveal-table small-table">
-  <thead>
-    <tr><th>Tensor</th><th>Dimension</th><th>Example</th><th>Explanation</th></tr>
-  </thead>
-  <tbody>
-    <tr class="fragment greyrow"><td class="greycell">Input sequence <br/>[BOS] The quick brown fox jumps over the lazy dog [EOS]</td><td></td><td></td><td>Input tokens with additional beginning/end of sequence tokens</td></tr>
-    <tr class="fragment greyrow"><td class="greycell">Tokenized Input sequence <br/>[50256, 791, 4062, 14198, 39935, 35308, 927, 279, 16053, 5679, 50256]</td><td>$N$</td><td>$11$</td><td>Number of tokens, including [BOS]/[EOS]</td></tr>
-    <tr class="fragment greyrow"><td class="greycell">$\mathbf{X}$: Input embeddings</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>$d_{hidden}$ is the embedding dimension</td></tr>
-    <tr class="fragment">
-    <td>$\mathbf{W}^{Q_i}$: query weights<br/>
-    $\mathbf{W}^{K_i}$: key weights<br/>
-    $\mathbf{W}^{V_i}$: value weights</td><td>$d_{hidden}\times d_{mha}$</td><td>$512\times 64$</td><td>$d_{mha}=d_{hidden}/h$, where $h$ is the number of heads<br/>
-    each head has its own weight matrices</td></tr>
-    <tr class="fragment"><td>$\mathbf{Q}_i=\mathbf{XW}^{Q_i}$: query matrix<br/>
-    $\mathbf{K}_i=\mathbf{XW}^{K_i}$: key matrix<br/>
-    $\mathbf{V}_i=\mathbf{XW}^{V_i}$: value matrix</td><td>$N\times d_{mha}$</td><td>$11\times 64$</td><td>
-    all heads run in parallel</td></tr>
-    <tr class="fragment"><td>$\mathbf{Q}_i\mathbf{K}_i^T$: attention scores</td><td>$N\times N$</td><td>$11\times 11$</td><td>How well each token's query matches the keys of the other tokens</td></tr>
-    <tr class="fragment"><td>$\mathrm{softmax}\left(\dfrac{\mathbf{Q}_i\mathbf{K}^T}{\sqrt{d_k}}\right)\mathbf{V}_i$</td><td>$N\times d_{mha}$</td><td>$11\times 64$</td><td>Attention weights applied to Values — context-aware token representations</td></tr>
-    <tr class="fragment"><td>Concatenate head outputs</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>Attention weights applied to Values — context-aware token representations</td></tr>
-    <tr class="fragment greyrow"><td class="greycell">$\times\ \mathbf{W}^O$: output projection <em>(optional here)</em></td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>Required to combine multiple heads back to $d_{hidden}$; with a single head the shape already matches, so $W^O$ is optional (often kept anyway for extra learnable capacity)</td></tr>
-    <tr class="fragment greyrow"><td class="greycell">Add &amp; Norm</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>Residual connection + LayerNorm (see Part 1)</td></tr>
-    <tr class="fragment greyrow"><td class="greycell">FFN: $\text{GELU}(\mathbf{X}W_1+b_1)W_2+b_2$</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>Position-wise, applied independently per token; expands to $d_{ff}$ (e.g. $2048$) and projects back (see Part 1)</td></tr>
-</tbody>
-</table>
++------------------------------------------------------------------------------------------------------+---------------------------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Tensor                                                                                               | Dimension                       | Example           | Explanation                                                                                                                                                                        |
++======================================================================================================+=================================+===================+====================================================================================================================================================================================+
+| Input sequence \                                                                                     |                                 |                   | Input tokens with additional beginning/end of sequence tokens                                                                                                                      |
+| \[BOS\] The quick brown fox jumps over the lazy dog \[EOS\]                                          |                                 |                   |                                                                                                                                                                                    |
++------------------------------------------------------------------------------------------------------+---------------------------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Tokenized Input sequence \                                                                           | \$N\$                           | \$11\$            | Number of tokens, including \[BOS\]/\[EOS\]                                                                                                                                        |
+| \[50256, 791, 4062, 14198, 39935, 35308, 927, 279, 16053, 5679, 50256\]                              |                                 |                   |                                                                                                                                                                                    |
++------------------------------------------------------------------------------------------------------+---------------------------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| \$\\mathbf{X}\$: Input embeddings                                                                    | \$N\\times d\_{hidden}\$        | \$11\\times 512\$ | \$d\_{hidden}\$ is the embedding dimension                                                                                                                                         |
++------------------------------------------------------------------------------------------------------+---------------------------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| \$\\mathbf{W}\^{Q_i}\$: query weights\                                                               | \$d\_{hidden}\\times d\_{mha}\$ | \$512\\times 64\$ | \$d\_{mha}=d\_{hidden}/h\$, where \$h\$ is the number of heads\                                                                                                                    |
+| \$\\mathbf{W}\^{K_i}\$: key weights\                                                                 |                                 |                   | each head has its own weight matrices                                                                                                                                              |
+| \$\\mathbf{W}\^{V_i}\$: value weights                                                                |                                 |                   |                                                                                                                                                                                    |
++------------------------------------------------------------------------------------------------------+---------------------------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| \$\\mathbf{Q}\_i=\\mathbf{XW}\^{Q_i}\$: query matrix\                                                | \$N\\times d\_{mha}\$           | \$11\\times 64\$  | all heads run in parallel                                                                                                                                                          |
+| \$\\mathbf{K}\_i=\\mathbf{XW}\^{K_i}\$: key matrix\                                                  |                                 |                   |                                                                                                                                                                                    |
+| \$\\mathbf{V}\_i=\\mathbf{XW}\^{V_i}\$: value matrix                                                 |                                 |                   |                                                                                                                                                                                    |
++------------------------------------------------------------------------------------------------------+---------------------------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| \$\\mathbf{Q}\_i\\mathbf{K}\_i\^T\$: attention scores                                                | \$N\\times N\$                  | \$11\\times 11\$  | How well each token's query matches the keys of the other tokens                                                                                                                   |
++------------------------------------------------------------------------------------------------------+---------------------------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| \$\\mathrm{softmax}\\left(\\dfrac{\\mathbf{Q}\_i\\mathbf{K}\^T}{\\sqrt{d_k}}\\right)\\mathbf{V}\_i\$ | \$N\\times d\_{mha}\$           | \$11\\times 64\$  | Attention weights applied to Values — context-aware token representations                                                                                                          |
++------------------------------------------------------------------------------------------------------+---------------------------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Concatenate head outputs                                                                             | \$N\\times d\_{hidden}\$        | \$11\\times 512\$ | Attention weights applied to Values — context-aware token representations                                                                                                          |
++------------------------------------------------------------------------------------------------------+---------------------------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| \$\\times\\ \\mathbf{W}\^O\$: output projection *(optional here)*                                    | \$N\\times d\_{hidden}\$        | \$11\\times 512\$ | Required to combine multiple heads back to \$d\_{hidden}\$; with a single head the shape already matches, so \$W\^O\$ is optional (often kept anyway for extra learnable capacity) |
++------------------------------------------------------------------------------------------------------+---------------------------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Add & Norm                                                                                           | \$N\\times d\_{hidden}\$        | \$11\\times 512\$ | Residual connection + LayerNorm (see Part 1)                                                                                                                                       |
++------------------------------------------------------------------------------------------------------+---------------------------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| FFN: \$\\text{GELU}(\\mathbf{X}W_1+b_1)W_2+b_2\$                                                     | \$N\\times d\_{hidden}\$        | \$11\\times 512\$ | Position-wise, applied independently per token; expands to \$d\_{ff}\$ (e.g. \$2048\$) and projects back (see Part 1)                                                              |
++------------------------------------------------------------------------------------------------------+---------------------------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
 - Gray background: Identical to single-head attention case
 
-
-
-::: {.tiny-credit}
+::: tiny-credit
 Adapted from: Simon J Decoder-only inference: A step-by-step dive ([video](https://www.youtube.com/watch?v=cl3MAhAr9-M))
 :::
 
@@ -242,8 +233,9 @@ Adapted from: Simon J Decoder-only inference: A step-by-step dive ([video](https
 - Unlike input generation, output generation is a sequential process
   - The answer is generated one token at a time
   - Each generated token is appended to the previous input
-  - Process repeated until we get an $\langle \mathrm{EOS}\rangle$ token^[EOS=end of sequence] or the maximum length is reached
+  - Process repeated until we get an $\langle \mathrm{EOS}\rangle$ token[^1] or the maximum length is reached
 
+[^1]: EOS=end of sequence
 
 ## Autoregressive text generation
 
@@ -258,33 +250,34 @@ sys.path.append('utils')
 from llm_plots import decoder_loop
 decoder_loop()
 ```
-:::{.small-text}
+
+::: small-text
 - Output is generated one token at a time
 :::
 
-
 ## Text generation: step by step
 
-
-<table class="reveal-table small-table">
-  <thead>
-    <tr><th>Tensor</th><th>Dimension</th><th>Example</th><th>Explanation</th></tr>
-  </thead>
-  <tbody>
-    <tr class="fragment"><td>Attention output for the input sequence <br/>(aka prefill)</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>This matrix represets the input embeddings that have been **updated** to consider the context of other tokens</td></tr>
-    <tr class="fragment"><td>Attention output for the **last** token</td><td>$1\times d_{hidden}$ </td><td>$11\times 512$</td><td> </td></tr>
-    <tr class="fragment"><td>$\mathbf{W}_{out}$: linear layer<br/>(aka project layer)</td><td>$V\times d_{hidden}$ </td><td>$100,000\times 512$ </td><td>$V$ is the vocabulary size, i.e., number of tokens </td></tr>
-    <tr class="fragment"><td>$\text{Logits} = \text{attention output}\times \mathbf{W}_{out}^T$</td><td>$1\times V$</td><td>$1\times 100,000$ </td><td>Raw scores for all tokens </td></tr>
-     <tr class="fragment"><td>$\text{softmax}(\text{Logits})$</td><td>$1\times V$</td><td>$1\times 100,000$ </td><td> token probabilities</td></tr>
-     <tr class="fragment"><td>Decode the token</td><td>1 token</td><td>1</td><td>outside the model; see next page</td></tr>
-</tbody>
-</table>
-
++----------------------------------------------------------------------------+--------------------------+------------------------+-------------------------------------------------------------------------------------------------------------------+
+| Tensor                                                                     | Dimension                | Example                | Explanation                                                                                                       |
++============================================================================+==========================+========================+===================================================================================================================+
+| Attention output for the input sequence \                                  | \$N\\times d\_{hidden}\$ | \$11\\times 512\$      | This matrix represets the input embeddings that have been \*\*updated\*\* to consider the context of other tokens |
+| (aka prefill)                                                              |                          |                        |                                                                                                                   |
++----------------------------------------------------------------------------+--------------------------+------------------------+-------------------------------------------------------------------------------------------------------------------+
+| Attention output for the \*\*last\*\* token                                | \$1\\times d\_{hidden}\$ | \$11\\times 512\$      |                                                                                                                   |
++----------------------------------------------------------------------------+--------------------------+------------------------+-------------------------------------------------------------------------------------------------------------------+
+| \$\\mathbf{W}\_{out}\$: linear layer\                                      | \$V\\times d\_{hidden}\$ | \$100,000\\times 512\$ | \$V\$ is the vocabulary size, i.e., number of tokens                                                              |
+| (aka project layer)                                                        |                          |                        |                                                                                                                   |
++----------------------------------------------------------------------------+--------------------------+------------------------+-------------------------------------------------------------------------------------------------------------------+
+| \$\\text{Logits} = \\text{attention output}\\times \\mathbf{W}\_{out}\^T\$ | \$1\\times V\$           | \$1\\times 100,000\$   | Raw scores for all tokens                                                                                         |
++----------------------------------------------------------------------------+--------------------------+------------------------+-------------------------------------------------------------------------------------------------------------------+
+| \$\\text{softmax}(\\text{Logits})\$                                        | \$1\\times V\$           | \$1\\times 100,000\$   | token probabilities                                                                                               |
++----------------------------------------------------------------------------+--------------------------+------------------------+-------------------------------------------------------------------------------------------------------------------+
+| Decode the token                                                           | 1 token                  | 1                      | outside the model; see next page                                                                                  |
++----------------------------------------------------------------------------+--------------------------+------------------------+-------------------------------------------------------------------------------------------------------------------+
 
 ## Token decoding: Deterministic Methods
 
-::: {.mybox}
-
+::: mybox
 **Deterministic methods**:
 
 - generate text by selecting the continuation with the highest probability determined by the LM.
@@ -292,79 +285,78 @@ decoder_loop()
 
 - Deterministic methods may lead to model degeneration
   - output becomes "unnatural"
-  - output is marked repetitive and overly predictable language. 
+  - output is marked repetitive and overly predictable language.
   - text lacks variety and fails to reflect natural human expression.
 
 ## Token decoding: greedy search
 
-*  Greedy search selects the word with the highest probability as its next word at each timestep
+- Greedy search selects the word with the highest probability as its next word at each timestep
 
 $$
 \arg \max_w P(w\mid w_1:w_{t-1})
 $$
 
-* Greedy search continues in this way until reaching either an end-of-sequence (EOS) token or
-a maximum timestep $T$.
-* Greedy search may overlook high-probability words that are accessible only after a lower-probability word. 
-* As a result, greedy decoding does not formally guarantee a global optimum of the decoding objective, as its choices are only locally optimal. 
+- Greedy search continues in this way until reaching either an end-of-sequence (EOS) token or a maximum timestep $T$.
+- Greedy search may overlook high-probability words that are accessible only after a lower-probability word.
+- As a result, greedy decoding does not formally guarantee a global optimum of the decoding objective, as its choices are only locally optimal.
 
-::: {.small-text}
+::: small-text
 - Other deterministic methods include beam search and contrastive search
 :::
 
-::: {.tiny-credit}
+::: tiny-credit
 Wang, Haoran et al. (2026) [Beyond Tokens: A Survey on Decoding Methods for Large Language and Vision-Language Models. SIGKDD Explor. Newsl. 28:1931-0145](https://doi.org/10.1145/3820356.3820357)
 :::
 
 ## Token decoding: Stochastic methods
 
-::: {.mybox}
+::: mybox
 **Stochastic methods**:
 
-Human-generated text exhibits greater variance in token probabilities, reflecting a diverse range of word choices, often unexpected. 
+Human-generated text exhibits greater variance in token probabilities, reflecting a diverse range of word choices, often unexpected.
 
-In contrast, the output from deterministic methods shows minimal variance, resulting in more predictable and potentially repetitive text. 
+In contrast, the output from deterministic methods shows minimal variance, resulting in more predictable and potentially repetitive text.
 :::
 
 - Stochastic approaches introduce randomness during the decoding process, leading to more diverse and natural text generation.
 
 ## Token decoding: Top-$k$ sampling
 
-- The $k$ most probable next words are selected^[$k$ is typically to chosen to be a number such as 10, i.e., much less than the full token count]
-- The probability of the $k$ top words is redistributed to form a new distribution, i.e., the probabilities of these k tokens are
-then normalized to sum to 1, resulting in a truncated distribution. 
-- A token is then randomly sampled from this distribution and appended to the current sequence. 
-- This process is repeated iteratively until a termination condition is satisfied. 
+- The $k$ most probable next words are selected[^2]
+- The probability of the $k$ top words is redistributed to form a new distribution, i.e., the probabilities of these k tokens are then normalized to sum to 1, resulting in a truncated distribution.
+- A token is then randomly sampled from this distribution and appended to the current sequence.
+- This process is repeated iteratively until a termination condition is satisfied.
 
+[^2]: $k$ is typically to chosen to be a number such as 10, i.e., much less than the full token count
 
-::: {.tiny-credit}
-Fan A (2018) [Hierarchical Neural Story Generation. arXiv 1805.04833]https://arxiv.org/abs/1805.04833)
+::: tiny-credit
+Fan A (2018) \[Hierarchical Neural Story Generation. arXiv 1805.04833\]https://arxiv.org/abs/1805.04833)
 :::
 
 ## Token decoding: Top-$p$ (Nucleus) Sampling
 
 - Selects the smallest set of words whose cumulative probability meets or exceeds a predefined threshold $p$.
-- Rather than sampling exclusively from the top $k$ most probable words, Top-$p$ redistributes the probability mass across
-this dynamic set. 
-- This adaptive approach allows the size of the word set (i.e., the number of included words) to increase
-or decrease based on the shape of the next-token probability distribution.
+- Rather than sampling exclusively from the top $k$ most probable words, Top-$p$ redistributes the probability mass across this dynamic set.
+- This adaptive approach allows the size of the word set (i.e., the number of included words) to increase or decrease based on the shape of the next-token probability distribution.
 - Rest of approach is identical
 
-::: {.tiny-credit}
-Holtzman A (2020) [The Curious Case of Neural Text Degeneration. arXiv 1904.09751]https://arxiv.org/abs/1904.09751)
+::: tiny-credit
+Holtzman A (2020) \[The Curious Case of Neural Text Degeneration. arXiv 1904.09751\]https://arxiv.org/abs/1904.09751)
 :::
 
 ## Token decoding: Temperature Sampling
 
-- The core idea of temperature sampling is to control the “sharpness” of the probability distribution by introducing a temperature parameter $t$. 
-- This parameter is applied in the softmax function after the transformer’s final layer to compute token probabilities. 
+- The core idea of temperature sampling is to control the “sharpness” of the probability distribution by introducing a temperature parameter $t$.
+- This parameter is applied in the softmax function after the transformer’s final layer to compute token probabilities.
 - The temperature t directly influences the level of randomness in the sampling process, with higher values increasing randomness and lower values reducing it.
 
 ## Token decoding: Temperature Sampling
 
 - The core idea of temperature sampling is to control the "sharpness" of the probability distribution by introducing a temperature parameter $t$.
 - This parameter is applied in the softmax function after the transformer's final layer to compute token probabilities.
-- The temperature $t$ directly influences the level of randomness in the sampling process, with higher values increasing randomness and lower values reducing it.^[Hinton G, Vinyals O, Dean J (2015) Distilling the Knowledge in a Neural Network. arXiv:1503.02531]
+- The temperature $t$ directly influences the level of randomness in the sampling process, with higher values increasing randomness and lower values reducing it.[^3]
+
+[^3]: Hinton G, Vinyals O, Dean J (2015) Distilling the Knowledge in a Neural Network. arXiv:1503.02531
 
 $$
 P(x_i) = \frac{\exp(z_i / t)}{\sum_j \exp(z_j / t)}
@@ -379,13 +371,13 @@ $$
 - Let the following be the logits for the next token after "The cat sat on the":
 
 | token | logit $z_i$ |
-|---|---|
-| mat | 2.0 |
-| floor | 1.0 |
-| bed | 0.1 |
-| couch | -1.0 |
+|-------|-------------|
+| mat   | 2.0         |
+| floor | 1.0         |
+| bed   | 0.1         |
+| couch | -1.0        |
 
-::: {.small-table}
+::: small-table
 ```{python}
 #| echo: false
 import numpy as np
@@ -417,27 +409,28 @@ df
 ## Combining temperature with top-$k$ / top-$p$
 
 - Temperature and truncation (top-$k$, top-$p$) are typically applied together, in sequence:
-    1. Scale logits by $1/t$
-    2. Apply softmax to get the temperature-adjusted distribution
-    3. Truncate: keep only the top-$k$ tokens, or the smallest set whose cumulative probability exceeds $p$ (nucleus sampling)^[Holtzman A, et al. (2020) The Curious Case of Neural Text Degeneration. ICLR 2020]
-    4. Renormalize the remaining probabilities to sum to 1
-    5. Sample from the renormalized distribution
+  1.  Scale logits by $1/t$
+  2.  Apply softmax to get the temperature-adjusted distribution
+  3.  Truncate: keep only the top-$k$ tokens, or the smallest set whose cumulative probability exceeds $p$ (nucleus sampling)[^4]
+  4.  Renormalize the remaining probabilities to sum to 1
+  5.  Sample from the renormalized distribution
 - Example: applying top-$k=2$ after $t=0.5$ scaling keeps only {mat: 0.862, floor: 0.117}, renormalized to {mat: 0.880, floor: 0.120} — "bed" and "couch" are excluded entirely
-- Intuition: 
+- Intuition:
   - temperature reshapes *how peaked* the whole distribution is
   - top-$k$/top-$p$ decide *how much of the tail* is eligible for sampling at all.
 - Many chat APIs expose both `temperature` and `top_p` as independent parameters.
+- TODO add real example with GPT API?
 
+[^4]: Holtzman A, et al. (2020) The Curious Case of Neural Text Degeneration. ICLR 2020
 
 ## Training LLMs {#training}
 
 - The next sections will cover several aspects of how to train LLMs
 - For the most part, LLMs are synonymous with decoder-only transformers; from now on we will say LLM for conciseness.
 
-
 ## Training LLMs: Causal (Masked) Self-Attention
 
-::: {.mybox}
+::: mybox
 **The problem**
 
 - Encoder self-attention lets every token attend to every other token — including tokens that come *later* in the sequence.
@@ -446,7 +439,6 @@ df
 
 - This would make the training loss trivially low — the model learns nothing about actually predicting the future, since the future is already visible.
 - We need a mechanism that lets us train on the full sequence in parallel (for efficiency), while still preventing this kind of "leakage."
-
 
 ## Masked Self-Attention
 
@@ -465,9 +457,11 @@ $$
 
 - Adding $-\infty$ to a score, then applying softmax, transforms the entry tp exactly $0$.
 
-::: {.tiny-credit}
-- In practice, implementations use a large negative finite number (e.g. $-10^9$) instead of literal $-\infty$, for numerical stability — the same spirit as the $\epsilon$ we added inside LayerNorm in Part 1.^[Phuong M, Hutter M (2022) Formal Algorithms for Transformers. arXiv:2207.09238]
+::: tiny-credit
+- In practice, implementations use a large negative finite number (e.g. $-10^9$) instead of literal $-\infty$, for numerical stability — the same spirit as the $\epsilon$ we added inside LayerNorm in Part 1.[^5]
 :::
+
+[^5]: Phuong M, Hutter M (2022) Formal Algorithms for Transformers. arXiv:2207.09238
 
 ## Worked Example: The Mask Matrix
 
@@ -487,13 +481,11 @@ $$
 - Row 3 ("automaton"): all four columns are unmasked — the last token can attend to the entire sequence, since nothing comes after it.
 - Causal masking is often just called "triangular masking."
 
-
 ## Worked Example: From Raw Scores to Masked Attention Weights
 
-Suppose the raw attention scores $S =\frac{QK^\top}{\sqrt{d_k}}$ for our sentence.
-- The masking procedure is as follows
+Suppose the raw attention scores $S =\frac{QK^\top}{\sqrt{d_k}}$ for our sentence. - The masking procedure is as follows
 
-::: {.small-text}
+::: small-text
 $$
 \mathbf{S} + \mathbf{M} = \begin{bmatrix}
 0.9 & 0.2 & -0.1 & 0.4 \\
@@ -531,11 +523,11 @@ $$
 - Row "I": weight $[1.000, 0, 0, 0]$ — with only itself unmasked, softmax trivially assigns it all the probability mass.
 - Row "am": weight $\approx[0.310, 0.690, 0, 0]$ — splits attention only between "I" and "am".
 - Row "automaton": weight $\approx[0.095, 0.156, 0.233, 0.517]$ — the only row using the **full** softmax, since nothing is masked.
-- Notice the upper triangle is exactly $0$ in every row 
+- Notice the upper triangle is exactly $0$ in every row
 
 ## Learning parameters
 
-::: {.mybox}
+::: mybox
 **Causal language modeling**
 
 - A decoder is trained to predict each token given only the tokens that came before it.
@@ -551,30 +543,126 @@ $$
 - The model doesn't predict the whole sentence at once — it predicts one conditional distribution per position, and the chain rule of probability guarantees these conditionals multiply out to the joint probability of the full sequence.
 - This factorization is exactly *why* causal masking (Section 2) is needed: each factor $P(x_t \mid x_1,\ldots,x_{t-1})$ must only depend on the past, or the factorization isn't valid.
 
-## Comparison to Masked Language Modeling
-- [11.4.2.2.](https://d2l.ai/chapter_transformers/encoders-decoders.html)
+## Comparison to Encoder
 
-
+::: {.incremental}
+- Encoders used Masked Language Modeling (MLM), where some tokens (~15\%) are randomly masked with a dedicated MASK token^[https://d2l.ai/chapter_transformers/encoders-decoders.html]
+- Self-attention is encoder bidirectional (more in next lecture)
+![](https://d2l.ai/img/mdl-transformers-leakage.svg){width="80%" fig-align="center"}
+- The output of the encoder is a contextually rich representation of the sequence
+- Shines for dense text embeddings, token classification, some vision backbones
+- Decoder trains autoregressively on 100\% of tokens processing prompts an answers in a unified way
+- State of the art for language modeling
+:::
 
 ## Full Encoder-Decoder
 
-- show again the full picture
-- show how the two interact (w/o cross attention, next slide)
-- show the info/token flow through the thing with the translation example
-- list of where this is still useful: multimodal models?
+:::: {.columns}
+::: {.column width="65%"}
+::: {.incremental}
+- **Sequence to sequence**, shines when input and output have different lengths. Typical language examples are translation or summarization.
+- Beyond text to text, these are widespread for cases with different data modalities
+- Imagine asking questions about an image or automatic image captioning: these are likely encoder-decoder architectures
+- Another example: OpenAI's Whisper ([Radford et al. 2023](https://arxiv.org/abs/2212.04356)). Speech (spectrograms) to text. 
+- If you ever talked to chatGPT instead of typing and were amazed by how well it works, it's because of Whisper  
+- TODO show the info/token flow through the thing with the translation example
+- How do the two interact? Cross attention.
+:::
+:::
+::: {.column width="35%"}
+<div style="position: relative; width: 100%; line-height: 0;">
+  <img src="./img/transformer.svg"
+       alt="Transformer architecture"
+       style="display: block; width: 100%; max-height: none; margin: 0;">
+
+  <svg viewBox="0 0 380 489.333333"
+       aria-hidden="true"
+       style="position: absolute; inset: 0; width: 100%; height: 100%;
+              pointer-events: none;">
+    <g transform="matrix(1.333333,0,0,1.333333,-609,-244)"
+       fill="none" stroke="#1D9A73" stroke-width="6"
+       stroke-opacity="0.5" stroke-linecap="round"
+       stroke-linejoin="round">
+      <path d="M 532.37 323.60 L 532.47 311.25
+               Q 532.49 307.27 536.50 307.29
+               L 587.05 307.73 Q 591.01 307.75 591.01 311.72
+               L 591.23 368.51 Q 591.24 372.50 595.24 372.50
+               L 632.07 372.45 Q 636.06 372.45 636.06 368.09
+               L 636.06 364.09"/>
+      <path d="M 628.66 372.45 L 648.08 372.33
+               Q 652.01 372.32 652.06 368.43
+               L 652.17 363.97"/>
+    </g>
+  </svg>
+</div>
+:::
+::::
 
 ## Self vs. Cross Attention
 
+:::: {.columns}
+::: {.column width="65%"}
+::: {.incremental}
 - work through the details of cross attention
 - examples
-- peculiarities
-![](./img/Attention_3blue_1brown.png){width="70%" fig-align="center"}^[Image from [3blue1brown's video](https://www.youtube.com/watch?v=eMlx5fFNoYc&list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi&index=7) about attention, highly recommended.]
+- peculiarities ![](./img/Attention_3blue_1brown.png){width="70%" fig-align="center"}[^6]
+:::
+:::
+::: {.column width="35%"}
+<div style="position: relative; width: 100%; line-height: 0;">
+  <img src="./img/transformer.svg"
+       alt="Transformer architecture"
+       style="display: block; width: 100%; max-height: none; margin: 0;">
 
+  <svg viewBox="0 0 380 489.333333"
+       aria-hidden="true"
+       style="position: absolute; inset: 0; width: 100%; height: 100%;
+              pointer-events: none;">
+    <g transform="matrix(1.333333,0,0,1.333333,-609,-244)"
+       fill="none" stroke="#1D9A73" stroke-width="6"
+       stroke-opacity="0.5" stroke-linecap="round"
+       stroke-linejoin="round">
+      <path d="M 532.37 323.60 L 532.47 311.25
+               Q 532.49 307.27 536.50 307.29
+               L 587.05 307.73 Q 591.01 307.75 591.01 311.72
+               L 591.23 368.51 Q 591.24 372.50 595.24 372.50
+               L 632.07 372.45 Q 636.06 372.45 636.06 368.09
+               L 636.06 364.09"/>
+      <path d="M 628.66 372.45 L 648.08 372.33
+               Q 652.01 372.32 652.06 368.43
+               L 652.17 363.97"/>
+    </g>
+  </svg>
+</div>
+:::
+::::
+
+
+[^6]: Image from [3blue1brown's video](https://www.youtube.com/watch?v=eMlx5fFNoYc&list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi&index=7) about attention, highly recommended.
+
+## Question {.center background-color="#ffe1f5"}
+
+![](img/stop-and-think-icon.svg){width=20%}
+
+* Here we ask some question to make sure students understand?
+
+## Answer
+
+$$
+\frac{dy}{dx} = \frac{d}{dx}\sin(4x+3)
+$$
+
+- Let us go through the answer step by step!
+
+::: {.incremental}
+- [What is $u$?]{.question}
+- Let $u = 4x+3$, so $y = \sin(u)$
+:::
 
 
 ## Pretraining
 
-::: {.mybox}
+::: mybox
 **Traditional ML**:
 
 - train a separate model for each task from scratch
@@ -598,43 +686,45 @@ $$
 - Stack exchange/GitHub: Help LLMs "understand" code
 - Size of training data
 
-| LLM    | Param count  | Size    |
-| ------ | -----        | ------- |
-| GPT-3 (2020) | 175 billion | $\sim$ 350 GB |
-| LLaMA-2 (2023) | 7B, 13B, 70B|$\sim$ 14 GB--140 GB |
-| Llama 3 |  15 trillion tokens | $\sim$ 60 TB | 
-| GPT-4 | (Estimated)~1.8 trillion | Proprietary |
+| LLM             | Param count                | Size                 |
+|-----------------|----------------------------|----------------------|
+| GPT-3 (2020)    | 175 billion                | $\sim$ 350 GB        |
+|  LLaMA-2 (2023) | 7B, 13B, 70B               | $\sim$ 14 GB--140 GB |
+|  Llama 3        |   15 trillion tokens       | $\sim$ 60 TB         |
+|  GPT-4          |  (Estimated)\~1.8 trillion |  Proprietary         |
 
 ## Pretraining: Size matters
 
-![](./img/scaling-laws.png){width=80%}
+![](./img/scaling-laws.png){width="80%"}
 
-- Language modeling performance improves smoothly as we increase the model size, datasetset
-size, and amount of compute2 used for training.
-- Coversely, the authors found very weak dependence on many architectural and optimization hyperparameters. 
+- Language modeling performance improves smoothly as we increase the model size, datasetset size, and amount of compute2 used for training.
+- Coversely, the authors found very weak dependence on many architectural and optimization hyperparameters.
 
-:::{.tiny-credit}
+::: tiny-credit
 Kaplan J et al. (2020) [Scaling Laws for Neural Language Models. arXiv 2001.08361](https://arxiv.org/abs/2001.08361)
 :::
 
 ## Optimal model size
 
 - On the other hand, what if we have a fixed compute budget and cannot increase the number of parameters or the amount of data without limit?
-- The authors investigatef the optimal model size and number of tokens for training a transformer language model under a given compute budget. 
+- The authors investigatef the optimal model size and number of tokens for training a transformer language model under a given compute budget.
 - They found that current large language models are significantly undertrained, a consequence of the recent focus on scaling language models whilst keeping the amount of training data constant.
 
-![](./img/chinchilla.png){width=80% fig-align="center"}
+![](./img/chinchilla.png){width="80%" fig-align="center"}
 
-::: {.tiny-credit}
+::: tiny-credit
 Hoffmann J et al. (2022) [Training Compute-Optimal Large Language Models. arXiv 2203.15556](https://arxiv.org/abs/2203.15556)
 :::
 
-## Computatinal Complexity and Linear Attention
-- attention scales quadratically
+## Computational Complexity
+
+- [attention scales quadratically](https://d2l.ai/chapter_attention/attention-at-scale.html#quadratic-time-and-memory)
 - show this and other interesting scalings
-- performers?
-- flash attention
-- SSMs such as Hyena, Mamba,...
+- SSMs such as Hyena, Mamba,... mention these exist
+- training vs inference!
+- flash attention?
+- TODO: maybe focus on computational complexity of fine tuning?
+- [Mixture of Experts:](https://d2l.ai/chapter_transformers/moe.html) to avoid every token using every parameter (remember: FFN contain 2/3 of the parameters), split FFN into pieces and route each token to only a few (its top K experts) 
 
 ## The Loss Function
 
@@ -654,12 +744,12 @@ $$
 ## Teacher forcing
 
 - **Teacher forcing**: during training, the *true* previous tokens are fed as input at every position — not the model's own (possibly wrong) predictions.
--  This is what makes it possible to compute the loss for all $n$ positions in a single parallel forward pass, using the causal mask from Section 2 to prevent each position from seeing its own answer.
+- This is what makes it possible to compute the loss for all $n$ positions in a single parallel forward pass, using the causal mask from Section 2 to prevent each position from seeing its own answer.
 - At inference time there is no ground truth to feed back in — this is exactly the "Append and reprocess" loop from our decoding-steps diagram, where each new token is the model's own prediction, fed back as input for the next step.
 
-![](./img/teacher-forcing.png){width=100% fig-align="center"}
+![](./img/teacher-forcing.png){width="100%" fig-align="center"}
 
-:::{.tiny-credit}
+::: tiny-credit
 Image: https://www.deeplearning.ai/
 :::
 
@@ -667,13 +757,12 @@ Image: https://www.deeplearning.ai/
 
 Continuing "I am an automaton" — suppose after "I am an" the model's predicted distribution over the next token is:
 
-| token    | P(token)   |
-| ------ | -----        |
-|automaton| 0.55|
-|apple | 0.05|
-|idea| 0.15|
-|the| 0.25|
-
+| token     | P(token) |
+|-----------|----------|
+| automaton | 0.55     |
+| apple     | 0.05     |
+| idea      | 0.15     |
+| the       | 0.25     |
 
 - The true next token is "automaton," with predicted probability $0.55$.
 - The loss at this position is $-\log(0.55) \approx 0.598$.
@@ -682,8 +771,8 @@ Continuing "I am an automaton" — suppose after "I am an" the model's predicted
 ## What Comes After Pretraining?
 
 - What is fine tuning
-- how to get a chatbot: IFT --> more later in the course
-- prompt engineering, or in context learning (few shot, chain of thought, RAG, ...) vs fine tuning 
+- how to get a chatbot: IFT --\> more later in the course
+- prompt engineering, or in context learning (few shot, chain of thought, RAG, ...) vs fine tuning
 
 ## Fine Tuning
 
@@ -698,7 +787,7 @@ Continuing "I am an automaton" — suppose after "I am an" the model's predicted
 
 ![](./img/lora.png){fig-align="center"}
 
-::: {.tiny-credit}
+::: tiny-credit
 Lu J (2024) [Low-Rank Approximation, Adaptation, and Other Tales. arXiv 2408.05883](https://arxiv.org/abs/2408.05883)
 :::
 
@@ -721,39 +810,34 @@ Lu J (2024) [Low-Rank Approximation, Adaptation, and Other Tales. arXiv 2408.058
 
 ![](./img/kvcache.png){.nostretch width="50%" fig-align="center"}
 
-::: {.small-text}
+::: small-text
 - We do not need to regenerate **keys** or **values** for "I" and "love" when we generate a new token "tofu"
-- **Queries** are never cached and never reused, for any token, at any step.  
+- **Queries** are never cached and never reused, for any token, at any step.
   - a query is only ever used once, at the moment its own token is being generated, to compute that token's output.
 - We need to compute: Q, K, V for the new token "tofu": all three must be computed fresh — Q because it's a brand-new token needing its own query, and K/V because "tofu" also needs to contribute its own key/value pair to the cache for future tokens to attend to.
 :::
 
-
 ## KV Cache
+
 ![](./img/kvcache2.png){.nostretch width="75%" fig-align="center"}
 
 - When processing $\mathrm{token}[k]$, we only need the $k^{th}$ row of $\mathbf{Q}$.
 - When processing $\mathrm{token}[k]$, we need the full $K$ and $V$ tensons, but we can mostly reuse the cached values
 - Add the value for $k+1$ as we go along
 
-::: {.tiny-credit}
+::: tiny-credit
 Image credit: Generative LLM inference with Neuron (https://awsdocs-neuron.readthedocs-hosted.com/)
 :::
 
 ## KV Cache: Size
 
-
 - The Cache size (FP16) can be calculated as
 
 $$
 2\times 2\times\text{batch-size}\times\text{seq-length}\times\text{num-layers}\times\text{embedding dimension}
-$$
-- We need to multiply by 2 because we have $K$ and $V$
-- We need to multiply by 2 again because we have 16 bits (FP16)
-- Usually gigabytes of memory required
-- Many different attempts to shrink cache size to allow the batch size to be increased
+$$ - We need to multiply by 2 because we have $K$ and $V$ - We need to multiply by 2 again because we have 16 bits (FP16) - Usually gigabytes of memory required - Many different attempts to shrink cache size to allow the batch size to be increased
 
-::: {.mybox}
+::: mybox
 **HBM**:
 
 - The data for the KV Cache is typically stored in the High-Bandwidth Memory, which is **off GPU**
@@ -764,10 +848,10 @@ $$
 
 - Introduced by DeepSeek for version 2
 
-![](./img/dsattn.png){width=100% }
+![](./img/dsattn.png){width="100%"}
 
-- Some previous approaches to reduce size of KV Cache used fewer keys and values  (CQA, MQA)
-- MLA 
+- Some previous approaches to reduce size of KV Cache used fewer keys and values (CQA, MQA)
+- MLA
   - Does not cache K and V
   - uses a low-rank representation that is learned during training and cached
   - also learn a projection matrix to shring K and V during training
@@ -777,37 +861,34 @@ $$
 
 ## Multihead latent attention
 
++----------------------------------------------------------------------------------------------------------------------------+--------------------------------------+-------------------+-----------------------------------------------------------------------------------------------------------------+
+| Tensor                                                                                                                     | Dimension                            | Example           | Explanation                                                                                                     |
++============================================================================================================================+======================================+===================+=================================================================================================================+
+| \$\\mathbf{X}\$: input embeddings                                                                                          | \$N\\times d\_{hidden}\$             | \$11\\times 512\$ | Embedded input tokens                                                                                           |
++----------------------------------------------------------------------------------------------------------------------------+--------------------------------------+-------------------+-----------------------------------------------------------------------------------------------------------------+
+| \$\\mathbf{W}\^{Q_i}\$: query weights\                                                                                     | \$d\_{hidden}\\times d\_{mha}\$      | \$512\\times 64\$ | \$d\_{mha}=d\_{hidden}/h\$, where \$h\$ is the number of heads\                                                 |
+| \$\\mathbf{W}\^{K_i}\$: key weights\                                                                                       |                                      |                   | each head has its own weight matrices                                                                           |
+| \$\\mathbf{W}\^{V_i}\$: value weights                                                                                      |                                      |                   |                                                                                                                 |
++----------------------------------------------------------------------------------------------------------------------------+--------------------------------------+-------------------+-----------------------------------------------------------------------------------------------------------------+
+| \$W\_{down}\$: down-projection matrix\                                                                                     | \$d\_{mha}\\times d\_{mha-latent}\$\ | \$64\\times 4\$\  | \$d\_{latent}\$ should be much smaller than \$d\_{hidden}\$ (here, \$d\_{latent}=32\$ and \$d\_{hidden}=512\$)\ |
+| \$W\_{up}\$: up-projection matrix                                                                                          | \$d\_{latent}\\times d\_{hidden}\$   | \$32\\times 512\$ | \$d\_{mha-latent} = d\_{latent}/h\$ where \$h\$ is the number of attention heads (e.g. \$8\$)                   |
++----------------------------------------------------------------------------------------------------------------------------+--------------------------------------+-------------------+-----------------------------------------------------------------------------------------------------------------+
+| \$\\mathbf{Q}\_i=\\mathbf{XW}\^{Q_i}\$: query matrix\                                                                      | \$N\\times d\_{mha}\$\               | \$11\\times 64\$\ | all heads run in parallel                                                                                       |
+| \$\\mathbf{K}\_i=\\mathbf{XW}\^{K_i}\\mathbf{W}\_{down}\$: key matrix\                                                     | \$N\\times d\_{mha-latent}\$         | \$11\\times 4\$\  |                                                                                                                 |
+| \$\\mathbf{V}\_i=\\mathbf{XW}\^{V_i}\\mathbf{W}\_{down}\$: value matrix                                                    |                                      | \$11\\times 4\$   |                                                                                                                 |
++----------------------------------------------------------------------------------------------------------------------------+--------------------------------------+-------------------+-----------------------------------------------------------------------------------------------------------------+
+| \$\\mathbf{Q}\_i\\mathbf{W}\_{down}\\mathbf{K}\_i\^T\$: attention scores                                                   | \$N\\times N\$                       | \$11\\times 11\$  | All heads run in parallel. \$Q\$ is down-projected for this calculation only and not cached.                    |
++----------------------------------------------------------------------------------------------------------------------------+--------------------------------------+-------------------+-----------------------------------------------------------------------------------------------------------------+
+| \$\\mathrm{softmax}\\left(\\dfrac{\\mathbf{Q}\_i\\mathbf{W}\_{down}\\mathbf{K}\_i\^T}{\\sqrt{d_k}}\\right)\\mathbf{V}\_i\$ | \$N\\times d\_{mha-latent}\$         | \$11\\times 4\$   | Attention weights applied to Values — all heads run this in parallel                                            |
++----------------------------------------------------------------------------------------------------------------------------+--------------------------------------+-------------------+-----------------------------------------------------------------------------------------------------------------+
+| Concatenate head outputs                                                                                                   | \$N\\times d\_{latent}\$             | \$11\\times 32\$  |                                                                                                                 |
++----------------------------------------------------------------------------------------------------------------------------+--------------------------------------+-------------------+-----------------------------------------------------------------------------------------------------------------+
+| \$\\mathrm{Outputs}\\times \\mathbf{W}\_{up}\$                                                                             | \$N\\times d\_{hidden}\$             | \$11\\times 512\$ | Project output back to original dimension                                                                       |
++----------------------------------------------------------------------------------------------------------------------------+--------------------------------------+-------------------+-----------------------------------------------------------------------------------------------------------------+
+| Remaining steps                                                                                                            | \$\\ldots\$                          | \$\\ldots\$       | as before                                                                                                       |
++----------------------------------------------------------------------------------------------------------------------------+--------------------------------------+-------------------+-----------------------------------------------------------------------------------------------------------------+
 
-<table class="reveal-table small-table">
-  <thead>
-    <tr><th>Tensor</th><th>Dimension</th><th>Example</th><th>Explanation</th></tr>
-  </thead>
-  <tbody>
-    <tr class="fragment greyrow"><td class="greycell">$\mathbf{X}$: input embeddings</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>Embedded input tokens</td></tr>
-    <tr class="fragment greyrow"><td class="greycell">$\mathbf{W}^{Q_i}$: query weights<br/>
-    $\mathbf{W}^{K_i}$: key weights<br/>
-    $\mathbf{W}^{V_i}$: value weights</td><td>$d_{hidden}\times d_{mha}$</td><td>$512\times 64$</td><td>$d_{mha}=d_{hidden}/h$, where $h$ is the number of heads<br/>
-    each head has its own weight matrices</td></tr>
-    <tr class="fragment">
-    <td>$W_{down}$: down-projection matrix<br/>$W_{up}$: up-projection matrix</td>
-    <td>$d_{mha}\times d_{mha-latent}$<br/>$d_{latent}\times d_{hidden}$</td>
-    <td>$64\times 4$<br/>$32\times 512$</td>
-     <td>$d_{latent}$ should be much smaller than $d_{hidden}$ (here, $d_{latent}=32$ and $d_{hidden}=512$)<br/>
-    $d_{mha-latent} = d_{latent}/h$ where $h$ is the number of attention heads (e.g. $8$)</td></tr>
-    <tr class="fragment"><td>$\mathbf{Q}_i=\mathbf{XW}^{Q_i}$: query matrix<br/>
-    $\mathbf{K}_i=\mathbf{XW}^{K_i}\mathbf{W}_{down}$: key matrix<br/>
-    $\mathbf{V}_i=\mathbf{XW}^{V_i}\mathbf{W}_{down}$: value matrix</td><td>$N\times d_{mha}$<br/>$N\times d_{mha-latent}$</td><td>$11\times 64$<br/>$11\times 4$<br/>$11\times 4$</td><td>
-    all heads run in parallel</td></tr>
-    <tr class="fragment"><td>$\mathbf{Q}_i\mathbf{W}_{down}\mathbf{K}_i^T$: attention scores</td><td>$N\times N$</td><td>$11\times 11$</td><td>All heads run in parallel. $Q$ is down-projected for this calculation only and not cached.</td></tr>
-     <tr class="fragment"><td>$\mathrm{softmax}\left(\dfrac{\mathbf{Q}_i\mathbf{W}_{down}\mathbf{K}_i^T}{\sqrt{d_k}}\right)\mathbf{V}_i$</td><td>$N\times d_{mha-latent}$</td><td>$11\times 4$</td><td>Attention weights applied to Values — all heads run this in parallel</td></tr>
-    <tr class="fragment"><td>Concatenate head outputs</td><td>$N\times d_{latent}$</td><td>$11\times 32$</td><td></td></tr>
-    <tr class="fragment"><td>$\mathrm{Outputs}\times \mathbf{W}_{up}$</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>Project output back to original dimension</td></tr>
-<tr class="fragment greyrow"><td class="greycell">Remaining steps</td><td>$\ldots$</td><td>$\ldots$</td><td>as before</td></tr>
-
-</tbody>
-</table>
-
-::: {.small-text}
+::: small-text
 - The $d_{hidden}$ dimension is hurting us. Let's downproject from 512 to 32.
 - Because we are doing multihead attention, we project 64 to 4 (same factor)
 - K and V are stored in KV cache and are $d_{hidden}/d_{latent}$ times smaller--$512/32=16$
@@ -815,14 +896,13 @@ $$
 - $Q$ is not changed because it is not cached!
 :::
 
-::: {.tiny-credit}
+::: tiny-credit
 DeepSeek-AI (2024) [DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model. arXiv 2405.04434](https://arxiv.org/abs/2405.04434)
 :::
-
 
 ## Sources
 
 - Vaswani A et al. (2017) [Attention Is All You Need. arXiv 1706.03762](https://arxiv.org/abs/1706.03762)
-- Turner RE (2026) [An Introduction to Transformers. arXiv 2304.10557](https://arxiv.org/abs/2304.10557 )
+- Turner RE (2026) [An Introduction to Transformers. arXiv 2304.10557](https://arxiv.org/abs/2304.10557)
 - Allamar J (Blog) [The Illustrated GPT-2 (Visualizing Transformer Language Models)](https://jalammar.github.io/illustrated-gpt2/)
 - Simon J Decoder-only inference: A step-by-step dive ([video](https://www.youtube.com/watch?v=cl3MAhAr9-M))
