@@ -1,9 +1,9 @@
 ---
 title: "Approaches to biomedical knowledge"
 subtitle: "Session #9: Transformer Architecture (Continued)"
-author: "Peter N Robinson"
+author: "Peter N Robinson,\ Leonardo Chimirri"
 institute: "Free University Berlin"
-date: 2026-04-26
+date: 2027-01-05
 jupyter: python3
 format: 
   revealjs:
@@ -29,7 +29,7 @@ format:
 This lecture provides an introduction to the transformer architecture with a focus on the decoder.
 :::
 
-Important: 
+Important:  **TODO** rewrite TOC when finished 
 
 - https://arxiv.org/pdf/2305.17026
 - [Transformer models (recap)](#recap)
@@ -44,6 +44,7 @@ Important:
 ![](./img/transformer-evolution.png){width=40% fig-align="center"}
 
 ::: {.tiny-credit}
+Yang et al. (2023) [Harnessing the Power of LLMs in Practice: A Survey on ChatGPT and Beyond](https://arxiv.org/pdf/2304.13712)
 Amatriain X et al. (2024) [Transformer models: an introduction and catalog. arXiv 2302.07730](https://arxiv.org/abs/2302.07730)
 :::
 
@@ -61,31 +62,11 @@ Amatriain X et al. (2024) [Transformer models: an introduction and catalog. arXi
 - Last week, we focused on an introduction to the encoder model
 - This week, we will provide additional detail and focus mainly on decoder-only models and on training
 
-## Decoder models {#decoders}
+## Interactive LLM Tree of Life
+An updated version of the LLM evolutionary tree is hard to find and to visualize, but there are interactive renderings like [this one](https://evolution.kevinbytes.com/tree) by "Kevin Bytes" that can help get an overview.
 
-::: {.mybox}
-A **decoder-only transformer** is an autoregressive neural network architecture that uses masked causal self-attention to predict the next token in a sequence.
-:::
+![](./img/model_graph_map.png){width=100%, fig-align="center"}
 
-:::: {.columns}
-::: { .column width=70%}
-- **Input processing**:
-  - GPT-like models are decoder-only models
-  - Inputs (i.e., tokenized prompt) are embedded and encoded
-  - Positional encodings are added to the input embeddings
-  - Attention calculation, similar to previously described
-  - Large matrix multiplications, heavy usage of GPU hardward accelerator
-  - Parallel process
-:::
-
-::: { .column width=30%}
-![](./img/gpt-arch.png){width=80%}
-:::
-::::
-
-::: {.tiny-credit}
-image: Perez L et al. (2021)[Automatic Code Generation using Pre-Trained Language Models. arXiv 2102.10535](https://arxiv.org/abs/2102.10535)
-:::
 
 ## Recap
 
@@ -123,6 +104,32 @@ This recap shows single-head attention, so $d_k=d_{hidden}$
 
 ::: {.tiny-credit}
 Adapted from: Simon J Decoder-only inference: A step-by-step dive ([video](https://www.youtube.com/watch?v=cl3MAhAr9-M))
+:::
+
+## Decoder models {#decoders}
+
+::: {.mybox}
+A **decoder-only transformer** is an autoregressive neural network architecture that uses masked causal self-attention to predict the next token in a sequence.
+:::
+
+:::: {.columns}
+::: { .column width=70%}
+- **Input processing**:
+  - GPT-like models are decoder-only models
+  - Inputs (i.e., tokenized prompt) are embedded and encoded
+  - Positional encodings are added to the input embeddings
+  - Attention calculation, similar to previously described
+  - Large matrix multiplications, heavy usage of GPU hardward accelerator
+  - Parallel process
+:::
+
+::: { .column width=30%}
+![](./img/gpt-arch.png){width=80%}
+:::
+::::
+
+::: {.tiny-credit}
+image: Perez L et al. (2021)[Automatic Code Generation using Pre-Trained Language Models. arXiv 2102.10535](https://arxiv.org/abs/2102.10535)
 :::
 
 ## Output generation {#outputgen}
@@ -474,28 +481,28 @@ Continuing "I am an automaton" — suppose after "I am an" the model's predicted
 
 ## Comparison to Encoder
 
+- Decoder trains autoregressively on 100\% of tokens processing prompts and answers in a unified way
+
 ::: {.incremental}
 - Encoders used Masked Language Modeling (MLM), where some tokens (~15\%) are randomly masked with a dedicated MASK token^[https://d2l.ai/chapter_transformers/encoders-decoders.html]
-- Self-attention is encoder bidirectional (more in next lecture)
 ![](https://d2l.ai/img/mdl-transformers-leakage.svg){width=80% fig-align="center"}
+- Self-attention is bidirectional for encoder (more in next lecture)
 - The output of the encoder is a contextually rich representation of the sequence
 - Shines for dense text embeddings, token classification, some vision backbones
-- Decoder trains autoregressively on 100\% of tokens processing prompts an answers in a unified way
-- State of the art for language modeling
 :::
 
 ## Full Encoder-Decoder
 
 :::: {.columns}
 ::: { .column width=65%}
+
 ::: {.incremental}
-- **Sequence to sequence**, shines when input and output have different lengths. Typical language examples are translation or summarization.
-- Beyond text to text, these are widespread for cases with different data modalities
-- Imagine asking questions about an image or automatic image captioning: these are likely encoder-decoder architectures
-- Another example: OpenAI's Whisper ([Radford et al. 2023](https://arxiv.org/abs/2212.04356)). Speech (spectrograms) to text. 
-- If you ever talked to chatGPT instead of typing and were amazed by how well it works, it's because of Whisper  
-- TODO show the info/token flow through the thing with the translation example
-- How do the two interact? Cross attention.
+- **Sequence to sequence**, shines when input and output have different lengths. 
+- Typical language examples are translation or summarization.
+![](./img/Attention_3blue_1brown.png){width=80% fig-align="center"}
+- Beyond text, these are widespread for multimodal problems.
+- Asking questions about an image or automatic image captioning? These are (likely) encoder-decoder architectures
+- Amazed at ChatGPT's dictation to text? Speech (spectrograms) to text are done with OpenAI's Whisper.
 :::
 :::
 ::: { .column width=35%}
@@ -522,19 +529,28 @@ Continuing "I am an automaton" — suppose after "I am an" the model's predicted
                Q 652.01 372.32 652.06 368.43
                L 652.17 363.97"/>
     </g>
+    <text x="220" y="249" fill="#0b0d0d" font-size="12">K</text>
+    <text x="246" y="249" fill="#0b0d0d" font-size="12">V</text>
+    <text x="266" y="249" fill="#0b0d0d" font-size="12">Q</text>
+
   </svg>
 </div>
 :::
 ::::
+
+::: {.tiny-credit}
+Whisper: [Radford et al. 2023](https://arxiv.org/abs/2212.04356) \
+Screenshot from [3blue1brown's video](https://www.youtube.com/watch?v=eMlx5fFNoYc&list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi&index=7) about attention, highly recommended.
+:::
 
 ## Self vs. Cross Attention
 
 :::: {.columns}
 ::: { .column width=65%}
 ::: {.incremental}
-- work through the details of cross attention
-- examples
-- peculiarities ![](./img/Attention_3blue_1brown.png){width=70% fig-align="center"}[^6]
+- Each cross attention in the decoder uses the full, contextually rich encoder output over all positions
+- Attention is computed between the encoder output and tokens generated (at inference) so far (starting from \<BOS\> token)
+![](./img/cross_attention_counts.png){width=90% fig-align="center"}[^8]
 :::
 :::
 ::: { .column width=35%}
@@ -561,13 +577,21 @@ Continuing "I am an automaton" — suppose after "I am an" the model's predicted
                Q 652.01 372.32 652.06 368.43
                L 652.17 363.97"/>
     </g>
+    <text x="220" y="249" fill="#0b0d0d" font-size="12">K</text>
+    <text x="246" y="249" fill="#0b0d0d" font-size="12">V</text>
+    <text x="266" y="249" fill="#0b0d0d" font-size="12">Q</text>
   </svg>
 </div>
 :::
 ::::
 
 
-[^6]: Image from [3blue1brown's video](https://www.youtube.com/watch?v=eMlx5fFNoYc&list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi&index=7) about attention, highly recommended.
+
+[^8]: Image from [Hays (2026), Attention Mechanisms in Neural Networks. A Comprehensive Mathematical Treatment From Theory to Implementation](https://arxiv.org/pdf/2601.03329v1)
+
+::: {.tiny-credit}
+[Vaswani A et al. (2017) Attention Is All You Need. arXiv 1706.03762](https://arxiv.org/abs/1706.03762)
+:::
 
 ## Question {.center background-color="#ffe1f5"}
 
@@ -891,9 +915,12 @@ Hoffmann J et al. (2022) [Training Compute-Optimal Large Language Models. arXiv 
 
 ![](./img/lora.png){fig-align="center"}
 
+
 ::: {.tiny-credit}
 Lu J (2024) [Low-Rank Approximation, Adaptation, and Other Tales. arXiv 2408.05883](https://arxiv.org/abs/2408.05883)
 :::
+
+## LoRA 2
 
 
 ## Sources
@@ -902,3 +929,4 @@ Lu J (2024) [Low-Rank Approximation, Adaptation, and Other Tales. arXiv 2408.058
 - Turner RE (2026) [An Introduction to Transformers. arXiv 2304.10557](https://arxiv.org/abs/2304.10557)
 - Allamar J (Blog) [The Illustrated GPT-2 (Visualizing Transformer Language Models)](https://jalammar.github.io/illustrated-gpt2/)
 - Simon J Decoder-only inference: A step-by-step dive ([video](https://www.youtube.com/watch?v=cl3MAhAr9-M))
+- [CS 601.471/671 NLP: Self-supervised Models, Johns Hopkins University - Spring 2025](https://self-supervised.cs.jhu.edu/sp2025/files/slides/10-11.transformers.pdf)
