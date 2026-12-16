@@ -825,7 +825,12 @@ Image credit: Generative LLM inference with Neuron (https://awsdocs-neuron.readt
 
 $$
 2\times 2\times\text{batch-size}\times\text{seq-length}\times\text{num-layers}\times\text{embedding dimension}
-$$ - We need to multiply by 2 because we have $K$ and $V$ - We need to multiply by 2 again because we have 16 bits (FP16) - Usually gigabytes of memory required - Many different attempts to shrink cache size to allow the batch size to be increased
+$$ 
+
+- We need to multiply by 2 because we have $K$ and $V$ 
+- We need to multiply by 2 again because we have 16 bits (FP16) 
+- Usually gigabytes of memory required 
+- Many different attempts to shrink cache size to allow the batch size to be increased
 
 ::: {.mybox}
 **HBM**:
