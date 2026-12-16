@@ -499,7 +499,7 @@ Continuing "I am an automaton" — suppose after "I am an" the model's predicted
 ::: {.incremental}
 - **Sequence to sequence**, shines when input and output have different lengths. 
 - Typical language examples are translation or summarization.
-![](./img/Attention_3blue_1brown.png){width=80% fig-align="center"}
+- ![](./img/Attention_3blue_1brown.png){width=100% fig-align="center"}
 - Beyond text, these are widespread for multimodal problems.
 - Asking questions about an image or automatic image captioning? These are (likely) encoder-decoder architectures
 - Amazed at ChatGPT's dictation to text? Speech (spectrograms) to text are done with OpenAI's Whisper.
@@ -597,28 +597,26 @@ Screenshot from [3blue1brown's video](https://www.youtube.com/watch?v=eMlx5fFNoY
 
 ![](img/stop-and-think-icon.svg){width=20%}
 
-* Here we ask some question to make sure students understand?
+* How does self-attention scale with sequence length $n$?
 
 ## Answer
-
+The cost of attention is quadratic.
 $$
-\frac{dy}{dx} = \frac{d}{dx}\sin(4x+3)
+A\sim\mathcal{O}(n^2)
 $$
-
-- Let us go through the answer step by step!
 
 ::: {.incremental}
-- [What is $u$?]{.question}
-- Let $u = 4x+3$, so $y = \sin(u)$
+- OK, I know, it's a bit more complicated than that. 
+- Leaving multi-headed attention out for now, there are really two terms.
+![](img/computational_complexity_attention.png){width=80%}
+- For all (modern, large scale) purposes, $n^2$ is what dominates.
+- Lots of research into this: Performers, SSMs such as Hyena/Mamba, Gated Delta Net, [FlashAttention](https://arxiv.org/pdf/2407.08608)
 :::
 
-## Computational Complexity
-
-- [attention scales quadratically](https://d2l.ai/chapter_attention/attention-at-scale.html#quadratic-time-and-memory)
-- show this and other interesting scalings?
-- flash attention?, SSMs such as Hyena, Mamba,... mention these exist
-- training vs inference! Count memory/flops/whatnot
-- [Mixture of Experts:](https://d2l.ai/chapter_transformers/moe.html) to avoid every token using every parameter (remember: FFNs contain 2/3 of the parameters), split FFN into pieces and route each token to only a few (its top K experts) 
+::: {.tiny-credit}
+Table credit: [Dive Into Deep Learning](https://d2l.ai/chapter_attention/attention-at-scale.html#quadratic-time-and-memory) \
+See [this](https://consciousengines.com/research/linear-attention-kernels-decay-and-gating) for an accessible overview of linear attention
+:::
 
 ## Multihead attention {#multihead}
 
@@ -838,6 +836,14 @@ https://consciousengines.com/research/kv-cache-bottleneck-mqa-and-gqa
 ::: {.tiny-credit}
 DeepSeek-AI (2024) [DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model. arXiv 2405.04434](https://arxiv.org/abs/2405.04434)
 :::
+
+## Mixture of Experts
+
+TODO: remove this? Where does it fit?
+- [Mixture of Experts:](https://d2l.ai/chapter_transformers/moe.html) to avoid every token using every parameter (remember: FFNs contain 2/3 of the parameters), split FFN into pieces and route each token to only a few (its top K experts) 
+
+![](https://d2l.ai/img/mdl-transformers-moe.svg){width=70% fig-align="center"}
+
 
 ## Pretraining
 
