@@ -23,14 +23,14 @@ format:
 
 ## Overview
 
-::: callout-note
+::: {.callout-note}
 ## Game plan
 
 This lecture provides an introduction to the transformer architecture with a focus on the decoder.
 :::
 
-Important: - https://arxiv.org/pdf/2305.17026
-
+Important: 
+- https://arxiv.org/pdf/2305.17026
 - [Transformer models (recap)](#recap)
 - [Decoder models](#decoders)
 - [Multihead attention](#multihead)
@@ -42,13 +42,13 @@ Important: - https://arxiv.org/pdf/2305.17026
 
 ![](./img/transformer-evolution.png){width="40%" fig-align="center"}
 
-::: tiny-credit
+::: {.tiny-credit}
 Amatriain X et al. (2024) [Transformer models: an introduction and catalog. arXiv 2302.07730](https://arxiv.org/abs/2302.07730)
 :::
 
 ## Transformer models
 
-::: mybox
+::: {.mybox}
 **An embarassment of riches**
 
 - As can be seen in the previous slide, a large number of different transformer models have been developed
@@ -62,11 +62,11 @@ Amatriain X et al. (2024) [Transformer models: an introduction and catalog. arXi
 
 ## Decoder models {#decoders}
 
-::: mybox
+::: {.mybox}
 A **decoder-only transformer** is an autoregressive neural network architecture that uses masked causal self-attention to predict the next token in a sequence.
 :::
 
-::::: columms
+::::: {.columns}
 ::: {.column width="70%"}
 - **Input processing**:
   - GPT-like models are decoder-only models
@@ -120,21 +120,21 @@ image: Perez L et al. (2021)[Automatic Code Generation using Pre-Trained Languag
 | FFN: \$\\text{GELU}(\\mathbf{X}W_1+b_1)W_2+b_2\$                                     | \$N\\times d\_{hidden}\$           | \$11\\times 512\$  | Position-wise, applied independently per token; expands to \$d\_{ff}\$ (e.g. \$2048\$) and projects back (see Part 1)                                                              |
 +--------------------------------------------------------------------------------------+------------------------------------+--------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
-::: small-text
+::: {.small-text}
 This recap shows single-head attention, so $d_k=d_{hidden}$
 :::
 
-::: tiny-credit
+::: {.tiny-credit}
 Adapted from: Simon J Decoder-only inference: A step-by-step dive ([video](https://www.youtube.com/watch?v=cl3MAhAr9-M))
 :::
 
 ## Multihead attention {#multihead}
 
-::::::: columns
+::::::: {.columns}
 :::: {.column width="50%"}
 ![](./img/single-head-attn.png){width="40%"}
 
-::: small-text
+::: {.small-text}
 - Scaled dot-product attention
 :::
 ::::
@@ -142,13 +142,13 @@ Adapted from: Simon J Decoder-only inference: A step-by-step dive ([video](https
 :::: {.column width="50%"}
 ![](./img/multihead-attn.png){width="60%"}
 
-::: small-text
+::: {.small-text}
 - Multihead attention -- several attention layers running in parallel
 :::
 ::::
 :::::::
 
-::: tiny-credit
+::: {.tiny-credit}
 [Vaswani A et al. (2017) Attention Is All You Need. arXiv 1706.03762](https://arxiv.org/abs/1706.03762)
 :::
 
@@ -170,7 +170,7 @@ $$
 
 ## Multihead attention
 
-::::: columns
+::::: {.columns}
 ::: {.column width="35%"}
 ![](./img/multihead-attn.png){width="60%"}
 :::
@@ -184,7 +184,7 @@ $$
 :::
 :::::
 
-::: tiny-credit
+::: {.tiny-credit}
 [Vaswani A et al. (2017) Attention Is All You Need. arXiv 1706.03762](https://arxiv.org/abs/1706.03762)
 :::
 
@@ -224,7 +224,7 @@ $$
 
 - Gray background: Identical to single-head attention case
 
-::: tiny-credit
+::: {.tiny-credit}
 Adapted from: Simon J Decoder-only inference: A step-by-step dive ([video](https://www.youtube.com/watch?v=cl3MAhAr9-M))
 :::
 
@@ -251,7 +251,7 @@ from llm_plots import decoder_loop
 decoder_loop()
 ```
 
-::: small-text
+::: {.small-text}
 - Output is generated one token at a time
 :::
 
@@ -277,7 +277,7 @@ decoder_loop()
 
 ## Token decoding: Deterministic Methods
 
-::: mybox
+::: {.mybox}
 **Deterministic methods**:
 
 - generate text by selecting the continuation with the highest probability determined by the LM.
@@ -300,17 +300,17 @@ $$
 - Greedy search may overlook high-probability words that are accessible only after a lower-probability word.
 - As a result, greedy decoding does not formally guarantee a global optimum of the decoding objective, as its choices are only locally optimal.
 
-::: small-text
+::: {.small-text}
 - Other deterministic methods include beam search and contrastive search
 :::
 
-::: tiny-credit
+::: {.tiny-credit}
 Wang, Haoran et al. (2026) [Beyond Tokens: A Survey on Decoding Methods for Large Language and Vision-Language Models. SIGKDD Explor. Newsl. 28:1931-0145](https://doi.org/10.1145/3820356.3820357)
 :::
 
 ## Token decoding: Stochastic methods
 
-::: mybox
+::: {.mybox}
 **Stochastic methods**:
 
 Human-generated text exhibits greater variance in token probabilities, reflecting a diverse range of word choices, often unexpected.
@@ -329,7 +329,7 @@ In contrast, the output from deterministic methods shows minimal variance, resul
 
 [^2]: $k$ is typically to chosen to be a number such as 10, i.e., much less than the full token count
 
-::: tiny-credit
+::: {.tiny-credit}
 Fan A (2018) \[Hierarchical Neural Story Generation. arXiv 1805.04833\]https://arxiv.org/abs/1805.04833)
 :::
 
@@ -340,7 +340,7 @@ Fan A (2018) \[Hierarchical Neural Story Generation. arXiv 1805.04833\]https://a
 - This adaptive approach allows the size of the word set (i.e., the number of included words) to increase or decrease based on the shape of the next-token probability distribution.
 - Rest of approach is identical
 
-::: tiny-credit
+::: {.tiny-credit}
 Holtzman A (2020) \[The Curious Case of Neural Text Degeneration. arXiv 1904.09751\]https://arxiv.org/abs/1904.09751)
 :::
 
@@ -430,7 +430,7 @@ df
 
 ## Training LLMs: Causal (Masked) Self-Attention
 
-::: mybox
+::: {.mybox}
 **The problem**
 
 - Encoder self-attention lets every token attend to every other token — including tokens that come *later* in the sequence.
@@ -457,7 +457,7 @@ $$
 
 - Adding $-\infty$ to a score, then applying softmax, transforms the entry tp exactly $0$.
 
-::: tiny-credit
+::: {.tiny-credit}
 - In practice, implementations use a large negative finite number (e.g. $-10^9$) instead of literal $-\infty$, for numerical stability — the same spirit as the $\epsilon$ we added inside LayerNorm in Part 1.[^5]
 :::
 
@@ -485,7 +485,7 @@ $$
 
 Suppose the raw attention scores $S =\frac{QK^\top}{\sqrt{d_k}}$ for our sentence. - The masking procedure is as follows
 
-::: small-text
+::: {.small-text}
 $$
 \mathbf{S} + \mathbf{M} = \begin{bmatrix}
 0.9 & 0.2 & -0.1 & 0.4 \\
@@ -527,7 +527,7 @@ $$
 
 ## Learning parameters
 
-::: mybox
+::: {.mybox}
 **Causal language modeling**
 
 - A decoder is trained to predict each token given only the tokens that came before it.
@@ -662,7 +662,7 @@ $$
 
 ## Pretraining
 
-::: mybox
+::: {.mybox}
 **Traditional ML**:
 
 - train a separate model for each task from scratch
@@ -700,7 +700,7 @@ $$
 - Language modeling performance improves smoothly as we increase the model size, datasetset size, and amount of compute2 used for training.
 - Coversely, the authors found very weak dependence on many architectural and optimization hyperparameters.
 
-::: tiny-credit
+::: {.tiny-credit}
 Kaplan J et al. (2020) [Scaling Laws for Neural Language Models. arXiv 2001.08361](https://arxiv.org/abs/2001.08361)
 :::
 
@@ -712,7 +712,7 @@ Kaplan J et al. (2020) [Scaling Laws for Neural Language Models. arXiv 2001.0836
 
 ![](./img/chinchilla.png){width="80%" fig-align="center"}
 
-::: tiny-credit
+::: {.tiny-credit}
 Hoffmann J et al. (2022) [Training Compute-Optimal Large Language Models. arXiv 2203.15556](https://arxiv.org/abs/2203.15556)
 :::
 
@@ -721,10 +721,10 @@ Hoffmann J et al. (2022) [Training Compute-Optimal Large Language Models. arXiv 
 - [attention scales quadratically](https://d2l.ai/chapter_attention/attention-at-scale.html#quadratic-time-and-memory)
 - show this and other interesting scalings
 - SSMs such as Hyena, Mamba,... mention these exist
-- training vs inference!
+- training vs inference! Count memory/flops/whatnot
 - flash attention?
 - TODO: maybe focus on computational complexity of fine tuning?
-- [Mixture of Experts:](https://d2l.ai/chapter_transformers/moe.html) to avoid every token using every parameter (remember: FFN contain 2/3 of the parameters), split FFN into pieces and route each token to only a few (its top K experts) 
+- [Mixture of Experts:](https://d2l.ai/chapter_transformers/moe.html) to avoid every token using every parameter (remember: FFNs contain 2/3 of the parameters), split FFN into pieces and route each token to only a few (its top K experts) 
 
 ## The Loss Function
 
@@ -749,7 +749,7 @@ $$
 
 ![](./img/teacher-forcing.png){width="100%" fig-align="center"}
 
-::: tiny-credit
+::: {.tiny-credit}
 Image: https://www.deeplearning.ai/
 :::
 
@@ -787,7 +787,7 @@ Continuing "I am an automaton" — suppose after "I am an" the model's predicted
 
 ![](./img/lora.png){fig-align="center"}
 
-::: tiny-credit
+::: {.tiny-credit}
 Lu J (2024) [Low-Rank Approximation, Adaptation, and Other Tales. arXiv 2408.05883](https://arxiv.org/abs/2408.05883)
 :::
 
@@ -810,7 +810,7 @@ Lu J (2024) [Low-Rank Approximation, Adaptation, and Other Tales. arXiv 2408.058
 
 ![](./img/kvcache.png){.nostretch width="50%" fig-align="center"}
 
-::: small-text
+::: {.small-text}
 - We do not need to regenerate **keys** or **values** for "I" and "love" when we generate a new token "tofu"
 - **Queries** are never cached and never reused, for any token, at any step.
   - a query is only ever used once, at the moment its own token is being generated, to compute that token's output.
@@ -825,7 +825,7 @@ Lu J (2024) [Low-Rank Approximation, Adaptation, and Other Tales. arXiv 2408.058
 - When processing $\mathrm{token}[k]$, we need the full $K$ and $V$ tensons, but we can mostly reuse the cached values
 - Add the value for $k+1$ as we go along
 
-::: tiny-credit
+::: {.tiny-credit}
 Image credit: Generative LLM inference with Neuron (https://awsdocs-neuron.readthedocs-hosted.com/)
 :::
 
@@ -837,7 +837,7 @@ $$
 2\times 2\times\text{batch-size}\times\text{seq-length}\times\text{num-layers}\times\text{embedding dimension}
 $$ - We need to multiply by 2 because we have $K$ and $V$ - We need to multiply by 2 again because we have 16 bits (FP16) - Usually gigabytes of memory required - Many different attempts to shrink cache size to allow the batch size to be increased
 
-::: mybox
+::: {.mybox}
 **HBM**:
 
 - The data for the KV Cache is typically stored in the High-Bandwidth Memory, which is **off GPU**
@@ -888,7 +888,7 @@ $$ - We need to multiply by 2 because we have $K$ and $V$ - We need to multiply 
 | Remaining steps                                                                                                            | \$\\ldots\$                          | \$\\ldots\$       | as before                                                                                                       |
 +----------------------------------------------------------------------------------------------------------------------------+--------------------------------------+-------------------+-----------------------------------------------------------------------------------------------------------------+
 
-::: small-text
+::: {.small-text}
 - The $d_{hidden}$ dimension is hurting us. Let's downproject from 512 to 32.
 - Because we are doing multihead attention, we project 64 to 4 (same factor)
 - K and V are stored in KV cache and are $d_{hidden}/d_{latent}$ times smaller--$512/32=16$
@@ -896,7 +896,7 @@ $$ - We need to multiply by 2 because we have $K$ and $V$ - We need to multiply 
 - $Q$ is not changed because it is not cached!
 :::
 
-::: tiny-credit
+::: {.tiny-credit}
 DeepSeek-AI (2024) [DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model. arXiv 2405.04434](https://arxiv.org/abs/2405.04434)
 :::
 
