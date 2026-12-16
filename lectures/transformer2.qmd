@@ -67,7 +67,7 @@ A **decoder-only transformer** is an autoregressive neural network architecture 
 :::
 
 ::::: {.columns}
-::: {.column width=70%}
+::: { .column width=70%}
 - **Input processing**:
   - GPT-like models are decoder-only models
   - Inputs (i.e., tokenized prompt) are embedded and encoded
@@ -77,12 +77,12 @@ A **decoder-only transformer** is an autoregressive neural network architecture 
   - Parallel process
 :::
 
-::: {.column width=30%}
+::: { .column width=30%}
 ![](./img/gpt-arch.png){width=80%}
 :::
 :::::
 
-::: tiny-credit
+::: {.tiny-credit}
 image: Perez L et al. (2021)[Automatic Code Generation using Pre-Trained Language Models. arXiv 2102.10535](https://arxiv.org/abs/2102.10535)
 :::
 
@@ -90,35 +90,31 @@ image: Perez L et al. (2021)[Automatic Code Generation using Pre-Trained Languag
 
 - Recall encoder algorithm from the previous lecture:
 
-+--------------------------------------------------------------------------------------+------------------------------------+--------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Tensor                                                                               | Dimension                          | Example            | Explanation                                                                                                                                                                        |
-+======================================================================================+====================================+====================+====================================================================================================================================================================================+
-| Input sequence \                                                                     |                                    |                    | Input tokens with additional beginning/end of sequence tokens                                                                                                                      |
-| \[BOS\] The quick brown fox jumps over the lazy dog \[EOS\]                          |                                    |                    |                                                                                                                                                                                    |
-+--------------------------------------------------------------------------------------+------------------------------------+--------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Tokenized Input sequence \                                                           | \$N\$                              | \$11\$             | Number of tokens, including \[BOS\]/\[EOS\]                                                                                                                                        |
-| \[50256, 791, 4062, 14198, 39935, 35308, 927, 279, 16053, 5679, 50256\]              |                                    |                    |                                                                                                                                                                                    |
-+--------------------------------------------------------------------------------------+------------------------------------+--------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| \$\\mathbf{X}\$: Input embeddings                                                    | \$N\\times d\_{hidden}\$           | \$11\\times 512\$  | \$d\_{hidden}\$ is the embedding dimension                                                                                                                                         |
-+--------------------------------------------------------------------------------------+------------------------------------+--------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| \$\\mathbf{W}\^Q\$: query weights\                                                   | \$d\_{hidden}\\times d\_{hidden}\$ | \$512\\times 512\$ | Learnable model weights (single-head attention, so \$d_k=d\_{hidden}\$)                                                                                                            |
-| \$\\mathbf{W}\^K\$: key weights\                                                     |                                    |                    |                                                                                                                                                                                    |
-| \$\\mathbf{W}\^V\$: value weights                                                    |                                    |                    |                                                                                                                                                                                    |
-+--------------------------------------------------------------------------------------+------------------------------------+--------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| \$\\mathbf{Q}=\\mathbf{XW}\^Q\$: query matrix\                                       | \$N\\times d\_{hidden}\$           | \$11\\times 512\$  | \$\\mathbf{Q}\$: What each token needs to know from others\                                                                                                                        |
-| \$\\mathbf{K}=\\mathbf{XW}\^K\$: key matrix\                                         |                                    |                    | \$\\mathbf{K}\$: What information each token provides\                                                                                                                             |
-| \$\\mathbf{V}=\\mathbf{XW}\^V\$: value matrix                                        |                                    |                    | \$\\mathbf{V}\$: Content each token shares when attended to                                                                                                                        |
-+--------------------------------------------------------------------------------------+------------------------------------+--------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| \$\\mathbf{QK}\^T\$: attention scores                                                | \$N\\times N\$                     | \$11\\times 11\$   | How well each token's query matches the keys of the other tokens                                                                                                                   |
-+--------------------------------------------------------------------------------------+------------------------------------+--------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| \$\\mathrm{softmax}\\left(\\dfrac{\\mathbf{QK}\^T}{\\sqrt{d_k}}\\right)\\mathbf{V}\$ | \$N\\times d\_{hidden}\$           | \$11\\times 512\$  | Attention weights applied to Values — context-aware token representations                                                                                                          |
-+--------------------------------------------------------------------------------------+------------------------------------+--------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| \$\\times\\ \\mathbf{W}\^O\$: output projection *(optional here)*                    | \$N\\times d\_{hidden}\$           | \$11\\times 512\$  | Required to combine multiple heads back to \$d\_{hidden}\$; with a single head the shape already matches, so \$W\^O\$ is optional (often kept anyway for extra learnable capacity) |
-+--------------------------------------------------------------------------------------+------------------------------------+--------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Add & Norm                                                                           | \$N\\times d\_{hidden}\$           | \$11\\times 512\$  | Residual connection + LayerNorm (see Part 1)                                                                                                                                       |
-+--------------------------------------------------------------------------------------+------------------------------------+--------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| FFN: \$\\text{GELU}(\\mathbf{X}W_1+b_1)W_2+b_2\$                                     | \$N\\times d\_{hidden}\$           | \$11\\times 512\$  | Position-wise, applied independently per token; expands to \$d\_{ff}\$ (e.g. \$2048\$) and projects back (see Part 1)                                                              |
-+--------------------------------------------------------------------------------------+------------------------------------+--------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+<table class="reveal-table small-table">
+  <thead>
+    <tr><th>Tensor</th><th>Dimension</th><th>Example</th><th>Explanation</th></tr>
+  </thead>
+  <tbody>
+    <tr class="fragment"><td>Input sequence <br/>[BOS] The quick brown fox jumps over the lazy dog [EOS]</td><td></td><td></td><td>Input tokens with additional beginning/end of sequence tokens</td></tr>
+    <tr class="fragment"><td>Tokenized Input sequence <br/>[50256, 791, 4062, 14198, 39935, 35308, 927, 279, 16053, 5679, 50256]</td><td>$N$</td><td>$11$</td><td>Number of tokens, including [BOS]/[EOS]</td></tr>
+    <tr class="fragment"><td>$\mathbf{X}$: Input embeddings</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>$d_{hidden}$ is the embedding dimension</td></tr>
+    <tr class="fragment">
+    <td>$\mathbf{W}^Q$: query weights<br/>
+    $\mathbf{W}^K$: key weights<br/>
+    $\mathbf{W}^V$: value weights</td><td>$d_{hidden}\times d_{hidden}$</td><td>$512\times 512$</td><td>Learnable model weights (single-head attention, so $d_k=d_{hidden}$)</td></tr>
+    <tr class="fragment"><td>$\mathbf{Q}=\mathbf{XW}^Q$: query matrix<br/>
+    $\mathbf{K}=\mathbf{XW}^K$: key matrix<br/>
+    $\mathbf{V}=\mathbf{XW}^V$: value matrix</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>
+    $\mathbf{Q}$: What each token needs to know from others<br/>
+    $\mathbf{K}$: What information each token provides<br/>
+    $\mathbf{V}$: Content each token shares when attended to</td></tr>
+    <tr class="fragment"><td>$\mathbf{QK}^T$: attention scores</td><td>$N\times N$</td><td>$11\times 11$</td><td>How well each token's query matches the keys of the other tokens</td></tr>
+    <tr class="fragment"><td>$\mathrm{softmax}\left(\dfrac{\mathbf{QK}^T}{\sqrt{d_k}}\right)\mathbf{V}$</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>Attention weights applied to Values — context-aware token representations</td></tr>
+    <tr class="fragment"><td>$\times\ \mathbf{W}^O$: output projection <em>(optional here)</em></td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>Required to combine multiple heads back to $d_{hidden}$; with a single head the shape already matches, so $W^O$ is optional (often kept anyway for extra learnable capacity)</td></tr>
+    <tr class="fragment"><td>Add &amp; Norm</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>Residual connection + LayerNorm (see Part 1)</td></tr>
+    <tr class="fragment"><td>FFN: $\text{GELU}(\mathbf{X}W_1+b_1)W_2+b_2$</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>Position-wise, applied independently per token; expands to $d_{ff}$ (e.g. $2048$) and projects back (see Part 1)</td></tr>
+</tbody>
+</table>
 
 ::: {.small-text}
 This recap shows single-head attention, so $d_k=d_{hidden}$
@@ -160,7 +156,11 @@ Adapted from: Simon J Decoder-only inference: A step-by-step dive ([video](https
 
 $$
 \mathrm{MultiHead}(Q,K,V) = \mathrm{Concat}(\mathrm{head}_1, \ldots,\mathrm{head}_h)\mathrm{W}^{O}
-$$ where $$
+$$ 
+
+where 
+
+$$
 \mathrm{head}_i = \mathrm{Attention}(QW_i^Q, KW_i^K, VW_i^V)
 $$
 
@@ -170,7 +170,7 @@ $$
 
 ## Multihead attention
 
-::::: {.columns}
+:::: {.columns}
 ::: { .column width=35%}
 ![](./img/multihead-attn.png){width=60%}
 :::
@@ -182,7 +182,7 @@ $$
 - Main benefit: Multihead attention allows the model to jointly attend to information from different representation subspaces at different positions. With a single attention head, averaging inhibits this.
 - i.e., MHA yields better models!
 :::
-:::::
+::::
 
 ::: {.tiny-credit}
 [Vaswani A et al. (2017) Attention Is All You Need. arXiv 1706.03762](https://arxiv.org/abs/1706.03762)
@@ -190,37 +190,31 @@ $$
 
 ## MHA step by step
 
-+------------------------------------------------------------------------------------------------------+---------------------------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Tensor                                                                                               | Dimension                       | Example           | Explanation                                                                                                                                                                        |
-+======================================================================================================+=================================+===================+====================================================================================================================================================================================+
-| Input sequence \                                                                                     |                                 |                   | Input tokens with additional beginning/end of sequence tokens                                                                                                                      |
-| \[BOS\] The quick brown fox jumps over the lazy dog \[EOS\]                                          |                                 |                   |                                                                                                                                                                                    |
-+------------------------------------------------------------------------------------------------------+---------------------------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Tokenized Input sequence \                                                                           | \$N\$                           | \$11\$            | Number of tokens, including \[BOS\]/\[EOS\]                                                                                                                                        |
-| \[50256, 791, 4062, 14198, 39935, 35308, 927, 279, 16053, 5679, 50256\]                              |                                 |                   |                                                                                                                                                                                    |
-+------------------------------------------------------------------------------------------------------+---------------------------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| \$\\mathbf{X}\$: Input embeddings                                                                    | \$N\\times d\_{hidden}\$        | \$11\\times 512\$ | \$d\_{hidden}\$ is the embedding dimension                                                                                                                                         |
-+------------------------------------------------------------------------------------------------------+---------------------------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| \$\\mathbf{W}\^{Q_i}\$: query weights\                                                               | \$d\_{hidden}\\times d\_{mha}\$ | \$512\\times 64\$ | \$d\_{mha}=d\_{hidden}/h\$, where \$h\$ is the number of heads\                                                                                                                    |
-| \$\\mathbf{W}\^{K_i}\$: key weights\                                                                 |                                 |                   | each head has its own weight matrices                                                                                                                                              |
-| \$\\mathbf{W}\^{V_i}\$: value weights                                                                |                                 |                   |                                                                                                                                                                                    |
-+------------------------------------------------------------------------------------------------------+---------------------------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| \$\\mathbf{Q}\_i=\\mathbf{XW}\^{Q_i}\$: query matrix\                                                | \$N\\times d\_{mha}\$           | \$11\\times 64\$  | all heads run in parallel                                                                                                                                                          |
-| \$\\mathbf{K}\_i=\\mathbf{XW}\^{K_i}\$: key matrix\                                                  |                                 |                   |                                                                                                                                                                                    |
-| \$\\mathbf{V}\_i=\\mathbf{XW}\^{V_i}\$: value matrix                                                 |                                 |                   |                                                                                                                                                                                    |
-+------------------------------------------------------------------------------------------------------+---------------------------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| \$\\mathbf{Q}\_i\\mathbf{K}\_i\^T\$: attention scores                                                | \$N\\times N\$                  | \$11\\times 11\$  | How well each token's query matches the keys of the other tokens                                                                                                                   |
-+------------------------------------------------------------------------------------------------------+---------------------------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| \$\\mathrm{softmax}\\left(\\dfrac{\\mathbf{Q}\_i\\mathbf{K}\^T}{\\sqrt{d_k}}\\right)\\mathbf{V}\_i\$ | \$N\\times d\_{mha}\$           | \$11\\times 64\$  | Attention weights applied to Values — context-aware token representations                                                                                                          |
-+------------------------------------------------------------------------------------------------------+---------------------------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Concatenate head outputs                                                                             | \$N\\times d\_{hidden}\$        | \$11\\times 512\$ | Attention weights applied to Values — context-aware token representations                                                                                                          |
-+------------------------------------------------------------------------------------------------------+---------------------------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| \$\\times\\ \\mathbf{W}\^O\$: output projection *(optional here)*                                    | \$N\\times d\_{hidden}\$        | \$11\\times 512\$ | Required to combine multiple heads back to \$d\_{hidden}\$; with a single head the shape already matches, so \$W\^O\$ is optional (often kept anyway for extra learnable capacity) |
-+------------------------------------------------------------------------------------------------------+---------------------------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Add & Norm                                                                                           | \$N\\times d\_{hidden}\$        | \$11\\times 512\$ | Residual connection + LayerNorm (see Part 1)                                                                                                                                       |
-+------------------------------------------------------------------------------------------------------+---------------------------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| FFN: \$\\text{GELU}(\\mathbf{X}W_1+b_1)W_2+b_2\$                                                     | \$N\\times d\_{hidden}\$        | \$11\\times 512\$ | Position-wise, applied independently per token; expands to \$d\_{ff}\$ (e.g. \$2048\$) and projects back (see Part 1)                                                              |
-+------------------------------------------------------------------------------------------------------+---------------------------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+<table class="reveal-table small-table">
+  <thead>
+    <tr><th>Tensor</th><th>Dimension</th><th>Example</th><th>Explanation</th></tr>
+  </thead>
+  <tbody>
+    <tr class="fragment greyrow"><td class="greycell">Input sequence <br/>[BOS] The quick brown fox jumps over the lazy dog [EOS]</td><td></td><td></td><td>Input tokens with additional beginning/end of sequence tokens</td></tr>
+    <tr class="fragment greyrow"><td class="greycell">Tokenized Input sequence <br/>[50256, 791, 4062, 14198, 39935, 35308, 927, 279, 16053, 5679, 50256]</td><td>$N$</td><td>$11$</td><td>Number of tokens, including [BOS]/[EOS]</td></tr>
+    <tr class="fragment greyrow"><td class="greycell">$\mathbf{X}$: Input embeddings</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>$d_{hidden}$ is the embedding dimension</td></tr>
+    <tr class="fragment">
+    <td>$\mathbf{W}^{Q_i}$: query weights<br/>
+    $\mathbf{W}^{K_i}$: key weights<br/>
+    $\mathbf{W}^{V_i}$: value weights</td><td>$d_{hidden}\times d_{mha}$</td><td>$512\times 64$</td><td>$d_{mha}=d_{hidden}/h$, where $h$ is the number of heads<br/>
+    each head has its own weight matrices</td></tr>
+    <tr class="fragment"><td>$\mathbf{Q}_i=\mathbf{XW}^{Q_i}$: query matrix<br/>
+    $\mathbf{K}_i=\mathbf{XW}^{K_i}$: key matrix<br/>
+    $\mathbf{V}_i=\mathbf{XW}^{V_i}$: value matrix</td><td>$N\times d_{mha}$</td><td>$11\times 64$</td><td>
+    all heads run in parallel</td></tr>
+    <tr class="fragment"><td>$\mathbf{Q}_i\mathbf{K}_i^T$: attention scores</td><td>$N\times N$</td><td>$11\times 11$</td><td>How well each token's query matches the keys of the other tokens</td></tr>
+    <tr class="fragment"><td>$\mathrm{softmax}\left(\dfrac{\mathbf{Q}_i\mathbf{K}^T}{\sqrt{d_k}}\right)\mathbf{V}_i$</td><td>$N\times d_{mha}$</td><td>$11\times 64$</td><td>Attention weights applied to Values — context-aware token representations</td></tr>
+    <tr class="fragment"><td>Concatenate head outputs</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>Attention weights applied to Values — context-aware token representations</td></tr>
+    <tr class="fragment greyrow"><td class="greycell">$\times\ \mathbf{W}^O$: output projection <em>(optional here)</em></td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>Required to combine multiple heads back to $d_{hidden}$; with a single head the shape already matches, so $W^O$ is optional (often kept anyway for extra learnable capacity)</td></tr>
+    <tr class="fragment greyrow"><td class="greycell">Add &amp; Norm</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>Residual connection + LayerNorm (see Part 1)</td></tr>
+    <tr class="fragment greyrow"><td class="greycell">FFN: $\text{GELU}(\mathbf{X}W_1+b_1)W_2+b_2$</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>Position-wise, applied independently per token; expands to $d_{ff}$ (e.g. $2048$) and projects back (see Part 1)</td></tr>
+</tbody>
+</table>
 
 - Gray background: Identical to single-head attention case
 
@@ -251,29 +245,25 @@ from llm_plots import decoder_loop
 decoder_loop()
 ```
 
-::: {.small-text}
+:::{.small-text}
 - Output is generated one token at a time
 :::
 
 ## Text generation: step by step
 
-+----------------------------------------------------------------------------+--------------------------+------------------------+-------------------------------------------------------------------------------------------------------------------+
-| Tensor                                                                     | Dimension                | Example                | Explanation                                                                                                       |
-+============================================================================+==========================+========================+===================================================================================================================+
-| Attention output for the input sequence \                                  | \$N\\times d\_{hidden}\$ | \$11\\times 512\$      | This matrix represets the input embeddings that have been \*\*updated\*\* to consider the context of other tokens |
-| (aka prefill)                                                              |                          |                        |                                                                                                                   |
-+----------------------------------------------------------------------------+--------------------------+------------------------+-------------------------------------------------------------------------------------------------------------------+
-| Attention output for the \*\*last\*\* token                                | \$1\\times d\_{hidden}\$ | \$11\\times 512\$      |                                                                                                                   |
-+----------------------------------------------------------------------------+--------------------------+------------------------+-------------------------------------------------------------------------------------------------------------------+
-| \$\\mathbf{W}\_{out}\$: linear layer\                                      | \$V\\times d\_{hidden}\$ | \$100,000\\times 512\$ | \$V\$ is the vocabulary size, i.e., number of tokens                                                              |
-| (aka project layer)                                                        |                          |                        |                                                                                                                   |
-+----------------------------------------------------------------------------+--------------------------+------------------------+-------------------------------------------------------------------------------------------------------------------+
-| \$\\text{Logits} = \\text{attention output}\\times \\mathbf{W}\_{out}\^T\$ | \$1\\times V\$           | \$1\\times 100,000\$   | Raw scores for all tokens                                                                                         |
-+----------------------------------------------------------------------------+--------------------------+------------------------+-------------------------------------------------------------------------------------------------------------------+
-| \$\\text{softmax}(\\text{Logits})\$                                        | \$1\\times V\$           | \$1\\times 100,000\$   | token probabilities                                                                                               |
-+----------------------------------------------------------------------------+--------------------------+------------------------+-------------------------------------------------------------------------------------------------------------------+
-| Decode the token                                                           | 1 token                  | 1                      | outside the model; see next page                                                                                  |
-+----------------------------------------------------------------------------+--------------------------+------------------------+-------------------------------------------------------------------------------------------------------------------+
+<table class="reveal-table small-table">
+  <thead>
+    <tr><th>Tensor</th><th>Dimension</th><th>Example</th><th>Explanation</th></tr>
+  </thead>
+  <tbody>
+    <tr class="fragment"><td>Attention output for the input sequence <br/>(aka prefill)</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>This matrix represets the input embeddings that have been **updated** to consider the context of other tokens</td></tr>
+    <tr class="fragment"><td>Attention output for the **last** token</td><td>$1\times d_{hidden}$ </td><td>$11\times 512$</td><td> </td></tr>
+    <tr class="fragment"><td>$\mathbf{W}_{out}$: linear layer<br/>(aka project layer)</td><td>$V\times d_{hidden}$ </td><td>$100,000\times 512$ </td><td>$V$ is the vocabulary size, i.e., number of tokens </td></tr>
+    <tr class="fragment"><td>$\text{Logits} = \text{attention output}\times \mathbf{W}_{out}^T$</td><td>$1\times V$</td><td>$1\times 100,000$ </td><td>Raw scores for all tokens </td></tr>
+     <tr class="fragment"><td>$\text{softmax}(\text{Logits})$</td><td>$1\times V$</td><td>$1\times 100,000$ </td><td> token probabilities</td></tr>
+     <tr class="fragment"><td>Decode the token</td><td>1 token</td><td>1</td><td>outside the model; see next page</td></tr>
+</tbody>
+</table>
 
 ## Token decoding: Deterministic Methods
 
@@ -698,7 +688,7 @@ $$
 ![](./img/scaling-laws.png){width=80%}
 
 - Language modeling performance improves smoothly as we increase the model size, datasetset size, and amount of compute2 used for training.
-- Coversely, the authors found very weak dependence on many architectural and optimization hyperparameters.
+- Conversely, the authors found very weak dependence on many architectural and optimization hyperparameters.
 
 ::: {.tiny-credit}
 Kaplan J et al. (2020) [Scaling Laws for Neural Language Models. arXiv 2001.08361](https://arxiv.org/abs/2001.08361)
@@ -861,32 +851,34 @@ $$ - We need to multiply by 2 because we have $K$ and $V$ - We need to multiply 
 
 ## Multihead latent attention
 
-+----------------------------------------------------------------------------------------------------------------------------+--------------------------------------+-------------------+-----------------------------------------------------------------------------------------------------------------+
-| Tensor                                                                                                                     | Dimension                            | Example           | Explanation                                                                                                     |
-+============================================================================================================================+======================================+===================+=================================================================================================================+
-| \$\\mathbf{X}\$: input embeddings                                                                                          | \$N\\times d\_{hidden}\$             | \$11\\times 512\$ | Embedded input tokens                                                                                           |
-+----------------------------------------------------------------------------------------------------------------------------+--------------------------------------+-------------------+-----------------------------------------------------------------------------------------------------------------+
-| \$\\mathbf{W}\^{Q_i}\$: query weights\                                                                                     | \$d\_{hidden}\\times d\_{mha}\$      | \$512\\times 64\$ | \$d\_{mha}=d\_{hidden}/h\$, where \$h\$ is the number of heads\                                                 |
-| \$\\mathbf{W}\^{K_i}\$: key weights\                                                                                       |                                      |                   | each head has its own weight matrices                                                                           |
-| \$\\mathbf{W}\^{V_i}\$: value weights                                                                                      |                                      |                   |                                                                                                                 |
-+----------------------------------------------------------------------------------------------------------------------------+--------------------------------------+-------------------+-----------------------------------------------------------------------------------------------------------------+
-| \$W\_{down}\$: down-projection matrix\                                                                                     | \$d\_{mha}\\times d\_{mha-latent}\$\ | \$64\\times 4\$\  | \$d\_{latent}\$ should be much smaller than \$d\_{hidden}\$ (here, \$d\_{latent}=32\$ and \$d\_{hidden}=512\$)\ |
-| \$W\_{up}\$: up-projection matrix                                                                                          | \$d\_{latent}\\times d\_{hidden}\$   | \$32\\times 512\$ | \$d\_{mha-latent} = d\_{latent}/h\$ where \$h\$ is the number of attention heads (e.g. \$8\$)                   |
-+----------------------------------------------------------------------------------------------------------------------------+--------------------------------------+-------------------+-----------------------------------------------------------------------------------------------------------------+
-| \$\\mathbf{Q}\_i=\\mathbf{XW}\^{Q_i}\$: query matrix\                                                                      | \$N\\times d\_{mha}\$\               | \$11\\times 64\$\ | all heads run in parallel                                                                                       |
-| \$\\mathbf{K}\_i=\\mathbf{XW}\^{K_i}\\mathbf{W}\_{down}\$: key matrix\                                                     | \$N\\times d\_{mha-latent}\$         | \$11\\times 4\$\  |                                                                                                                 |
-| \$\\mathbf{V}\_i=\\mathbf{XW}\^{V_i}\\mathbf{W}\_{down}\$: value matrix                                                    |                                      | \$11\\times 4\$   |                                                                                                                 |
-+----------------------------------------------------------------------------------------------------------------------------+--------------------------------------+-------------------+-----------------------------------------------------------------------------------------------------------------+
-| \$\\mathbf{Q}\_i\\mathbf{W}\_{down}\\mathbf{K}\_i\^T\$: attention scores                                                   | \$N\\times N\$                       | \$11\\times 11\$  | All heads run in parallel. \$Q\$ is down-projected for this calculation only and not cached.                    |
-+----------------------------------------------------------------------------------------------------------------------------+--------------------------------------+-------------------+-----------------------------------------------------------------------------------------------------------------+
-| \$\\mathrm{softmax}\\left(\\dfrac{\\mathbf{Q}\_i\\mathbf{W}\_{down}\\mathbf{K}\_i\^T}{\\sqrt{d_k}}\\right)\\mathbf{V}\_i\$ | \$N\\times d\_{mha-latent}\$         | \$11\\times 4\$   | Attention weights applied to Values — all heads run this in parallel                                            |
-+----------------------------------------------------------------------------------------------------------------------------+--------------------------------------+-------------------+-----------------------------------------------------------------------------------------------------------------+
-| Concatenate head outputs                                                                                                   | \$N\\times d\_{latent}\$             | \$11\\times 32\$  |                                                                                                                 |
-+----------------------------------------------------------------------------------------------------------------------------+--------------------------------------+-------------------+-----------------------------------------------------------------------------------------------------------------+
-| \$\\mathrm{Outputs}\\times \\mathbf{W}\_{up}\$                                                                             | \$N\\times d\_{hidden}\$             | \$11\\times 512\$ | Project output back to original dimension                                                                       |
-+----------------------------------------------------------------------------------------------------------------------------+--------------------------------------+-------------------+-----------------------------------------------------------------------------------------------------------------+
-| Remaining steps                                                                                                            | \$\\ldots\$                          | \$\\ldots\$       | as before                                                                                                       |
-+----------------------------------------------------------------------------------------------------------------------------+--------------------------------------+-------------------+-----------------------------------------------------------------------------------------------------------------+
+<table class="reveal-table small-table">
+  <thead>
+    <tr><th>Tensor</th><th>Dimension</th><th>Example</th><th>Explanation</th></tr>
+  </thead>
+  <tbody>
+    <tr class="fragment greyrow"><td class="greycell">$\mathbf{X}$: input embeddings</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>Embedded input tokens</td></tr>
+    <tr class="fragment greyrow"><td class="greycell">$\mathbf{W}^{Q_i}$: query weights<br/>
+    $\mathbf{W}^{K_i}$: key weights<br/>
+    $\mathbf{W}^{V_i}$: value weights</td><td>$d_{hidden}\times d_{mha}$</td><td>$512\times 64$</td><td>$d_{mha}=d_{hidden}/h$, where $h$ is the number of heads<br/>
+    each head has its own weight matrices</td></tr>
+    <tr class="fragment">
+    <td>$W_{down}$: down-projection matrix<br/>$W_{up}$: up-projection matrix</td>
+    <td>$d_{mha}\times d_{mha-latent}$<br/>$d_{latent}\times d_{hidden}$</td>
+    <td>$64\times 4$<br/>$32\times 512$</td>
+     <td>$d_{latent}$ should be much smaller than $d_{hidden}$ (here, $d_{latent}=32$ and $d_{hidden}=512$)<br/>
+    $d_{mha-latent} = d_{latent}/h$ where $h$ is the number of attention heads (e.g. $8$)</td></tr>
+    <tr class="fragment"><td>$\mathbf{Q}_i=\mathbf{XW}^{Q_i}$: query matrix<br/>
+    $\mathbf{K}_i=\mathbf{XW}^{K_i}\mathbf{W}_{down}$: key matrix<br/>
+    $\mathbf{V}_i=\mathbf{XW}^{V_i}\mathbf{W}_{down}$: value matrix</td><td>$N\times d_{mha}$<br/>$N\times d_{mha-latent}$</td><td>$11\times 64$<br/>$11\times 4$<br/>$11\times 4$</td><td>
+    all heads run in parallel</td></tr>
+    <tr class="fragment"><td>$\mathbf{Q}_i\mathbf{W}_{down}\mathbf{K}_i^T$: attention scores</td><td>$N\times N$</td><td>$11\times 11$</td><td>All heads run in parallel. $Q$ is down-projected for this calculation only and not cached.</td></tr>
+     <tr class="fragment"><td>$\mathrm{softmax}\left(\dfrac{\mathbf{Q}_i\mathbf{W}_{down}\mathbf{K}_i^T}{\sqrt{d_k}}\right)\mathbf{V}_i$</td><td>$N\times d_{mha-latent}$</td><td>$11\times 4$</td><td>Attention weights applied to Values — all heads run this in parallel</td></tr>
+    <tr class="fragment"><td>Concatenate head outputs</td><td>$N\times d_{latent}$</td><td>$11\times 32$</td><td></td></tr>
+    <tr class="fragment"><td>$\mathrm{Outputs}\times \mathbf{W}_{up}$</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>Project output back to original dimension</td></tr>
+<tr class="fragment greyrow"><td class="greycell">Remaining steps</td><td>$\ldots$</td><td>$\ldots$</td><td>as before</td></tr>
+
+</tbody>
+</table>
 
 ::: {.small-text}
 - The $d_{hidden}$ dimension is hurting us. Let's downproject from 512 to 32.
