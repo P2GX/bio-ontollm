@@ -40,7 +40,7 @@ Important:
 
 ## Transformer models {#recap}
 
-![](./img/transformer-evolution.png){width="40%" fig-align="center"}
+![](./img/transformer-evolution.png){width=40% fig-align="center"}
 
 ::: {.tiny-credit}
 Amatriain X et al. (2024) [Transformer models: an introduction and catalog. arXiv 2302.07730](https://arxiv.org/abs/2302.07730)
@@ -67,7 +67,7 @@ A **decoder-only transformer** is an autoregressive neural network architecture 
 :::
 
 ::::: {.columns}
-::: {.column width="70%"}
+::: {.column width=70%}
 - **Input processing**:
   - GPT-like models are decoder-only models
   - Inputs (i.e., tokenized prompt) are embedded and encoded
@@ -77,8 +77,8 @@ A **decoder-only transformer** is an autoregressive neural network architecture 
   - Parallel process
 :::
 
-::: {.column width="30%"}
-![](./img/gpt-arch.png){width="80%"}
+::: {.column width=30%}
+![](./img/gpt-arch.png){width=80%}
 :::
 :::::
 
@@ -131,16 +131,16 @@ Adapted from: Simon J Decoder-only inference: A step-by-step dive ([video](https
 ## Multihead attention {#multihead}
 
 ::::::: {.columns}
-:::: {.column width="50%"}
-![](./img/single-head-attn.png){width="40%"}
+:::: { .column width=50%}
+![](./img/single-head-attn.png){width=40%}
 
 ::: {.small-text}
 - Scaled dot-product attention
 :::
 ::::
 
-:::: {.column width="50%"}
-![](./img/multihead-attn.png){width="60%"}
+:::: { .column width=50%}
+![](./img/multihead-attn.png){width=60%}
 
 ::: {.small-text}
 - Multihead attention -- several attention layers running in parallel
@@ -171,11 +171,11 @@ $$
 ## Multihead attention
 
 ::::: {.columns}
-::: {.column width="35%"}
-![](./img/multihead-attn.png){width="60%"}
+::: { .column width=35%}
+![](./img/multihead-attn.png){width=60%}
 :::
 
-::: {.column width="60%"}
+::: { .column width=60%}
 - All heads get the full input sequence, but only see a subset of the embedding dimensions
 - Each head has its own Q,K,V matrices
 - All heads compute attention scores in parallel
@@ -548,7 +548,7 @@ $$
 ::: {.incremental}
 - Encoders used Masked Language Modeling (MLM), where some tokens (~15\%) are randomly masked with a dedicated MASK token^[https://d2l.ai/chapter_transformers/encoders-decoders.html]
 - Self-attention is encoder bidirectional (more in next lecture)
-![](https://d2l.ai/img/mdl-transformers-leakage.svg){width="80%" fig-align="center"}
+![](https://d2l.ai/img/mdl-transformers-leakage.svg){width=80% fig-align="center"}
 - The output of the encoder is a contextually rich representation of the sequence
 - Shines for dense text embeddings, token classification, some vision backbones
 - Decoder trains autoregressively on 100\% of tokens processing prompts an answers in a unified way
@@ -558,7 +558,7 @@ $$
 ## Full Encoder-Decoder
 
 :::: {.columns}
-::: {.column width="65%"}
+::: { .column width=65%}
 ::: {.incremental}
 - **Sequence to sequence**, shines when input and output have different lengths. Typical language examples are translation or summarization.
 - Beyond text to text, these are widespread for cases with different data modalities
@@ -569,7 +569,7 @@ $$
 - How do the two interact? Cross attention.
 :::
 :::
-::: {.column width="35%"}
+::: { .column width=35%}
 <div style="position: relative; width: 100%; line-height: 0;">
   <img src="./img/transformer.svg"
        alt="Transformer architecture"
@@ -601,14 +601,14 @@ $$
 ## Self vs. Cross Attention
 
 :::: {.columns}
-::: {.column width="65%"}
+::: { .column width=65%}
 ::: {.incremental}
 - work through the details of cross attention
 - examples
-- peculiarities ![](./img/Attention_3blue_1brown.png){width="70%" fig-align="center"}[^6]
+- peculiarities ![](./img/Attention_3blue_1brown.png){width=70% fig-align="center"}[^6]
 :::
 :::
-::: {.column width="35%"}
+::: { .column width=35%}
 <div style="position: relative; width: 100%; line-height: 0;">
   <img src="./img/transformer.svg"
        alt="Transformer architecture"
@@ -695,7 +695,7 @@ $$
 
 ## Pretraining: Size matters
 
-![](./img/scaling-laws.png){width="80%"}
+![](./img/scaling-laws.png){width=80%}
 
 - Language modeling performance improves smoothly as we increase the model size, datasetset size, and amount of compute2 used for training.
 - Coversely, the authors found very weak dependence on many architectural and optimization hyperparameters.
@@ -710,7 +710,7 @@ Kaplan J et al. (2020) [Scaling Laws for Neural Language Models. arXiv 2001.0836
 - The authors investigatef the optimal model size and number of tokens for training a transformer language model under a given compute budget.
 - They found that current large language models are significantly undertrained, a consequence of the recent focus on scaling language models whilst keeping the amount of training data constant.
 
-![](./img/chinchilla.png){width="80%" fig-align="center"}
+![](./img/chinchilla.png){width=80% fig-align="center"}
 
 ::: {.tiny-credit}
 Hoffmann J et al. (2022) [Training Compute-Optimal Large Language Models. arXiv 2203.15556](https://arxiv.org/abs/2203.15556)
@@ -747,7 +747,7 @@ $$
 - This is what makes it possible to compute the loss for all $n$ positions in a single parallel forward pass, using the causal mask from Section 2 to prevent each position from seeing its own answer.
 - At inference time there is no ground truth to feed back in — this is exactly the "Append and reprocess" loop from our decoding-steps diagram, where each new token is the model's own prediction, fed back as input for the next step.
 
-![](./img/teacher-forcing.png){width="100%" fig-align="center"}
+![](./img/teacher-forcing.png){width=100% fig-align="center"}
 
 ::: {.tiny-credit}
 Image: https://www.deeplearning.ai/
@@ -808,7 +808,7 @@ Lu J (2024) [Low-Rank Approximation, Adaptation, and Other Tales. arXiv 2408.058
 - We only really need to compute KV values for the newly generated token
 - The KV Cache stores the keys and values for all tokens we have previously generated
 
-![](./img/kvcache.png){.nostretch width="50%" fig-align="center"}
+![](./img/kvcache.png){.nostretch width=50% fig-align="center"}
 
 ::: {.small-text}
 - We do not need to regenerate **keys** or **values** for "I" and "love" when we generate a new token "tofu"
@@ -819,7 +819,7 @@ Lu J (2024) [Low-Rank Approximation, Adaptation, and Other Tales. arXiv 2408.058
 
 ## KV Cache
 
-![](./img/kvcache2.png){.nostretch width="75%" fig-align="center"}
+![](./img/kvcache2.png){.nostretch width=75% fig-align="center"}
 
 - When processing $\mathrm{token}[k]$, we only need the $k^{th}$ row of $\mathbf{Q}$.
 - When processing $\mathrm{token}[k]$, we need the full $K$ and $V$ tensons, but we can mostly reuse the cached values
@@ -848,7 +848,7 @@ $$ - We need to multiply by 2 because we have $K$ and $V$ - We need to multiply 
 
 - Introduced by DeepSeek for version 2
 
-![](./img/dsattn.png){width="100%"}
+![](./img/dsattn.png){width=100%}
 
 - Some previous approaches to reduce size of KV Cache used fewer keys and values (CQA, MQA)
 - MLA
