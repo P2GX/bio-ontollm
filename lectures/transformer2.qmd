@@ -66,7 +66,7 @@ Amatriain X et al. (2024) [Transformer models: an introduction and catalog. arXi
 A **decoder-only transformer** is an autoregressive neural network architecture that uses masked causal self-attention to predict the next token in a sequence.
 :::
 
-::::: {.columns}
+:::: {.columns}
 ::: { .column width=70%}
 - **Input processing**:
   - GPT-like models are decoder-only models
@@ -80,7 +80,7 @@ A **decoder-only transformer** is an autoregressive neural network architecture 
 ::: { .column width=30%}
 ![](./img/gpt-arch.png){width=80%}
 :::
-:::::
+::::
 
 ::: {.tiny-credit}
 image: Perez L et al. (2021)[Automatic Code Generation using Pre-Trained Language Models. arXiv 2102.10535](https://arxiv.org/abs/2102.10535)
@@ -126,23 +126,23 @@ Adapted from: Simon J Decoder-only inference: A step-by-step dive ([video](https
 
 ## Multihead attention {#multihead}
 
-::::::: {.columns}
-:::: { .column width=50%}
+:::: {.columns}
+::: { .column width=50%}
 ![](./img/single-head-attn.png){width=40%}
 
 ::: {.small-text}
 - Scaled dot-product attention
 :::
-::::
+:::
 
-:::: { .column width=50%}
+::: { .column width=50%}
 ![](./img/multihead-attn.png){width=60%}
 
 ::: {.small-text}
 - Multihead attention -- several attention layers running in parallel
 :::
+:::
 ::::
-:::::::
 
 ::: {.tiny-credit}
 [Vaswani A et al. (2017) Attention Is All You Need. arXiv 1706.03762](https://arxiv.org/abs/1706.03762)
