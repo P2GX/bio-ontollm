@@ -932,21 +932,49 @@ Kaplan J et al. (2020) [Scaling Laws for Neural Language Models. arXiv 2001.0836
 Hoffmann J et al. (2022) [Training Compute-Optimal Large Language Models. arXiv 2203.15556](https://arxiv.org/abs/2203.15556)
 :::
 
-## What Comes After Pretraining?
+## After Pretraining: Adapting Models to Tasks
 
-- What is fine tuning
-- how to get a chatbot: IFT -> more later in the course
-- prompt engineering, or in context learning (few shot, chain of thought, RAG, ...) vs fine tuning
+:::{.callout-note}
+Pretraining (self-supervised) teaches statistical structure and patterns of language. A pretrained model can be used as is, conditioned by prompting techniques, supplied with external knowledge, or further trained (i.e. [fine tuned]{.emph}) to change its behaviour. We will see some of these later in the course, here just an overview:
+:::
+
+- Chatbots are obtained, among other things, via instruction fine tuning ([IFT](https://arxiv.org/html/2308.10792v5))
+- These can be prompted and adapted to a domain without changing parameters with a variety of techniques:
+  - Zero shot: direct prompting
+  - $k$-shot: provide $k$ input-output examples together with the prompt
+  - [CoT](https://arxiv.org/abs/2201.11903): chain of thought, where a model is encouraged to reason step by step
+  - [RAG](https://arxiv.org/abs/2005.11401): retrieval augmented generation, providing extra context dynamically at inference
+- IFT is a special case of supervised FT (similar to traditional supervised training)
+- Continued pretraining on a domain (e.g. medical texts) is also possible, see e.g. [Meditron](https://meditron.light-laboratory.org/)
+- Preference optimization/alignment: optimize model using preference data, e.g. RLHF or [DPO](https://arxiv.org/pdf/2305.18290)
 
 ## Fine Tuning
 
-- Full parameter update
-- linear probing with frozen parameters
-- PEFT exists such as LoRA and IA3
-- show some real example
+| Approach | What is trained? | Main idea | Pros | Cons |
+|:--|:--|:--|:--|:--|
+| **Linear probing** | Task-specific head only | Freeze backbone, train classifier on its representations. | Cheap and simple | Only probes what is already in the model |
+| **Full fine-tuning** | All model parameters | Update the entire model using task-specific data. | Most Flexible | Expensive, risks "forgetting" |
+| **Parameter Efficient Fine Tuning (PEFT)** | Small subset/added parameters | Adapt model keeping *most* pretrained weights frozen. | Cheap, efficient, may help with "catastrophic forgetting" | Less powerful than full FT |
+
+:::{.callout-note}
+- Linear probing tests what is already represented; full fine-tuning changes the whole model; PEFT changes only a small part of it.
+- Continued pretraining and SFT describe what training objective/data you use, full fine-tuning and PEFT describe which parameters you update
+:::
+
+## Parameter Efficient Fine Tuning Taxonomy
+::: {.incremental}
+- PEFT reduces the number of trainable parameters
+- Thus limiting interference with pretrained weights, which can help avoiding "catastrophic forgetting"
+- This can (not guaranteed!) improve robustness in situations with few datapoints 
+- ![](./img/peft_variants.png){width=61% fig-align="center"}
+- [Huggingface found](https://huggingface.co/blog/peft-beyond-lora) (on a subset of models/GitHub repos) that most (>90\%?) PEFT is Low Rank Adaptation (LoRA)
+:::
+
+:::{.tiny-credit}
+- Taxonomy of PEFT from [Lialin et al. (2023) Scaling Down to Scale Up: A Guide to Parameter-Efficient Fine-Tuning](https://arxiv.org/pdf/2303.15647)
+:::
 
 ## LoRA
-
 - low rank matrices ...
 - comment on computational complexity
 
