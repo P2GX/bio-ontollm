@@ -167,7 +167,7 @@ decoder_loop()
   </thead>
   <tbody>
     <tr class="fragment"><td>Attention output for the input sequence <br/>(aka prefill)</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>This matrix represets the input embeddings that have been **updated** to consider the context of other tokens</td></tr>
-    <tr class="fragment"><td>Attention output for the **last** token</td><td>$1\times d_{hidden}$ </td><td>$11\times 512$</td><td> </td></tr>
+    <tr class="fragment"><td>Attention output for the **last** token</td><td>$1\times d_{hidden}$ </td><td>$1\times 512$</td><td> </td></tr>
     <tr class="fragment"><td>$\mathbf{W}_{out}$: linear layer<br/>(aka project layer)</td><td>$V\times d_{hidden}$ </td><td>$100,000\times 512$ </td><td>$V$ is the vocabulary size, i.e., number of tokens </td></tr>
     <tr class="fragment"><td>$\text{Logits} = \text{attention output}\times \mathbf{W}_{out}^T$</td><td>$1\times V$</td><td>$1\times 100,000$ </td><td>Raw scores for all tokens </td></tr>
      <tr class="fragment"><td>$\text{softmax}(\text{Logits})$</td><td>$1\times V$</td><td>$1\times 100,000$ </td><td> token probabilities</td></tr>
@@ -372,8 +372,14 @@ $$
 
 - Row $i$ corresponds to the query token; column $j$ to the key token.
 - Row 0 ("I"): only column 0 is unmasked — the first token can only attend to itself.
-- Row 3 ("automaton"): all four columns are unmasked — the last token can attend to the entire sequence, since nothing comes after it.
+- Row 3 ("automaton"): all four columns are unmasked, nothing comes after it.
 - Causal masking is often just called "triangular masking."
+
+| Input token | Visible context | Next-token target |
+|-------------|-----------------|-------------------|
+| `I`         | `I`             | `am`              |
+| `am`        | `I am`          | `an`              |
+| `an`        | `I am an`       | `automaton`       |
 
 ## Worked Example: From Raw Scores to Masked Attention Weights
 
@@ -669,12 +675,18 @@ $$
 ![](./img/multihead-attn.png){width=60%}
 :::
 
-::: { .column width=60%}
-- All heads get the full input sequence, but only see a subset of the embedding dimensions
+:::{ .column width=60%}
+::: {.incremental}
 - Each head has its own Q,K,V matrices
+- All heads get the full input representation, but then learn their own $d/h$ dimensional downprojectoins of Q,K,V 
 - All heads compute attention scores in parallel
 - Main benefit: Multihead attention allows the model to jointly attend to information from different representation subspaces at different positions. With a single attention head, averaging inhibits this.
+- Example: some subject token needing both the verb next to it and a pronoun 60 tokens downstream.  
 - i.e., MHA yields better models!
+- ::: {.callout-note}
+  "only a subset of the embedding dimensions" means during training this machinery has no significant extra costs.
+  :::
+:::
 :::
 ::::
 
@@ -702,9 +714,9 @@ $$
     $\mathbf{V}_i=\mathbf{XW}^{V_i}$: value matrix</td><td>$N\times d_{mha}$</td><td>$11\times 64$</td><td>
     all heads run in parallel</td></tr>
     <tr class="fragment"><td>$\mathbf{Q}_i\mathbf{K}_i^T$: attention scores</td><td>$N\times N$</td><td>$11\times 11$</td><td>How well each token's query matches the keys of the other tokens</td></tr>
-    <tr class="fragment"><td>$\mathrm{softmax}\left(\dfrac{\mathbf{Q}_i\mathbf{K}^T}{\sqrt{d_k}}\right)\mathbf{V}_i$</td><td>$N\times d_{mha}$</td><td>$11\times 64$</td><td>Attention weights applied to Values — context-aware token representations</td></tr>
+    <tr class="fragment"><td>$\mathrm{softmax}\left(\dfrac{\mathbf{Q}_i\mathbf{K_i}^T}{\sqrt{d_k}}\right)\mathbf{V}_i$</td><td>$N\times d_{mha}$</td><td>$11\times 64$</td><td>Attention weights applied to Values — context-aware token representations</td></tr>
     <tr class="fragment"><td>Concatenate head outputs</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>Attention weights applied to Values — context-aware token representations</td></tr>
-    <tr class="fragment greyrow"><td class="greycell">$\times\ \mathbf{W}^O$: output projection <em>(optional here)</em></td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>Required to combine multiple heads back to $d_{hidden}$; with a single head the shape already matches, so $W^O$ is optional (often kept anyway for extra learnable capacity)</td></tr>
+    <tr class="fragment greyrow"><td class="greycell">$\times\ \mathbf{W}^O$: output projection </td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>In MHA this matrix learns how to mix information from different heads.</td></tr>
     <tr class="fragment greyrow"><td class="greycell">Add &amp; Norm</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>Residual connection + LayerNorm (see Part 1)</td></tr>
     <tr class="fragment greyrow"><td class="greycell">FFN: $\text{GELU}(\mathbf{X}W_1+b_1)W_2+b_2$</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>Position-wise, applied independently per token; expands to $d_{ff}$ (e.g. $2048$) and projects back (see Part 1)</td></tr>
 </tbody>
@@ -716,23 +728,35 @@ $$
 Adapted from: Simon J Decoder-only inference: A step-by-step dive ([video](https://www.youtube.com/watch?v=cl3MAhAr9-M))
 :::
 
+## Cost: Mixture of Experts
+
+:::{.incremental}
+- Tons of research goes into keeping cost under control, we only cover a few points
+- Remember FFNs are positionwise, one per token
+- GPT-3 e.g. had 96 FFN layers, accounting for \~116B/175B of model parameters
+- [Mixture of Experts:](https://d2l.ai/chapter_transformers/moe.html) predates LLMs, but popularized in 2023-2024 by Mixtral 8x7B and DeepSeek
+- Can we avoid every token using every parameter? 
+- Split FFN into pieces and route each token to only a few (its top K experts) 
+  ![](https://d2l.ai/img/mdl-transformers-moe.svg){width=70% height=3.4in fig-align="center"}
+:::
 
 ## KV Cache {#kvcache}
 
-- Let us return to the input processing (prefill) for decoder-only transformers
-  - Inputs (tokenized prompt) are embedded and positionally encoded
-  - Multihead attention (MHA) computes keys and values (KV)
-  - Lots of matrix multiplications, high usage of hardware accelerator on the GPU
-- Output is sequential (one token at a time)
-  - Generated token is appended to previous input, ..., again and again
-  - MHA process is repeated each time
-  - sequential means we cannot parallelize much!
-- TODO: show example of Meditron3-70B
+- Let us return to the input processing for decoders **at inference time**:
+  1. Inputs (tokenized prompt) are embedded and positionally encoded
+  2. Multihead attention (MHA) computes keys and values (KV)
+  3. Lots of matrix multiplications, high usage of hardware accelerator on the GPU
+  4. Output is sequential (one token at a time)
+  5. Generated token is appended to previous input, ..., again and again
+  6. Each new token attends to all previous ones, MHA process is repeated each time
+  7. KV of previous iterations stored in KV Cache
+
 
 ## KV Cache
 
 - Can we avoid recomputing KV values again and again?
 - We only really need to compute KV values for the newly generated token
+- This cost does not exist during training (remember teacher forcing)
 - The KV Cache stores the keys and values for all tokens we have previously generated
 
 ![](./img/kvcache.png){.nostretch width=50% fig-align="center"}
@@ -758,16 +782,15 @@ Image credit: Generative LLM inference with Neuron (https://awsdocs-neuron.readt
 
 ## KV Cache: Size
 
-- The Cache size (FP16) can be calculated as
-
 $$
-2\times 2\times\text{batch-size}\times\text{seq-length}\times\text{num-layers}\times\text{embedding dimension}
+\text{Cache Size} = 2\times 2\times\text{batch-size}\times\text{seq-length}\times\text{num-layers}\times\text{embedding dimension}
 $$ 
 
 - We need to multiply by 2 because we have $K$ and $V$ 
 - We need to multiply by 2 again because we have 16 bits (FP16) 
 - Usually gigabytes of memory required 
 - Many different attempts to shrink cache size to allow the batch size to be increased
+- Practical example: Meditron3-70B required \~140GB memory, on two A100s with 80GB memory each (parallel GPU node) not too much left for KV memory. Solution? Select a smaller batch size. 
 
 ::: {.mybox}
 **HBM**:
@@ -776,8 +799,24 @@ $$
 - Quadratic complexity for KV Cache access
 :::
 
-## MQA, GQA
-https://consciousengines.com/research/kv-cache-bottleneck-mqa-and-gqa
+## Multi-Query and Grouped Query Attention
+
+:::{.incremental}
+- 1 KV value per head, per past token, per layer: large memory requirement!
+- What about sharing keys and values across heads, while each keeps their query?
+- That's Multi-Query Attention (MQA). Works well, but on complex tasks heads are less specialized.
+- Solution: middle ground between 1 KV / head and 1 for all, Grouped-Query Attention
+- MQA and MHA are two extrems, GQA sits in the middle and has become the standard.
+  ![](./img/gqa_architecture.png){width=100%}
+
+:::
+
+
+:::{.tiny-credit}
+[MQA: Shazeer, N. (2019). Fast Transformer Decoding: One Write-Head is All You Need](arXiv:1911.02150) \
+[Ainslie et al. (2023). GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints. EMNLP 2023.](arXiv:2305.13245) \
+Lots of this slide comes from [these blogposts](https://consciousengines.com/research/kv-cache-bottleneck-mqa-and-gqa) by conscious engines, highly recommended.
+:::
 
 ## Alternative: Multihead latent attention
 
@@ -785,14 +824,12 @@ https://consciousengines.com/research/kv-cache-bottleneck-mqa-and-gqa
 
 ![](./img/dsattn.png){width=100%}
 
-- Some previous approaches to reduce size of KV Cache used fewer keys and values (CQA, MQA)
-- MLA
-  - Does not cache K and V
-  - uses a low-rank representation that is learned during training and cached
-  - also learn a projection matrix to shring K and V during training
-  - Much lower KV cache usage (90%+ savings)
-  - 5-6x inference speedup
-  - Hgher accuracy than vanilla MHA
+- Does not cache K and V
+- uses a low-rank representation that is learned during training and cached
+- also learn a projection matrix to shring K and V during training
+- Much lower KV cache usage (90%+ savings)
+- 5-6x inference speedup
+- Higher accuracy than vanilla MHA
 
 ## Multihead latent attention
 
@@ -837,12 +874,6 @@ https://consciousengines.com/research/kv-cache-bottleneck-mqa-and-gqa
 DeepSeek-AI (2024) [DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model. arXiv 2405.04434](https://arxiv.org/abs/2405.04434)
 :::
 
-## Mixture of Experts
-
-TODO: remove this? Where does it fit?
-- [Mixture of Experts:](https://d2l.ai/chapter_transformers/moe.html) to avoid every token using every parameter (remember: FFNs contain 2/3 of the parameters), split FFN into pieces and route each token to only a few (its top K experts) 
-
-![](https://d2l.ai/img/mdl-transformers-moe.svg){width=70% fig-align="center"}
 
 
 ## Pretraining
