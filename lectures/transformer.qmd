@@ -67,7 +67,7 @@ This lecture provides an introduction to the transformer architecture with a foc
 :::
 
 ::: {.toc-item}
-4. Add and Norm
+4. Add and Norm (Attention)
 :::
 
 :::
@@ -155,7 +155,7 @@ $$
 :::
 
 ::: {.toc-item}
-4. Add and Norm
+4. Add and Norm (Attention)
 :::
 
 
@@ -453,7 +453,7 @@ $$(E_{v} + P_v) \cdot (E_{w} + P_w) \approx \underbrace{(E_{v} \cdot E_{w})}_{\t
 :::
 
 ::: {.toc-item}
-4. Add and Norm
+4. Add and Norm (attention)
 :::
 
 :::
@@ -523,16 +523,15 @@ $$
 ::: {.mybox}
 **At a high level**
 
-- The values of $X$ will be used to create three matrices: $Q$ (query), $K$ (key), and $V$ (value).
-- We first focus on understanding the attention mechanism itself, then turn to how these matrices are constructed from $X$.
-- The token currently being predicted is mapped to a *query* vector $\mathbf{q} \in \mathbb{R}^{d_k}$
-- The tokens in the context are mapped to *key* vectors $\mathbf{k}_t \in \mathbb{R}^{d_k}$ and to *value* vectors $\mathbf{v}_t \in \mathbb{R}^{d_k}$
-- $d_v$ is the dimensionality of the query and key vectors
-- $d_v$ can differ from $d_k$; it sets the dimensionality of the attention output.
-- In practice, $d_k = d_v$ is a common simplifying choice
-- Let us look at the compact formula for attention and take it apart one piece at a time
+- The rows of $\mathbf{X}$ (token representations) are used to create three matrices: $\mathbf{Q}$ (query), $\mathbf{K}$ (key), $\mathbf{V}$ (value).
+- Each token is mapped to a *query* $\mathbf{q}\in\mathbb{R}^{d_k}$ (e.g. the token being predicted), and the tokens in the context to *keys* $\mathbf{k}_t\in\mathbb{R}^{d_k}$ and *values* $\mathbf{v}_t\in\mathbb{R}^{d_v}$.
+- Queries and keys share the dimension $d_k$, so that $\mathbf{q}\cdot\mathbf{k}_t$ is defined.
+- $d_v$ may differ from $d_k$; it sets the dimension of the attention output. In practice $d_k=d_v$ is a common choice.
+- We first study the attention mechanism, then how $\mathbf{Q},\mathbf{K},\mathbf{V}$ are constructed from $\mathbf{X}$.
+
+Compact formula, which we now take apart one piece at a time:
 $$
-A(\mathbf{Q},\mathbf{K},\mathbf{V})= \mathrm{softmax}\left(\dfrac{\mathbf{QK}^T}{\sqrt{d_k}}\right)\,V
+\operatorname{Attention}(\mathbf{Q},\mathbf{K},\mathbf{V})=\operatorname{softmax}\!\left(\frac{\mathbf{Q}\mathbf{K}^\top}{\sqrt{d_k}}\right)\mathbf{V}
 $$
 :::
 
@@ -557,156 +556,160 @@ $$
 - The scaling factor $\frac{1}{\sqrt{d_k}}$ is introduced to mitigate the effect of increasing dimensionality (See below)
 
 
-
 ## Softmax and attention
-- The attention scores $S_{i,j}$ are then normalized using the softmax function to produce
-the attention weights:
-$$
-\text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)
- \longrightarrow a_{ij} = \dfrac{e^{S_{i,j}}}{\sum_{k=1}^n e^{S_{i,k}}}
-$$
-- The $a_{ij}$ indicate the relative importance of the $j^{th}$ key vector to the $i^{th}$ query vector.
+
+- Scaled scores: $S=\dfrac{QK^\top}{\sqrt{d_k}}$; softmax is applied **to each row** of $S$:
 
 $$
-\begin{bmatrix} 
-1.3 \\
-5.1\\
-2.2 \\
-0.7 \\
-1.1
-\end{bmatrix}
-\rightarrow
-\dfrac{e^{z_i}}{\sum_{j=1}^K e^{z_j}}
-\rightarrow
-\begin{bmatrix} 
-0.02 \\
-0.90\\
-0.05 \\
-0.01 \\
-0.02
-\end{bmatrix}
+a_{ij}=\frac{e^{S_{ij}}}{\sum_{l=1}^{n}e^{S_{il}}}
+\qquad A=\operatorname{softmax}(S)\ \text{(row-wise)}
 $$
 
-- Each row in the $QK^\top$ matrix represents a single word's "view" of the entire sentence.
-- Row 1: How much Word 1 cares about [Word 1, Word 2, ..., Word $n$].
-- Row 2: How much Word 2 cares about [Word 1, Word 2, ..., Word $n$], etc.
-- Since we want each word to "distribute" its attention across the sentence, the scores in each row must sum to 1.0.
+- $a_{ij}$ is the relative importance of key $j$ for query $i$.
+
+::: {.fragment}
+Example: row $i$ of $S$, one score per key (word $j=1,\dots,5$):
+
+$$
+\underbrace{\begin{bmatrix}1.3 & 5.1 & 2.2 & 0.7 & 1.1\end{bmatrix}}_{\text{row } i \text{ of } S}
+\;\xrightarrow{\ \operatorname{softmax}\ }\;
+\underbrace{\begin{bmatrix}0.02 & 0.90 & 0.05 & 0.01 & 0.02\end{bmatrix}}_{\text{row } i \text{ of } A}
+$$
+:::
+
+::: {.fragment}
+$$\sum_{j=1}^{5}a_{ij}=0.02+0.90+0.05+0.01+0.02=1$$
+:::
+
+::: {.fragment}
+- Row $i$ of $A$: how much word $i$ attends to [word 1, word 2, …, word $n$].
+- Each word distributes its attention over the sentence, so **each row sums to 1**.
+:::
+
 
 ## Softmax and attention (2)
 
-- In detail, the operation looks like this:
+With $q_i$ and $k_j$ the rows of $Q$ and $K$ ($n$ = number of tokens), softmax is applied **to each row**:
 
 $$
-\text{Softmax} \left( 
-\frac{1}{\sqrt{d_k}} \times 
-\underbrace{
-\begin{bmatrix} 
-q_1 \cdot k_1 & q_1 \cdot k_2 & \dots & q_1 \cdot k_n \\
-q_2 \cdot k_1 & q_2 \cdot k_2 & \dots & q_2 \cdot k_n \\
+\operatorname{softmax}_{\text{row}}\!\left(
+\frac{1}{\sqrt{d_k}}
+\underbrace{\begin{bmatrix}
+\color{red}{q_1\!\cdot\! k_1} & \color{red}{q_1\!\cdot\! k_2} & \color{red}{\dots} & \color{red}{q_1\!\cdot\! k_n} \\
+q_2\!\cdot\! k_1 & q_2\!\cdot\! k_2 & \dots & q_2\!\cdot\! k_n \\
 \vdots & \vdots & \ddots & \vdots \\
-q_n \cdot k_1 & q_n \cdot k_2 & \dots & q_n \cdot k_n
-\end{bmatrix}
-}_{\text{Raw Scores } (n \times n)}
-\right) = 
-\underbrace{
-\begin{bmatrix} 
-a_{1,1} & a_{1,2} & \dots & a_{1,n} \\
+q_n\!\cdot\! k_1 & q_n\!\cdot\! k_2 & \dots & q_n\!\cdot\! k_n
+\end{bmatrix}}_{\text{raw scores}\ QK^\top\ (n\times n)}
+\right)=
+\underbrace{\begin{bmatrix}
+\color{red}{a_{1,1}} & \color{red}{a_{1,2}} & \color{red}{\dots} & \color{red}{a_{1,n}} \\
 a_{2,1} & a_{2,2} & \dots & a_{2,n} \\
 \vdots & \vdots & \ddots & \vdots \\
 a_{n,1} & a_{n,2} & \dots & a_{n,n}
-\end{bmatrix}
-}_{\text{Attention Weights } (n \times n)}
+\end{bmatrix}}_{\text{attention weights}\ A\ (n\times n)}
 $$
 
-In this resulting matrix:
+In the resulting matrix:
 
-- $\sum_{j=1}^{n} a_{i,j} = 1$ (Each row sums to 1).
-- $a_{1,2}$ is the percentage of attention Word 1 pays to Word 2.
-  
-  
+- $a_{i,j}>0$ and $\sum_{j=1}^{n}a_{i,j}=1$: each row is a probability distribution.
+- $a_{1,2}$ is the fraction of its attention that word 1 pays to word 2.
 
 ## The Weighted Sum
-- The output of the attention mechanism is computed as a weighted sum of the value vectors:
-$$
-\mathbf{z}_{i} = \sum_{j=1}^n a_{i,j}\mathbf{v}_j
-$$
 
-- $\mathbf{v}_j$ is the $j^{th}$ value vector
-- $\mathbf{z}_{i}$ is the output vector corresponding to the  $i^{th}$ query vector. 
-- Value vectors contain detailed information about each token
-- They are transformed embeddings that are weighted and summed based on the attention scores
-- Intuitively, the value vector contains the potential meanings of a word, and the attention scores determine which meanings are most relevant within a given context
-
-
-To see what happens to Word 1, look at the first of the $z$ values:
-
-$$\mathbf{z_1} = a_{1,1}\mathbf{v_1} + a_{1,2}\mathbf{v_2} + \dots + a_{1,n}\mathbf{v_n}$$   
-
-- The final output $Z$ is a $n \times d_v$ matrix representing the context-aware version of each token.
-
-
-## Attention
-
-- The matrix form of the output $z$ are the $n \times n$ attention weights multiplied by our $n \times d_v$ Values.
-$$Z = \underbrace{\text{Softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)}_{n \times n} \times \underbrace{V}_{n \times d_v}$$
-
-- Using $Z$ is usual for outputs of a deep learning layer
-- But this is really exactly the matrix form we started from
+- Output for query $i$ is a weighted sum of the value vectors, using the attention weights $a_{i,j}$:
 
 $$
-A(\mathbf{Q},\mathbf{K},\mathbf{V})= \mathrm{softmax}\left(\dfrac{\mathbf{QK}^T}{\sqrt{d_k}}\right) \,V
+\mathbf{z}_{i}=\sum_{j=1}^{n}a_{i,j}\,\mathbf{v}_j
+\qquad\text{e.g. }\;
+\mathbf{z}_{1}=a_{1,1}\mathbf{v}_1+a_{1,2}\mathbf{v}_2+\dots+a_{1,n}\mathbf{v}_n
 $$
 
-The attention mapping is
+::: {.fragment}
+- All rows at once:
+$$Z=AV,\qquad A\in\mathbb{R}^{n\times n},\;V\in\mathbb{R}^{n\times d_v},\;Z\in\mathbb{R}^{n\times d_v}$$
+Row $i$ of $Z$ is $\mathbf{z}_i$: the context-aware version of token $i$.
+:::
 
-- Linear in $V$, allowing it to combine different sets
-of value vectors in a controlled manner
-- Invariant Under Permutations: The order of the tokens does not effect the result of the calculations (which is why the positional encodings are needed)
-- Commutative: If multiple heads are applied, the order of application does not matter (see below)
+::: {.fragment}
+- $\mathbf{v}_j$ is the value vector of token $j$ (a learned projection of its embedding, $V=XW^V$).
+- **Keys decide where to look; values are what gets passed on.**
+- Because $a_{i,j}\ge0$ and $\sum_j a_{i,j}=1$, $\mathbf{z}_i$ is a weighted average of the $\mathbf{v}_j$: tokens with high weight contribute most.
+:::
+
+
+## Attention in matrix form
+
+$$
+Z=\operatorname{Attention}(Q,K,V)=\underbrace{\operatorname{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)}_{A\ (n\times n)}\;\underbrace{V}_{n\times d_v}
+$$
+
+- $Q,K\in\mathbb{R}^{n\times d_k}$, $V\in\mathbb{R}^{n\times d_v}$; $Z\in\mathbb{R}^{n\times d_v}$ is the output of the layer.
+- $Z$ is the usual name for the output of a layer.
+
+::: {.fragment}
+Properties:
+
+- **Linear in $V$** (for fixed $A$): each output row is a convex combination of the value vectors.
+- **Permutation equivariant:** permuting the tokens permutes the rows of $Z$ in the same way. The order is not used, which is why positional encodings are needed.
+- **Heads are independent:** in multi-head attention the heads are computed in parallel and concatenated, so their order does not matter (see below).
+:::
 
 # Self-attention: Constructing Q, K, and V
 
-* The self-attention mechanism transforms $\mathbf{X}$ through learned weight matrices $\mathbf{W}^{Q}$, $\mathbf{W}^{K}$, and $\mathbf{W}^{V}$ to obtain the query, key, and value matrices:
-
-- An input sequence $\mathbf{X}$ is an $n \times d$ matrix ($n$ tokens, $d$ vector components).
-- Each row is a token (sum of embedding and positional matrix)
-- For each token $x_i$ (a $1 \times d$ row vector):
-$$
-\underbrace{q_i}_{1 \times d} = \underbrace{x_i}_{1 \times d} \times \underbrace{W^Q}_{d \times d_k}
-$$
-
-- Equivalently, we can represent the operations in matrix form
+- Input $\mathbf{X}\in\mathbb{R}^{n\times d}$: $n$ tokens, embedding dimension $d$.
+  Each row is a token: embedding plus positional encoding, $\mathbf{X}=\mathbf{E}+\mathbf{P}$.
+- Three **learned** matrices, shared by all tokens, project $\mathbf{X}$:
 
 $$
-\mathbf{Q} = \mathbf{X}\mathbf{W}^{Q}, \quad \mathbf{K} = \mathbf{X}\mathbf{W}^{K}, \quad \mathbf{V} = \mathbf{X}\mathbf{W}^{V}
+\mathbf{Q}=\mathbf{X}\mathbf{W}^{Q},\quad \mathbf{K}=\mathbf{X}\mathbf{W}^{K},\quad \mathbf{V}=\mathbf{X}\mathbf{W}^{V}
 $$
 
 $$
-\underset{(n \times d_k)}{\mathbf{Q}} = \underset{(n \times d)}{\mathbf{X}} \times \underset{(d \times d_k)}{\mathbf{W}^{Q}}
-\quad\quad \text{(etc.)}
+\underset{(n\times d_k)}{\mathbf{Q}}=\underset{(n\times d)}{\mathbf{X}}\underset{(d\times d_k)}{\mathbf{W}^{Q}},\quad
+\underset{(n\times d_k)}{\mathbf{K}}=\underset{(n\times d)}{\mathbf{X}}\underset{(d\times d_k)}{\mathbf{W}^{K}},\quad
+\underset{(n\times d_v)}{\mathbf{V}}=\underset{(n\times d)}{\mathbf{X}}\underset{(d\times d_v)}{\mathbf{W}^{V}}
 $$
+
+::: {.fragment}
+- Per token (row vector $x_i$, $1\times d$): $\;q_i=x_iW^Q$ is $1\times d_k$, and likewise $k_i$, $v_i$.
+- $Q$ and $K$ must share $d_k$ so that $QK^\top$ exists; $d_v$ can differ.
+:::
 
 ## $W^K$ versus $W^Q$
 
-The Functional Roles: a useful intuition is that they act as two different "filters" applied to the same input data:
+Both are learned linear projections of the same input $\mathbf{x}_i$, but they play different roles:
 
-- $W^K$ (The Key Matrix): intuitively, learns to describe a token so it can be "found" by relevant queries.
-- $W^Q$ (The Query Matrix): intuitively, learns to encode what the current token needs from its context.
+- $\mathbf{W}^Q$ (query): intuitively, encodes what token $i$ is looking for in its context.
+- $\mathbf{W}^K$ (key): intuitively, describes token $j$ so that relevant queries can find it.
 
-- This is a simplification — $W^Q$ and $W^K$ are trained jointly and don't have separately interpretable roles in general. 
-- Empirically, it has been shown that different attention heads may specialize to recognizable syntactic/semantic relations, e.g. heads that reliably attend from verbs to their direct objects, or from determiners to nouns.^[Clark et al. (2019), "What Does BERT Look at? An Analysis of BERT's Attention," Proceedings of the 2019 ACL Workshop BlackboxNLP]
+$$
+\mathrm{score}_{ij}=\mathbf{q}_i\cdot\mathbf{k}_j=\mathbf{x}_i\,\mathbf{W}^Q(\mathbf{W}^K)^\top\mathbf{x}_j^\top
+$$
+
+::: {.mybox}
+**Caveat.** This is a simplification. Only the product $\mathbf{W}^Q(\mathbf{W}^K)^\top$ enters the score, and the two are trained jointly, so they have no separately interpretable roles. Empirically, individual heads do specialise, e.g. in determiner–noun or verb–object relations (Clark et al., 2019).
+:::
+
+::: {.tiny-credit}
+* [Clark K et al. (2019) What Does BERT Look At? An Analysis of BERT's Attention. arXiv 1906.04341](https://arxiv.org/abs/1906.04341)
+:::
 
 
 ## Calculating Values
-Recall that values only enter after we have a matrix of Attention Weights ($a$), which we use to take a weighted average of the information stored in the Value matrix ($V$).
 
-* **The Value Matrix ($V$)**: Just like $Q$ and $K$, the Value matrix is created by projecting the input $X$ through a learnable weight matrix $W^V$:
-$$\underbrace{V}_{n \times d_v} = \underbrace{X}_{n \times d} \times \underbrace{W^V}_{d \times d_v}$$
+::: {.mybox}
+The **value** matrix is a third learned projection of the same input:
+$$
+\underbrace{\mathbf{V}}_{n\times d_v}=\underbrace{\mathbf{X}}_{n\times d}\;\underbrace{\mathbf{W}^V}_{d\times d_v},
+\qquad
+\mathbf{v}_j=\mathbf{x}_j\mathbf{W}^V\in\mathbb{R}^{d_v}
+$$
+:::
 
-- $d$ is the dimension of the input embeddings (typically, $d>d_k$)
-- The output dimension of attention is $d_v$, i.e., attention's output width is set entirely by the Value projection
-- The Value represents the actual "content" of the word. 
-- We get the value vectors analogously from a learned $W^V$
+- Row $j$ of $\mathbf{V}$ is the information token $j$ contributes if it is attended to. Keys decide *whether* it is attended to, and values decide *what* is passed on.
+- $d_v$ may differ from $d_k$. It sets the width of the attention output.
+- Per head, typically $d_k=d_v=d/h$ (e.g. $512/8=64$). The heads' outputs are concatenated and projected back to width $d$ by $\mathbf{W}^O$.
+- Values enter only after the attention weights $\mathbf{A}$ have been computed. Each output row is a weighted average of the rows of $\mathbf{V}$.
 
 $$
 V = XW^V = 
@@ -721,19 +724,19 @@ $$
 ## The scaling factor
 
 ::: {.mybox}
-Why do we scale the attention score by $\frac{1}{\sqrt{d_k}}$? 
+Why do we divide the dot-product scores by $\sqrt{d_k}$?
 :::
 
-* The scaling factor $\frac{1}{\sqrt{d_k}}$ is needed to keep the gradients in a good range
-* We will derive a simplified/intuitive explanation of why this tends to work
-* Assume  $q_1, q_2, \ldots, q_{d_k}, k_1,k_2,\ldots, k_{d_k}$ are mutually independent random variables, each with mean 0 and variance 1. with dimension $d_k=64$ 
-* Thus, $\mathbf{q}_i \perp \mathbf{k}_j$ (query and key are independent of each other): this implies that $\mathbb{E}[\mathbf{q}_i \mathbf{k}_j]=0$ and that $\mathbb{E}[\mathbf{q}_i^2 \mathbf{k}_j^2]=\mathbb{E}[\mathbf{q}_i^2]\mathbb{E}[\mathbf{k}_j^2]$
-
+- Without scaling, the scores $\mathbf{q}\cdot\mathbf{k}$ grow with $d_k$, which saturates the softmax and starves it of gradient.
+- A simplified argument, following the footnote in Vaswani et al. (2017). Assume that the components $q_1,\ldots,q_{d_k}$ and $k_1,\ldots,k_{d_k}$ are mutually independent with mean 0 and variance 1 (e.g. $d_k=64$).
+- Then each product $q_mk_m$ has
+  - $\mathbb{E}[q_mk_m]=\mathbb{E}[q_m]\,\mathbb{E}[k_m]=0$, and
+  - $\mathbb{E}[q_m^2k_m^2]=\mathbb{E}[q_m^2]\,\mathbb{E}[k_m^2]=1$, by independence.
+- This is a heuristic that holds at initialisation. After training, the components are neither independent nor of unit variance.
 
 ::: {.tiny-credit}
-Derivation from [Vaswani A et al. (2017) Attention Is All You Need. arXiv 1706.03762](https://arxiv.org/abs/1706.03762)
+* [Vaswani A et al. (2017) Attention Is All You Need. arXiv 1706.03762](https://arxiv.org/abs/1706.03762)
 :::
-
 
 ## Proof
 
@@ -757,32 +760,45 @@ To find the variance of $S$, we first look at the variance of a single term $q_i
 
 ## Proof (2)
 
-**Why variance adds under independence.** For any two random variables $X, Y$:
+::: {.mybox}
+**Fact.** If $X_1,\ldots,X_n$ are independent, then
 $$
-\text{Var}(X+Y) = \text{Var}(X) + \text{Var}(Y) + 2\,\text{Cov}(X,Y)
+\operatorname{Var}\Bigl(\sum_{m=1}^{n}X_m\Bigr)=\sum_{m=1}^{n}\operatorname{Var}(X_m).
 $$
-The covariance term vanishes when $X$ and $Y$ are independent, since $\text{Cov}(X,Y) = \mathbb{E}[XY]-\mathbb{E}[X]\mathbb{E}[Y] = 0$ whenever $X \perp Y$. This extends to a sum of $d_k$ mutually independent terms: all cross-covariance terms vanish, leaving only the individual variances.
+In general $\operatorname{Var}\bigl(\sum X_m\bigr)=\sum\operatorname{Var}(X_m)+2\sum_{m<n}\operatorname{Cov}(X_m,X_n)$. Independence gives $\mathbb{E}[X_mX_n]=\mathbb{E}[X_m]\mathbb{E}[X_n]$, so every covariance is $0$.
+:::
 
-- Because $q_1,\ldots,q_{d_k}$ and $k_1,\ldots,k_{d_k}$ are mutually independent (by assumption ), the products $q_m k_m$ for different $m$ are independent, and their covariances are all 0.
-- So the variance of the sum collapses to the sum of the variances:
+Apply this with $X_m=q_mk_m$:
+
+- Each $X_m$ depends only on the pair $(q_m,k_m)$, and these pairs are disjoint. Since all the components are mutually independent, the products $X_1,\ldots,X_{d_k}$ are independent.
+- Each term has $\operatorname{Var}(q_mk_m)=1$, from the previous slide.
 
 $$
-\text{Var}(S) = \text{Var}\left(\sum_{m=1}^{d_k} q_m k_m\right) = \sum_{m=1}^{d_k} \text{Var}(q_m k_m) = \sum_{m=1}^{d_k} 1 = d_k
+\operatorname{Var}(S)=\operatorname{Var}\Bigl(\sum_{m=1}^{d_k}q_mk_m\Bigr)=\sum_{m=1}^{d_k}\operatorname{Var}(q_mk_m)=\sum_{m=1}^{d_k}1=d_k .
 $$
+
+So the standard deviation of the raw score is $\sqrt{d_k}$: it **grows** with $d_k$ (for $d_k=64$ it is $8$).
 
 ## Proof (3): Dividing by $\sqrt{d_k}$
 
-Recall the scaling rule for variance: for a constant $c$, $\text{Var}(cX) = c^2\,\text{Var}(X)$.
+::: {.mybox}
+**Fact.** For a constant $c$: $\operatorname{Var}(cX)=c^2\operatorname{Var}(X)$.
+:::
 
-- Applying this with $c = \dfrac{1}{\sqrt{d_k}}$ and $X = S$:
-
+Apply this with $c=1/\sqrt{d_k}$ and $X=S$:
 $$
-\text{Var}\left(\frac{S}{\sqrt{d_k}}\right) = \left(\frac{1}{\sqrt{d_k}}\right)^2 \text{Var}(S) = \frac{1}{d_k}\cdot d_k = 1
+\operatorname{Var}\!\left(\frac{S}{\sqrt{d_k}}\right)=\frac{1}{d_k}\operatorname{Var}(S)=\frac{1}{d_k}\cdot d_k=1 .
 $$
 
-- So dividing the raw dot product by $\sqrt{d_k}$ (not $d_k$ itself) exactly restores unit variance, regardless of $d_k$.
-- This keeps the inputs to softmax in a stable range: without scaling, large-magnitude scores push softmax into extremely peaked (near one-hot) distributions, where gradients with respect to the inputs vanish almost everywhere — the "exploding/vanishing gradients" problem.
+- Under these assumptions, the scaled scores have unit variance **regardless of $d_k$**.
+- Why $\sqrt{d_k}$ and not $d_k$? Dividing by $d_k$ gives variance $1/d_k$, so the scores shrink as $d_k$ grows and the softmax becomes nearly uniform. $\sqrt{d_k}$ is the standard deviation of $S$.
+- Why it matters: for $d_k=64$, unscaled scores have standard deviation $8$. The softmax then puts almost all its weight on one token, and its gradient is
+  $$\frac{\partial a_j}{\partial s_k}=a_j(\delta_{jk}-a_k)\approx 0 \quad\text{when some } a_j\approx 1 .$$
+  So learning stalls: a vanishing gradient through a saturated softmax.
 
+::: {.tiny-credit}
+Heuristic at initialisation; trained weights need not satisfy the independence assumptions.
+:::
 
 
 ## Attention: Example
@@ -834,7 +850,7 @@ the word ‘making’.
 :::
 
 ::: {.toc-item .toc-active}
-4. Add and Norm
+4. Add and Norm (attention)
 :::
 
 :::
@@ -845,81 +861,87 @@ the word ‘making’.
 ## Layer Normalization
 
 ::: {.mybox}
-**Layer normalization**:
-
-- a technique that normalizes the activations within each layer
-of the network, ensuring that they have a consistent distribution.
+**Layer normalization** rescales each token's vector to zero mean and unit variance, using statistics computed **across its $d$ features**, separately for every token.
 :::
 
+For one token's vector $\mathbf{x}=[x_1,\ldots,x_d]$ (a row of $\mathbf{X}$):
 
-- For an input to a layer $\mathbf{x} = \left[x_1, x_2, \ldots, x_d \right]$ where $d$ is the dimensionality
-- The mean is $\mu_x = \frac{1}{d}\sum_{i=1}^d x_i$
-- The variance is $\sigma^2 = \frac{1}{d}\sum_{i=1}^d (x_i-\mu_x)^2$
-- $\hat{x}_i = \frac{x_i-\mu_x}{\sqrt{\sigma^2+\epsilon}}$ ($\epsilon$ is a small constant for numerical stability)
-- $\mathrm{LayerNorm}(\mathbf{x}) = \gamma \odot \hat{x}_i + \beta$
-- $\gamma$ and $\beta$ are learnable parameters that scale and shift the normalized output
+- Mean: $\mu=\dfrac{1}{d}\displaystyle\sum_{i=1}^{d}x_i$
+- Variance: $\sigma^2=\dfrac{1}{d}\displaystyle\sum_{i=1}^{d}(x_i-\mu)^2$
+- Normalise: $\hat{x}_i=\dfrac{x_i-\mu}{\sqrt{\sigma^2+\epsilon}}$, with $\epsilon$ a small constant (e.g. $10^{-5}$) for numerical stability
+- Rescale: $\mathrm{LayerNorm}(\mathbf{x})=\boldsymbol\gamma\odot\hat{\mathbf{x}}+\boldsymbol\beta$, where $\boldsymbol\gamma,\boldsymbol\beta\in\mathbb{R}^d$ are learned (initialised to $\mathbf{1}$ and $\mathbf{0}$)
+
+::: {.mybox}
+**Batch norm vs layer norm.** Batch norm normalises each feature across the batch. Layer norm normalises each example across its features, so it does not depend on batch size or sequence length.
+:::
 
 ::: {.tiny-credit}
-Ba JL et al. (2016) [Layer Normalization. arXiv 1607.06450](https://arxiv.org/abs/1607.06450)
+Ba, Kiros & Hinton (2016) [Layer Normalization. arXiv 1607.06450](https://arxiv.org/abs/1607.06450)
 :::
 
-## Layer Normalization (LN)
 
-- LN greatly contributes to stabilizing training and optimizing performance in deep learning models, especially in transformers. It works by normalizing the activations at each layer, ensuring a more consistent gradient flow during training. 
+## Layer Normalization in the transformer
 
+Each sublayer (attention or feed-forward) is wrapped in a **residual connection** and a **layer norm**. There are two arrangements:
 
-__Two flavors__:
+::: {.mybox}
+**Post-LN** (original transformer)^[Vaswani et al. (2017) *Attention Is All You Need*, NeurIPS.]
+$$\mathbf{x}_{\ell+1}=\mathrm{LN}\bigl(\mathbf{x}_\ell+\mathrm{Sublayer}(\mathbf{x}_\ell)\bigr)$$
 
-- Post-LN transformer applies normalization after the addition of the layer’s output with the residual connection’s output.^[Vaswani et al. (2017) 31st Conference on Neural Information Processing Systems (NIPS)]
-- Pre-LN transformers apply normalization before self-attention and feed-forward layers. This configuration is used in modern architectures such as GPT, Llama, and Vision Transformers.^[Xiong R, et al., On layer normalization in the transformer architecture. In International Conference on Machine Learning, PMLR, 2020.]
-
-
-## LN step 1: Add
-
-The layer performs an Add and Norm operation:
-
-* **Add** is a Residual Connection (also called a Skip Connection). 
-* **Output**: $$\text{Output} = X + Sublayer(X)$$
-
-
-- strictly element-wise addition, e.g., for token $i$ and feature $j$:
-
-$$\text{Output}_{i,j} = x_{i,j} + \text{Sublayer}(X)_{i,j}$$
-
-- **Intuition**: This operation can be regarded as $X + f(X)$. During backpropagation, we calculate the first derivative as
-
-$$\frac{\partial(X + f(X))}{\partial X} = 1 + f'(X)$$
-
-- Even if the sublayer's gradient $f'(X)$ is near zero (the "vanishing gradient" problem), the total gradient is still at least $1$.^[He K, et al., Deep Residual Learning for Image Recognition, 2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)]
-
-## LN step 2: Norm
-
-::: {.callout-note icon=false, title="Norm"}
-
-The normalization step ensures that values do no not explode^[The $\odot$ symbol represents element-wise multiplication.]
-
-$$ \text{LayerNorm}(Z) = \gamma \odot \left( \frac{Z - \mu}{\sqrt{\sigma^2 + \epsilon}} \right) + \beta$$
-
+**Pre-LN** (most modern models)^[Xiong et al. (2020) *On Layer Normalization in the Transformer Architecture*, ICML.]
+$$\mathbf{x}_{\ell+1}=\mathbf{x}_\ell+\mathrm{Sublayer}\bigl(\mathrm{LN}(\mathbf{x}_\ell)\bigr)$$
 :::
 
-- Mean ($\mu$): Average of the $d$ values for a specific token.
-- Variance ($\sigma^2$): Corresponding variance.
-- Standardization: mean of 0 and a variance of 1. Before this step, values can be highly divergent which would lead to softmax saturation problems
-- $\gamma$  and $\beta$ are learnable parameters. They are vectors of size $d$ (same dimension as the input embedding):
+- **Post-LN:** gradients near the output are large at initialisation, so training needs learning-rate warm-up.
+- **Pre-LN:** the residual path is untouched, so gradients flow more evenly and training is more stable. It is used from GPT-2 onward and in Vision Transformers. Llama is also pre-norm, but uses the simpler RMSNorm.
 
-$$\text{Output}_j = (\gamma_j \cdot \hat{x}_j) + \beta_j$$
 
-- Before training, all $\gamma$ values are initialized to 1 and all $\beta$ values are initialized to 0.
+## Add & Norm: Residual connection ("Add")
 
-## LN: Effects
+In the original (Post-LN) transformer each sublayer is wrapped as $\mathrm{LN}\bigl(\mathbf{X}+\mathrm{Sublayer}(\mathbf{X})\bigr)$. The **Add** is a residual (skip) connection:
 
-- In a transformer model, layer normalization is applied after the multi-head attention mechanism and after the feedforward network. 
-- This ensures that the outputs of these components have a stable distribution, which is crucial for the model’s ability
-to learn effectively.
+$$\mathbf{Y}=\mathbf{X}+\mathrm{Sublayer}(\mathbf{X}),\qquad Y_{ij}=x_{ij}+\mathrm{Sublayer}(\mathbf{X})_{ij}$$
 
+- The addition is element-wise, so $\mathrm{Sublayer}(\mathbf{X})$ must also be $n\times d$. That is why every sublayer outputs width $d$.
+- The sublayer learns a *correction* to its input, not a whole new representation.
+
+::: {.mybox}
+**Why it helps training.** For one token, $\mathbf{y}=\mathbf{x}+f(\mathbf{x})$ has Jacobian $\mathbf{I}+\mathbf{J}_f$, so
+$$\frac{\partial L}{\partial\mathbf{x}}=\frac{\partial L}{\partial\mathbf{y}}\,(\mathbf{I}+\mathbf{J}_f).$$
+Even if $\mathbf{J}_f\approx\mathbf{0}$, the identity term passes the gradient through unchanged, so it can reach early layers.^[He et al. (2016) *Deep Residual Learning for Image Recognition*, CVPR (the ResNet paper).]
+:::
+
+- This identity path is fully clean only in **Pre-LN**. In Post-LN the LN sits on the residual path, so the gradient also passes through each LN.
+
+## Add & Norm: Layer norm 
+
+::: {.callout-note icon=false title="Norm"}
+Apply layer norm to $\mathbf{Z}=\mathbf{X}+\mathrm{Sublayer}(\mathbf{X})$, **row by row** (each token separately):
+$$
+\mathrm{LayerNorm}(\mathbf{z})=\boldsymbol\gamma\odot\underbrace{\frac{\mathbf{z}-\mu}{\sqrt{\sigma^2+\epsilon}}}_{\hat{\mathbf{z}}}+\boldsymbol\beta
+$$
+:::
+
+- $\mu,\sigma^2$: mean and variance of the $d$ features of that one token. Here $\odot$ is element-wise multiplication.
+- $\hat{\mathbf{z}}$ has mean $0$ and variance $\approx1$ (the $\epsilon$ keeps it just below $1$). Each sublayer adds to the residual stream, so without this step the magnitude would drift upward with depth, and large inputs mean large attention scores.
+- $\boldsymbol\gamma,\boldsymbol\beta\in\mathbb{R}^d$ are learned, one value per feature, shared by all tokens in that layer. They are initialised to $\mathbf{1}$ and $\mathbf{0}$. They let the model undo the normalisation where that helps.
+
+
+## Layer norm: effects
+
+::: {.mybox}
+**Summary of Add & Norm.** In each block the residual connection preserves the input and gradient path, and layer norm keeps each token vector at a fixed scale.
+:::
+
+- **Stable scale:** activations don't drift in magnitude with depth, and attention scores stay in a reasonable range.
+- **Easier optimisation:** Post-LN needs learning-rate warm-up, and Pre-LN trains stably without it (Xiong et al., 2020).
+- **No batch dependence:** statistics come from one token's $d$ features, so it works for any batch size and sequence length, including a single example at inference.
+- **Scale invariance:** $\mathrm{LN}(c\,\mathbf{x})=\mathrm{LN}(\mathbf{x})$ for $c>0$, up to $\epsilon$.
+- **Cost:** each token's overall magnitude is discarded. RMSNorm (used in Llama) drops the mean-centring and $\boldsymbol\beta$ and performs about as well.
+- *Why* LN helps is still debated, and part of the benefit may come from its gradient behaviour rather than the normalisation itself.
 
 ::: {.tiny-credit}
-Singh P and Raman B (2025) The Geometry of Intelligence: Foundations of Transformer Networks in Deep Learning. January 2025.  ISBN: 978-981-96-4705-7.
+Ba, Kiros & Hinton (2016) arXiv 1607.06450. Xiong et al. (2020) ICML. Further reading: Singh & Raman (2025).
 :::
 
 # Section 5: Feed-Forward Network (FFN) {#ffn}
@@ -951,7 +973,7 @@ Singh P and Raman B (2025) The Geometry of Intelligence: Foundations of Transfor
 :::
 
 ::: {.toc-item }
-4. Add and Norm
+4. Add and Norm (attention)
 :::
 
 ::: {.toc-item .toc-active}
@@ -1056,7 +1078,7 @@ plot_activations(show_gelu=True)
 
 
 
-# Section 6: Add and Norm {#layernorm2}
+# Section 6: Add & Norm (FFN) {#layernorm2}
 
 ::: {.columns}
 
@@ -1085,7 +1107,7 @@ plot_activations(show_gelu=True)
 :::
 
 ::: {.toc-item}
-4. Add and Norm
+4. Add and Norm (attention)
 :::
 
 ::: {.toc-item}
@@ -1094,7 +1116,7 @@ plot_activations(show_gelu=True)
 
 
 ::: {.toc-item .toc-active}
-6. Layer Normalization
+6. Add & Norm (FFN)
 :::
 
 :::
@@ -1104,26 +1126,16 @@ plot_activations(show_gelu=True)
 
 
 
-## Layer Normalization (2)
+## Add & Norm after the FFN
 
-- The First Add & Norm stabilized the Attention layer.
-- This Second Add & Norm stabilizes the FFN layer.
-- (This ordering reflects the original Post-LN design;^[Vaswani et al. (2017) 31st Conference on Neural Information Processing Systems (NIPS)] Pre-LN architectures norm before each sublayer instead.)
-
-
-$$\text{Layer Output} = \text{LayerNorm} \left( 
- \underbrace{X_{\text{post-attn}}}_{\text{Base}} + \underbrace{\text{FFN}(X_{\text{post-attn}})}_{\text{FFN output}}   
-\right)
+The same block now wraps the FFN:
+$$
+\mathbf{X}_{\text{out}}=\mathrm{LayerNorm}\bigl(\mathbf{X}_{\text{attn}}+\mathrm{FFN}(\mathbf{X}_{\text{attn}})\bigr)
 $$
 
-Similar to the previous add & norm layer, this one has two purposes
-
-
-- **The "Add" (Residual)**: ensures that even if the FFN didn't learn anything useful for a particular token (e.g. a common word like "the" or "a"), the original context from the attention layer is preserved.
-- **The "Norm" (LayerNorm)**: rescales the $d$ features so their magnitude doesn't grow progressively larger from layer to layer (e.g. $d=768$ across $L=12$ layers for BERT-Base).
-- The output of this final Norm has exactly the same shape as the input at the very start of the layer: $n \times d$.
-
-
+- **Add:** if the FFN contributes little for a token (e.g. "the"), the context from attention passes through unchanged.
+- **Norm:** keeps the magnitude from growing across layers.
+- The output is $n\times d$, the same shape as the block's input, so encoder blocks **stack**: the output feeds the next block ($L=12$ blocks and $d=768$ in BERT-Base).
 
 
 ## Conclusion
