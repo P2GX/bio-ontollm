@@ -57,13 +57,15 @@ Amatriain X et al. (2024) [Transformer models: an introduction and catalog. arXi
 - They can be grouped largerly in encoder-decoder, encoder-only, and decoder-only
 :::
 
+:::{.incremental}
 - The original paper, "Attention is all you need...", described an encoder-decoder transformer
 - This architecture is well suited for sequence-to-sequence tasks such as machine translation
 - Last week, we focused on an introduction to the encoder model
 - This week, we will provide additional detail and focus mainly on decoder-only models and on training
+:::
 
 ## Interactive LLM Tree of Life
-An updated version of the LLM evolutionary tree is hard to find and to visualize, but there are interactive renderings like [this one](https://evolution.kevinbytes.com/tree) by "Kevin Bytes" that can help get an overview.
+A 2026 version of the LLM evolutionary tree is hard to find and to visualize, but there are interactive renderings like [this one](https://evolution.kevinbytes.com/tree) by "Kevin Bytes" that can help get an overview.
 
 ![](./img/model_graph_map.png){width=100%, fig-align="center"}
 
@@ -553,10 +555,13 @@ Screenshot from [3blue1brown's video](https://www.youtube.com/watch?v=eMlx5fFNoY
 
 :::: {.columns}
 ::: { .column width=65%}
+:::{.callout-note}
+Decoder-only models can also perform seq2seq by treating the input as context and generating the output autoregressively.
+:::
 ::: {.incremental}
-- Each cross attention in the decoder uses the full, contextually rich encoder output over all positions
+- In encoder-decoder models each <span style="color: #1D9A73; font-weight: bold;">cross-attention </span>uses the full, contextually rich encoder output **over all positions**
 - Attention is computed between the encoder output and tokens generated (at inference) so far (starting from \<BOS\> token)
-![](./img/cross_attention_counts.png){width=90% fig-align="center"}[^8]
+![](./img/cross_attention_counts.png){width=90% fig-align="center"}
 :::
 :::
 ::: { .column width=35%}
@@ -593,10 +598,10 @@ Screenshot from [3blue1brown's video](https://www.youtube.com/watch?v=eMlx5fFNoY
 
 
 
-[^8]: Image from [Hays (2026), Attention Mechanisms in Neural Networks. A Comprehensive Mathematical Treatment From Theory to Implementation](https://arxiv.org/pdf/2601.03329v1)
 
 ::: {.tiny-credit}
-[Vaswani A et al. (2017) Attention Is All You Need. arXiv 1706.03762](https://arxiv.org/abs/1706.03762)
+1. [Vaswani A et al. (2017) Attention Is All You Need. arXiv 1706.03762](https://arxiv.org/abs/1706.03762)
+2. Image from [Hays (2026), Attention Mechanisms in Neural Networks. A Comprehensive Mathematical Treatment From Theory to Implementation](https://arxiv.org/pdf/2601.03329v1)
 :::
 
 ## Question {.center background-color="#ffe1f5"}
@@ -949,16 +954,19 @@ Pretraining (self-supervised) teaches statistical structure and patterns of lang
 - Preference optimization/alignment: optimize model using preference data, e.g. RLHF or [DPO](https://arxiv.org/pdf/2305.18290)
 
 ## Fine Tuning
-
+::: {style="font-size: 80%;"}
 | Approach | What is trained? | Main idea | Pros | Cons |
 |:--|:--|:--|:--|:--|
 | **Linear probing** | Task-specific head only | Freeze backbone, train classifier on its representations. | Cheap and simple | Only probes what is already in the model |
 | **Full fine-tuning** | All model parameters | Update the entire model using task-specific data. | Most Flexible | Expensive, risks "forgetting" |
 | **Parameter Efficient Fine Tuning (PEFT)** | Small subset/added parameters | Adapt model keeping *most* pretrained weights frozen. | Cheap, efficient, may help with "catastrophic forgetting" | Less powerful than full FT |
+:::
 
-:::{.callout-note}
+:::{.mybox}
+:::{.incremental}
 - Linear probing tests what is already represented; full fine-tuning changes the whole model; PEFT changes only a small part of it.
-- Continued pretraining and SFT describe what training objective/data you use, full fine-tuning and PEFT describe which parameters you update
+- Continued pretraining and SFT describe what **training objective**/data you use, full fine-tuning and PEFT describe **which parameters** you update.
+:::
 :::
 
 ## Parameter Efficient Fine Tuning Taxonomy
@@ -974,19 +982,49 @@ Pretraining (self-supervised) teaches statistical structure and patterns of lang
 - Taxonomy of PEFT from [Lialin et al. (2023) Scaling Down to Scale Up: A Guide to Parameter-Efficient Fine-Tuning](https://arxiv.org/pdf/2303.15647)
 :::
 
-## LoRA
-- low rank matrices ...
-- comment on computational complexity
-
-![](./img/lora.png){fig-align="center"}
-
+## Low-Rank Adaptation
+:::{.mybox}
+:::{.incremental}
+- Overparametrized models have a **low intrinsic dimension**; well known in deep learning and predates LoRA
+- Aghajanyan et al.: even when dense layers have full rank weight matrices, **adapting** a pretrained language model to a specific *task is intrinsically low dimensional*. 
+- Hu et al. are the first to hypothesize the **change in weights for task adaptation is low rank**
+- **Idea**: keep the model weights frozen and train an additional, small low rank (4 or 8 in the paper) adapter 
+:::
+:::
 
 ::: {.tiny-credit}
+[Aghajanyan et al. (2020); Intrinsic Dimensionality Explains the Effectiveness of Language Model Fine-Tuning](https://arxiv.org/abs/2012.13255) \
+[Hu et al. (2021); LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685) \
 Lu J (2024) [Low-Rank Approximation, Adaptation, and Other Tales. arXiv 2408.05883](https://arxiv.org/abs/2408.05883)
 :::
 
-## LoRA 2
+## A Taste of LoRA's Efficiency 
+:::{.incremental}
+- They apply it only to attention weights and, after testing, only to $W_q$ and $W_v$
+- Their largest test: for GPT-3 175B trained with Adam VRAM consumption goes from 1.2TB to 350GB
+- Different tasks require different adaptations, and full FT requires storing the whole model
+- GPT-3 on disk: 350GB, $\Delta W$ 35MB. Need 10 fine tuned models with the same pretrained backbone? 
+- $Disk = 350\text{GB} + 35\text{MB} \times 10=350.35\text{GB}$, only $0.01\%$ of parameters. That is a factor 10,000!
+- "A more general form of fine-tuning allows the training of a subset of the pre-trained parameters. LoRA takes a step further and does not require the accumulated gradient update to weight matrices to have full-rank during adaptation."
+:::
 
+::: {.tiny-credit}
+[Aghajanyan et al. (2020); Intrinsic Dimensionality Explains the Effectiveness of Language Model Fine-Tuning](https://arxiv.org/abs/2012.13255) \
+[Hu et al. (2021); LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685) \
+Lu J (2024) [Low-Rank Approximation, Adaptation, and Other Tales. arXiv 2408.05883](https://arxiv.org/abs/2408.05883)
+:::
+
+## LoRA Internals
+$$
+W_{\text{FT}}=W_{\text{pretrained}}+\Delta W,\quad \Delta W = B\cdot A\,,\quad\text{with } B\in \mathbb{R}^{m,k},\,A\in \mathbb{R}^{k,n}\,,\quad k\ll \min (m,n)\,.
+$$
+
+:::{.incremental}
+* ![](./img/lora.png){width=45% fig-align="center"}
+- At inference time just sum the matrices, **virtually no overhead** (unlike other methods)
+- Their analysis based on singular value decomposition suggests $\Delta W$ is correlated with $W$, meaning certain features necessary for the downstream task were already present
+- $\Delta W$ with a tiny rank $r=4$ "amplifies directions that are not emphasized in $W$", by \~21.5 in their experiment!
+:::
 
 ## Sources
 
