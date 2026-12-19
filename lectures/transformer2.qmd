@@ -1,6 +1,6 @@
 ---
 title: "Approaches to biomedical knowledge"
-subtitle: "Session #9: Transformer Architecture (Continued)"
+subtitle: "Session #10: Decoders and Transformers"
 author: "Peter N Robinson,\ Leonardo Chimirri"
 institute: "Free University Berlin"
 date: 2027-01-05
@@ -29,15 +29,19 @@ format:
 This lecture provides an introduction to the transformer architecture with a focus on the decoder.
 :::
 
-Important:  **TODO** rewrite TOC when finished 
 
-- https://arxiv.org/pdf/2305.17026
+Short reference: [How Powerful are Decoder-Only Transformer Neural Models?](https://arxiv.org/pdf/2305.17026). Table of Contents:
+
 - [Transformer models (recap)](#recap)
 - [Decoder models](#decoders)
-- [Multihead attention](#multihead)
-- [Output generation](#outputgen)
+- [Token Decoding](#decoding)
 - [Training LLMs](#training)
+- [Decoder and Encoders](#encoder)
+- [Multihead attention](#multihead)
 - [KV Cache](#kvcache)
+- [Other Attentions](#other-attention)
+- [Pretraining](#pretraining)
+- [Fine Tuning](#fine-tuning)
 
 ## Transformer models {#recap}
 
@@ -134,7 +138,7 @@ A **decoder-only transformer** is an autoregressive neural network architecture 
 image: Perez L et al. (2021)[Automatic Code Generation using Pre-Trained Language Models. arXiv 2102.10535](https://arxiv.org/abs/2102.10535)
 :::
 
-## Output generation {#outputgen}
+## Output generation
 
 - Unlike input generation, output generation is a sequential process
   - The answer is generated one token at a time
@@ -177,7 +181,7 @@ decoder_loop()
 </tbody>
 </table>
 
-## Token decoding: Deterministic Methods
+## Token decoding: Deterministic Methods {#decoding}
 
 ::: {.mybox}
 **Deterministic methods**:
@@ -215,7 +219,7 @@ Wang, Haoran et al. (2026) [Beyond Tokens: A Survey on Decoding Methods for Larg
 ::: {.mybox}
 **Stochastic methods**:
 
-Human-generated text exhibits greater variance in token probabilities, reflecting a diverse range of word choices, often unexpected.
+Human-generated text exhibits greater variance in token probabilities, reflecting a diverse range of word choices, often unexpected and befuddling.
 
 In contrast, the output from deterministic methods shows minimal variance, resulting in more predictable and potentially repetitive text.
 :::
@@ -255,7 +259,7 @@ Holtzman A (2020) \[The Curious Case of Neural Text Degeneration. arXiv 1904.097
 [^3]: Hinton G, Vinyals O, Dean J (2015) Distilling the Knowledge in a Neural Network. arXiv:1503.02531
 
 $$
-P(x_i) = \frac{\exp(z_i / t)}{\sum_j \exp(z_j / t)}
+P(z_i) = \frac{\exp(z_i / t)}{\sum_j \exp(z_j / t)}
 $$
 
 - $t=1$: standard softmax (no change)
@@ -315,17 +319,14 @@ df
   - temperature reshapes *how peaked* the whole distribution is
   - top-$k$/top-$p$ decide *how much of the tail* is eligible for sampling at all.
 - Many chat APIs expose both `temperature` and `top_p` as independent parameters.
-- TODO add real example with GPT API?
 
 [^4]: Holtzman A, et al. (2020) The Curious Case of Neural Text Degeneration. ICLR 2020
 
-## Training LLMs {#training}
+## Training LLMs: Causal (Masked) Self-Attention {#training}
 
-- The next sections will cover several aspects of how to train LLMs
 - For the most part, LLMs are synonymous with decoder-only transformers; from now on we will say LLM for conciseness.
 
-## Training LLMs: Causal (Masked) Self-Attention
-
+:::{.incremental}
 ::: {.mybox}
 **The problem**
 
@@ -335,6 +336,7 @@ df
 
 - This would make the training loss trivially low — the model learns nothing about actually predicting the future, since the future is already visible.
 - We need a mechanism that lets us train on the full sequence in parallel (for efficiency), while still preventing this kind of "leakage."
+:::
 
 ## Masked Self-Attention
 
@@ -443,7 +445,7 @@ $$
 :::
 
 - The model doesn't predict the whole sentence at once — it predicts one conditional distribution per position, and the chain rule of probability guarantees these conditionals multiply out to the joint probability of the full sequence.
-- This factorization is exactly *why* causal masking (Section 2) is needed: each factor $P(x_t \mid x_1,\ldots,x_{t-1})$ must only depend on the past, or the factorization isn't valid.
+- This factorization is exactly *why* causal masking is needed: each factor $P(x_t \mid x_1,\ldots,x_{t-1})$ must only depend on the past, or the factorization isn't valid.
 
 ## The Loss Function
 
@@ -460,10 +462,11 @@ $$
 \mathcal{L} = -\sum_{t=1}^n \log \hat{P}(x_t \mid x_1,\ldots,x_{t-1})
 $$
 
+
 ## Teacher forcing
 
 - **Teacher forcing**: during training, the *true* previous tokens are fed as input at every position — not the model's own (possibly wrong) predictions.
-- This is what makes it possible to compute the loss for all $n$ positions in a single parallel forward pass, using the causal mask from Section 2 to prevent each position from seeing its own answer.
+- This is what makes it possible to compute the loss for all $n$ positions in a single parallel forward pass, using the causal mask to prevent each position from seeing its own answer.
 - At inference time there is no ground truth to feed back in — this is exactly the "Append and reprocess" loop from our decoding-steps diagram, where each new token is the model's own prediction, fed back as input for the next step.
 
 ![](./img/teacher-forcing.png){width=100% fig-align="center"}
@@ -487,7 +490,7 @@ Continuing "I am an automaton" — suppose after "I am an" the model's predicted
 - The loss at this position is $-\log(0.55) \approx 0.598$.
 - If the model had instead assigned "automaton" a probability of, say, $0.01$, the loss would jump to $-\log(0.01)\approx 4.6$ — cross-entropy penalizes confident wrong predictions much more heavily than uncertain ones.
 
-## Comparison to Encoder
+## Comparison to Encoder {#encoder}
 
 - Decoder trains autoregressively on 100\% of tokens processing prompts and answers in a unified way
 
@@ -656,8 +659,8 @@ See [this](https://consciousengines.com/research/linear-attention-kernels-decay-
 ## Multihead attention
 
 - Instead of performing a single attention function with $d_{hidden}$-dimensional keys, queries, and values
-- It is beneficial to linearly project the queries, keys, and values $h$ times with different linear Projections
-- The results are concatenated and once again projected resulting in the final values
+- It is beneficial to linearly project the queries, keys, and values $h$ times with different linear projections
+- The results are concatenated and once again projected, resulting in the final values
 
 $$
 \mathrm{MultiHead}(Q,K,V) = \mathrm{Concat}(\mathrm{head}_1, \ldots,\mathrm{head}_h)\mathrm{W}^{O}
@@ -683,7 +686,7 @@ $$
 :::{ .column width=60%}
 ::: {.incremental}
 - Each head has its own Q,K,V matrices
-- All heads get the full input representation, but then learn their own $d/h$ dimensional downprojectoins of Q,K,V 
+- All heads get the full input representation, but then learn their own $d_{hidden}/h$ dimensional downprojectoins of Q,K,V 
 - All heads compute attention scores in parallel
 - Main benefit: Multihead attention allows the model to jointly attend to information from different representation subspaces at different positions. With a single attention head, averaging inhibits this.
 - Example: some subject token needing both the verb next to it and a pronoun 60 tokens downstream.  
@@ -778,7 +781,7 @@ Adapted from: Simon J Decoder-only inference: A step-by-step dive ([video](https
 ![](./img/kvcache2.png){.nostretch width=75% fig-align="center"}
 
 - When processing $\mathrm{token}[k]$, we only need the $k^{th}$ row of $\mathbf{Q}$.
-- When processing $\mathrm{token}[k]$, we need the full $K$ and $V$ tensons, but we can mostly reuse the cached values
+- When processing $\mathrm{token}[k]$, we need the full $K$ and $V$ tensors, but we can mostly reuse the cached values
 - Add the value for $k+1$ as we go along
 
 ::: {.tiny-credit}
@@ -804,7 +807,7 @@ $$
 - Quadratic complexity for KV Cache access
 :::
 
-## Multi-Query and Grouped Query Attention
+## Multi-Query and Grouped Query Attention {#other-attention}
 
 :::{.incremental}
 - 1 KV value per head, per past token, per layer: large memory requirement!
@@ -881,7 +884,7 @@ DeepSeek-AI (2024) [DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-
 
 
 
-## Pretraining
+## Pretraining {#pretraining}
 
 ::: {.mybox}
 **Traditional ML**:
@@ -918,7 +921,7 @@ DeepSeek-AI (2024) [DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-
 
 ![](./img/scaling-laws.png){width=80%}
 
-- Language modeling performance improves smoothly as we increase the model size, datasetset size, and amount of compute2 used for training.
+- Language modeling performance improves smoothly as we increase the model size, datasetset size, and amount of compute used for training.
 - Conversely, the authors found very weak dependence on many architectural and optimization hyperparameters.
 
 ::: {.tiny-credit}
@@ -928,7 +931,7 @@ Kaplan J et al. (2020) [Scaling Laws for Neural Language Models. arXiv 2001.0836
 ## Optimal model size
 
 - On the other hand, what if we have a fixed compute budget and cannot increase the number of parameters or the amount of data without limit?
-- The authors investigatef the optimal model size and number of tokens for training a transformer language model under a given compute budget.
+- The authors investigated the optimal model size and number of tokens for training a transformer language model under a given compute budget.
 - They found that current large language models are significantly undertrained, a consequence of the recent focus on scaling language models whilst keeping the amount of training data constant.
 
 ![](./img/chinchilla.png){width=80% fig-align="center"}
@@ -937,7 +940,7 @@ Kaplan J et al. (2020) [Scaling Laws for Neural Language Models. arXiv 2001.0836
 Hoffmann J et al. (2022) [Training Compute-Optimal Large Language Models. arXiv 2203.15556](https://arxiv.org/abs/2203.15556)
 :::
 
-## After Pretraining: Adapting Models to Tasks
+## After Pretraining: Adapting Models to Tasks {#fine-tuning}
 
 :::{.callout-note}
 Pretraining (self-supervised) teaches statistical structure and patterns of language. A pretrained model can be used as is, conditioned by prompting techniques, supplied with external knowledge, or further trained (i.e. [fine tuned]{.emph}) to change its behaviour. We will see some of these later in the course, here just an overview:
