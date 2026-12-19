@@ -892,20 +892,20 @@ $$
 Lots of this slide comes from [these blogposts](https://consciousengines.com/research/kv-cache-bottleneck-mqa-and-gqa) by conscious engines, highly recommended.
 :::
 
-## Alternative: Multihead latent attention
+## Alternative: Multihead Latent Attention
 
 - Introduced by DeepSeek for version 2
 
 ![](./img/dsattn.png){width=100%}
 
-- Does not cache K and V
-- uses a low-rank representation that is learned during training and cached
-- also learn a projection matrix to shring K and V during training
-- Much lower KV cache usage (90%+ savings)
-- 5-6x inference speedup
-- Higher accuracy than vanilla MHA
+- Does not cache K and V.
+- Uses a low-rank representation that is learned during training and cached.
+- Also learn a projection matrix to shrink K and V during training.
+- Much lower KV cache usage (90%+ savings).
+- 5-6x inference speedup.
+- Higher accuracy than vanilla MHA.
 
-## Multihead latent attention
+## Dimensions of MLA
 
 <table class="reveal-table small-table">
   <thead>
@@ -955,33 +955,44 @@ DeepSeek-AI (2024) [DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-
 ::: {.mybox}
 **Traditional ML**:
 
-- train a separate model for each task from scratch
+- Train a separate model for each task from scratch.
 :::
 
-- Some ML tasks are similar. For instance
+
+:::{.incremental}
+- Some ML tasks are similar. For instance:
   - Spam detection
-  - sentiment Analysis
-  - machine translation
-- All three tasks require the model to understand natural language
-- The `transfer learning` approach reused a trained model for a new task by "tuning" the previously trained model
-- LLMs take this approach to an extreme: Pretraining
+  - Sentiment Analysis
+  - Machine translation
+- All three tasks require the model to understand natural language.
+- The `transfer learning` approach reused a trained model for a new task by "tuning" the previously trained model.
+- LLMs take this approach to an extreme: Pretraining a Foundation Model to later adapt to multiple tasks.
+- Pre-training is the foundation for the power of Large Language Models.
+- Train by predicting the next work (token) on large collections of text data.
+:::
 
 ## Pretraining
 
-- Pre-training is the foundation for the power of Large Language Models (LLMs)
-- Train by predicting the next work (token) on large collections of text data
-- Most LLMs are trained on general data ("all" web pages, "all" books, etc.)
-- Conversation text may help LLMs get better at chatting (train on social media data, e.g., Reddit)
-- Books: May help LLMs "understand" complicated topics better than webpages/social media
-- Stack exchange/GitHub: Help LLMs "understand" code
-- Size of training data
+:::{.incremental}
+- Most LLMs are trained on general data ("all" web pages, "all" books, etc.).
+- Conversation text may help LLMs get better at chatting (train on social media data, e.g., Reddit).
+- Books: May help LLMs "understand" complicated topics better than webpages/social media.
+- Stack exchange/GitHub: Help LLMs "understand" code.
 
-| LLM             | Param count                | Size                 |
-|-----------------|----------------------------|----------------------|
-| GPT-3 (2020)    | 175 billion                | $\sim$ 350 GB        |
-|  LLaMA-2 (2023) | 7B, 13B, 70B               | $\sim$ 14 GB--140 GB |
-|  Llama 3        |   15 trillion tokens       | $\sim$ 60 TB         |
-|  GPT-4          |  (Estimated)\~1.8 trillion |  Proprietary         |
+  | LLM | Parameters | Training tokens | Size (16-bit) |
+  |---|---:|---:|---:|
+  | Llama 2 (2023) | 7B / 13B / 70B | ~2T | ~14 / 26 / 140 GB |
+  | Mistral 7B (2023) | 7B | Not reported | ~14 GB |
+  | GPT-4 (2023) | ~1.8T (estimate) | Not disclosed | Not disclosed |
+  | Llama 3.1 (2024) | 405B | 15.6T | ~810 GB |
+  | DeepSeek-V3 (2024) | 671B-A37B | 14.8T | ~1.34 TB |
+  | Llama 4 Scout (2025) | 109B-A17B | ~40T | ~218 GB |
+  | Qwen3-235B (2025) | 235B-A22B | ~36T | ~470 GB |
+  | GLM-5 (2026) | 744B-A40B | 28.5T | ~1.49 TB |
+  | Mistral 5 Nano (2026) | 95B-A7B | Not reported | ~190 GB |
+  | Mistral 5 Flash (2026) | 422B-A24B | Not reported | ~844 GB |
+
+:::
 
 ## Pretraining: Size matters
 
@@ -994,13 +1005,17 @@ DeepSeek-AI (2024) [DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-
 Kaplan J et al. (2020) [Scaling Laws for Neural Language Models. arXiv 2001.08361](https://arxiv.org/abs/2001.08361)
 :::
 
-## Optimal model size
+## Optimal Model Size
+
+:::{.incremental}
 
 - On the other hand, what if we have a fixed compute budget and cannot increase the number of parameters or the amount of data without limit?
-- The authors investigated the optimal model size and number of tokens for training a transformer language model under a given compute budget.
+- The authors investigated the optimal model size and number of tokens for training a transformer language model under a given compute budget (IsoFLOP curves below).
 - They found that current large language models are significantly undertrained, a consequence of the recent focus on scaling language models whilst keeping the amount of training data constant.
 
-![](./img/chinchilla.png){width=80% fig-align="center"}
+  ![](./img/chinchilla.png){width=45% height=4in fig-align="center"}
+
+:::
 
 ::: {.tiny-credit}
 Hoffmann J et al. (2022) [Training Compute-Optimal Large Language Models. arXiv 2203.15556](https://arxiv.org/abs/2203.15556)
@@ -1087,12 +1102,14 @@ Lu J (2024) [Low-Rank Approximation, Adaptation, and Other Tales. arXiv 2408.058
 $$
 W_{\text{FT}}=W_{\text{pretrained}}+\Delta W,\quad \Delta W = B\cdot A\,,\quad\text{with } B\in \mathbb{R}^{m,k},\,A\in \mathbb{R}^{k,n}\,,\quad k\ll \min (m,n)\,.
 $$
+![](./img/lora.png){width=45% fig-align="center"}
 
 :::{.incremental}
-* ![](./img/lora.png){width=45% fig-align="center"}
+  
 - At inference time just sum the matrices, **virtually no overhead** (unlike other methods)
 - Their analysis based on singular value decomposition suggests $\Delta W$ is correlated with $W$, meaning certain features necessary for the downstream task were already present
 - $\Delta W$ with a tiny rank $r=4$ "amplifies directions that are not emphasized in $W$", by \~21.5 in their experiment!
+
 :::
 
 ## Sources
