@@ -1758,28 +1758,28 @@
     "href": "lectures/mgsa.html#mcmc-run-with-start-position-x_00-d10",
     "title": "Approaches to biomedical knowledge",
     "section": "MCMC: Run with start position \\(x_0=0\\), \\(d=10\\)",
-    "text": "MCMC: Run with start position \\(x_0=0\\), \\(d=10\\)\n\n\nAcceptance rate: 31.68%\n\n\n\n\n\n\n\n\n\n\n\nTop panel (“trace”): The value \\(x_t\\) at each iteration\nAcceptance rate of about 33% is considered optimal"
+    "text": "MCMC: Run with start position \\(x_0=0\\), \\(d=10\\)\n\n\nAcceptance rate: 31.40%\n\n\n\n\n\n\n\n\n\n\n\nTop panel (“trace”): The value \\(x_t\\) at each iteration\nAcceptance rate of about 33% is considered optimal"
   },
   {
     "objectID": "lectures/mgsa.html#mcmc-run-with-start-position-x_00-d0.1",
     "href": "lectures/mgsa.html#mcmc-run-with-start-position-x_00-d0.1",
     "title": "Approaches to biomedical knowledge",
     "section": "MCMC: Run with start position \\(x_0=0\\), \\(d=0.1\\)",
-    "text": "MCMC: Run with start position \\(x_0=0\\), \\(d=0.1\\)\n\n\nAcceptance rate: 99.12%\n\n\n\n\n\n\n\n\n\n\n\nVery small proposal width, so that we have not reached true distribution for much of the run\nVery high acceptance rate\nThe chain has not (yet) explored the entire space"
+    "text": "MCMC: Run with start position \\(x_0=0\\), \\(d=0.1\\)\n\n\nAcceptance rate: 99.38%\n\n\n\n\n\n\n\n\n\n\n\nVery small proposal width, so that we have not reached true distribution for much of the run\nVery high acceptance rate\nThe chain has not (yet) explored the entire space"
   },
   {
     "objectID": "lectures/mgsa.html#mcmc-run-with-start-position-x_00-d100",
     "href": "lectures/mgsa.html#mcmc-run-with-start-position-x_00-d100",
     "title": "Approaches to biomedical knowledge",
     "section": "MCMC: Run with start position \\(x_0=0\\), \\(d=100\\)",
-    "text": "MCMC: Run with start position \\(x_0=0\\), \\(d=100\\)\n\n\nAcceptance rate: 3.44%\n\n\n\n\n\n\n\n\n\n\n\nVery large proposal width\nThe chain often proposes values very far away from the true value, so there is a Very low acceptance rate"
+    "text": "MCMC: Run with start position \\(x_0=0\\), \\(d=100\\)\n\n\nAcceptance rate: 3.14%\n\n\n\n\n\n\n\n\n\n\n\nVery large proposal width\nThe chain often proposes values very far away from the true value, so there is a Very low acceptance rate"
   },
   {
     "objectID": "lectures/mgsa.html#mcmc-run-with-start-position-x_0-1000-d10",
     "href": "lectures/mgsa.html#mcmc-run-with-start-position-x_0-1000-d10",
     "title": "Approaches to biomedical knowledge",
     "section": "MCMC: Run with start position \\(x_0=-1000\\), \\(d=10\\)",
-    "text": "MCMC: Run with start position \\(x_0=-1000\\), \\(d=10\\)\n\n\nAcceptance rate: 35.06%\n\n\n\n\n\n\n\n\n\n\n\nWe start very far away from the true distribution\nIt takes the chain about 1000 iterations, but it does seem to reach the true distribution\nThe chain has a dependency on the starting distribution"
+    "text": "MCMC: Run with start position \\(x_0=-1000\\), \\(d=10\\)\n\n\nAcceptance rate: 33.14%\n\n\n\n\n\n\n\n\n\n\n\nWe start very far away from the true distribution\nIt takes the chain about 1000 iterations, but it does seem to reach the true distribution\nThe chain has a dependency on the starting distribution"
   },
   {
     "objectID": "lectures/mgsa.html#mcmc-wrap-up",
@@ -6227,175 +6227,140 @@
     "href": "lectures/transformer2.html#overview",
     "title": "Approaches to biomedical knowledge",
     "section": "Overview",
-    "text": "Overview\n\n\n\n\n\n\nGame plan\n\n\nThis lecture provides an introduction to the transformer architecture with a focus on the decoder.\n\n\n\nImportant: - https://arxiv.org/pdf/2305.17026\n\nTransformer models (recap)\nDecoder models\nMultihead attention\nOutput generation\nTraining LLMs\nKV Cache"
+    "text": "Overview\n\n\n\n\n\n\nGame plan\n\n\nThis lecture provides an introduction to the transformer architecture with a focus on the decoder.\n\n\n\nShort reference: How Powerful are Decoder-Only Transformer Neural Models?. Table of Contents:\n\nTransformer models (recap)\nDecoder models\nToken Decoding\nTraining LLMs\nDecoder and Encoders\nMultihead attention\nKV Cache\nOther Attentions\nPretraining\nFine Tuning"
   },
   {
     "objectID": "lectures/transformer2.html#recap",
     "href": "lectures/transformer2.html#recap",
     "title": "Approaches to biomedical knowledge",
-    "section": "Transformer models",
-    "text": "Transformer models\n\n\nAmatriain X et al. (2024) Transformer models: an introduction and catalog. arXiv 2302.07730"
+    "section": "Transformer Models",
+    "text": "Transformer Models\n\n\nYang et al. (2023) Harnessing the Power of LLMs in Practice: A Survey on ChatGPT and Beyond Amatriain X et al. (2024) Transformer models: an introduction and catalog. arXiv 2302.07730"
   },
   {
     "objectID": "lectures/transformer2.html#transformer-models",
     "href": "lectures/transformer2.html#transformer-models",
     "title": "Approaches to biomedical knowledge",
-    "section": "Transformer models",
-    "text": "Transformer models\n\nAn embarassment of riches\n\nAs can be seen in the previous slide, a large number of different transformer models have been developed\nThey can be grouped largerly in encoder-decoder, encoder-only, and decoder-only\n\n\n\nThe original paper, “Attention is all you need…”, described an encoder-decoder transformer\nThis architecture is well suited for sequence-to-sequence tasks such as machine translation\nLast week, we focused on an introduction to the encoder model\nThis week, we will provide additional detail and focus mainly on decoder-only models and on training"
+    "section": "Transformer Models",
+    "text": "Transformer Models\n\nAn embarassment of riches\n\nAs can be seen in the previous slide, a large number of different transformer models have been developed\nThey can be grouped largerly in encoder-decoder, encoder-only, and decoder-only\n\n\n\nThe original paper, “Attention is all you need…”, described an encoder-decoder transformer\nThis architecture is well suited for sequence-to-sequence tasks such as machine translation\nLast week, we focused on an introduction to the encoder model\nThis week, we will provide additional detail and focus mainly on decoder-only models and on training"
   },
   {
-    "objectID": "lectures/transformer2.html#decoders",
-    "href": "lectures/transformer2.html#decoders",
+    "objectID": "lectures/transformer2.html#interactive-llm-tree-of-life",
+    "href": "lectures/transformer2.html#interactive-llm-tree-of-life",
     "title": "Approaches to biomedical knowledge",
-    "section": "Decoder models",
-    "text": "Decoder models\n\nA decoder-only transformer is an autoregressive neural network architecture that uses masked causal self-attention to predict the next token in a sequence.\n\n\n\n\nInput processing:\n\nGPT-like models are decoder-only models\nInputs (i.e., tokenized prompt) are embedded and encoded\nPositional encodings are added to the input embeddings\nAttention calculation, similar to previously described\nLarge matrix multiplications, heavy usage of GPU hardward accelerator\nParallel process\n\n\n\n\n\n\nimage: Perez L et al. (2021)Automatic Code Generation using Pre-Trained Language Models. arXiv 2102.10535"
+    "section": "Interactive LLM Tree of Life",
+    "text": "Interactive LLM Tree of Life\nA 2026 version of the LLM evolutionary tree is hard to find and to visualize, but there are interactive renderings like this one by “Kevin Bytes” that can help get an overview."
   },
   {
     "objectID": "lectures/transformer2.html#recap-1",
     "href": "lectures/transformer2.html#recap-1",
     "title": "Approaches to biomedical knowledge",
     "section": "Recap",
-    "text": "Recap\n\nRecall encoder algorithm from the previous lecture:\n\n\n\n\n\nTensor\n\n\nDimension\n\n\nExample\n\n\nExplanation\n\n\n\n\n\n\nInput sequence [BOS] The quick brown fox jumps over the lazy dog [EOS]\n\n\n\n\n\n\nInput tokens with additional beginning/end of sequence tokens\n\n\n\n\nTokenized Input sequence [50256, 791, 4062, 14198, 39935, 35308, 927, 279, 16053, 5679, 50256]\n\n\n\\(N\\)\n\n\n\\(11\\)\n\n\nNumber of tokens, including [BOS]/[EOS]\n\n\n\n\n\\(\\mathbf{X}\\): Input embeddings\n\n\n\\(N\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\n\\(d_{hidden}\\) is the embedding dimension\n\n\n\n\n\\(\\mathbf{W}^Q\\): query weights \\(\\mathbf{W}^K\\): key weights \\(\\mathbf{W}^V\\): value weights\n\n\n\\(d_{hidden}\\times d_{hidden}\\)\n\n\n\\(512\\times 512\\)\n\n\nLearnable model weights (single-head attention, so \\(d_k=d_{hidden}\\))\n\n\n\n\n\\(\\mathbf{Q}=\\mathbf{XW}^Q\\): query matrix \\(\\mathbf{K}=\\mathbf{XW}^K\\): key matrix \\(\\mathbf{V}=\\mathbf{XW}^V\\): value matrix\n\n\n\\(N\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\n\\(\\mathbf{Q}\\): What each token needs to know from others \\(\\mathbf{K}\\): What information each token provides \\(\\mathbf{V}\\): Content each token shares when attended to\n\n\n\n\n\\(\\mathbf{QK}^T\\): attention scores\n\n\n\\(N\\times N\\)\n\n\n\\(11\\times 11\\)\n\n\nHow well each token’s query matches the keys of the other tokens\n\n\n\n\n\\(\\mathrm{softmax}\\left(\\dfrac{\\mathbf{QK}^T}{\\sqrt{d_k}}\\right)\\mathbf{V}\\)\n\n\n\\(N\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\nAttention weights applied to Values — context-aware token representations\n\n\n\n\n\\(\\times\\ \\mathbf{W}^O\\): output projection (optional here)\n\n\n\\(N\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\nRequired to combine multiple heads back to \\(d_{hidden}\\); with a single head the shape already matches, so \\(W^O\\) is optional (often kept anyway for extra learnable capacity)\n\n\n\n\nAdd & Norm\n\n\n\\(N\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\nResidual connection + LayerNorm (see Part 1)\n\n\n\n\nFFN: \\(\\text{GELU}(\\mathbf{X}W_1+b_1)W_2+b_2\\)\n\n\n\\(N\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\nPosition-wise, applied independently per token; expands to \\(d_{ff}\\) (e.g. \\(2048\\)) and projects back (see Part 1)\n\n\n\n\n\nThis recap shows single-head attention, so \\(d_k=d_{hidden}\\)\n\n\nAdapted from: Simon J Decoder-only inference: A step-by-step dive (video)"
+    "text": "Recap\n\nRecall encoder algorithm from the previous lecture:\n\n\n\n\n\nTensor\n\n\nOutput Dimension\n\n\nExample\n\n\nExplanation\n\n\n\n\n\n\nInput sequence [BOS] The quick brown fox jumps over the lazy dog [EOS]\n\n\n\n\n\n\nInput tokens with additional beginning/end of sequence tokens\n\n\n\n\nTokenized Input sequence [50256, 791, 4062, 14198, 39935, 35308, 927, 279, 16053, 5679, 50256]\n\n\n\\(N\\)\n\n\n\\(11\\)\n\n\nNumber of tokens, including [BOS]/[EOS]\n\n\n\n\n\\(\\mathbf{X}\\): Input embeddings\n\n\n\\(N\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\n\\(d_{hidden}\\) is the embedding dimension\n\n\n\n\n\\(\\mathbf{W}^Q\\): query weights \\(\\mathbf{W}^K\\): key weights \\(\\mathbf{W}^V\\): value weights\n\n\n\\(d_{hidden}\\times d_{hidden}\\)\n\n\n\\(512\\times 512\\)\n\n\nLearnable model weights (single-head attention, so \\(d_k=d_{hidden}\\))\n\n\n\n\n\\(\\mathbf{Q}=\\mathbf{XW}^Q\\): query matrix \\(\\mathbf{K}=\\mathbf{XW}^K\\): key matrix \\(\\mathbf{V}=\\mathbf{XW}^V\\): value matrix\n\n\n\\(N\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\n\\(\\mathbf{Q}\\): What each token needs to know from others \\(\\mathbf{K}\\): What information each token provides \\(\\mathbf{V}\\): Content each token shares when attended to\n\n\n\n\n\\(\\mathbf{QK}^T\\): attention scores\n\n\n\\(N\\times N\\)\n\n\n\\(11\\times 11\\)\n\n\nHow well each token’s query matches the keys of the other tokens\n\n\n\n\n\\(\\mathrm{softmax}\\left(\\dfrac{\\mathbf{QK}^T}{\\sqrt{d_k}}\\right)\\mathbf{V}\\)\n\n\n\\(N\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\nAttention weights applied to Values — context-aware token representations\n\n\n\n\n\\(\\times\\ \\mathbf{W}^O\\): output projection (optional here)\n\n\n\\(N\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\nRequired to combine multiple heads back to \\(d_{hidden}\\); with a single head the shape already matches, so \\(W^O\\) is optional (often kept anyway for extra learnable capacity)\n\n\n\n\nAdd & Norm\n\n\n\\(N\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\nResidual connection + LayerNorm (see Part 1)\n\n\n\n\nFFN: \\(\\text{GELU}(\\mathbf{X}W_1+b_1)W_2+b_2\\)\n\n\n\\(N\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\nPosition-wise, applied independently per token; expands to \\(d_{ff}\\) (e.g. \\(2048\\)) and projects back (see Part 1)\n\n\n\n\n\nThis recap shows single-head attention, so \\(d_k=d_{hidden}\\)\n\n\nAdapted from: Simon J Decoder-only inference: A step-by-step dive (video)"
   },
   {
-    "objectID": "lectures/transformer2.html#multihead",
-    "href": "lectures/transformer2.html#multihead",
+    "objectID": "lectures/transformer2.html#decoders",
+    "href": "lectures/transformer2.html#decoders",
     "title": "Approaches to biomedical knowledge",
-    "section": "Multihead attention",
-    "text": "Multihead attention\n\n\n\n\n\nScaled dot-product attention\n\n\n\n\n\n\nMultihead attention – several attention layers running in parallel\n\n\n\n\nVaswani A et al. (2017) Attention Is All You Need. arXiv 1706.03762"
+    "section": "Decoder Models",
+    "text": "Decoder Models\n\nA decoder-only transformer is an autoregressive neural network architecture that uses masked causal self-attention to predict the next token in a sequence.\n\n\n\n\nInput processing:\n\nGPT-like models are decoder-only models.\nInputs (i.e., tokenized prompt) are embedded.\nPositional encodings are added to the input embeddings.\nAttention calculation, similar to previously described.\nLarge matrix multiplications, heavy usage of GPU hardward accelerator.\nParallel process.\n\n\n\n\n\n\nimage: Perez L et al. (2021)Automatic Code Generation using Pre-Trained Language Models. arXiv 2102.10535"
   },
   {
-    "objectID": "lectures/transformer2.html#multihead-attention",
-    "href": "lectures/transformer2.html#multihead-attention",
+    "objectID": "lectures/transformer2.html#output-generation",
+    "href": "lectures/transformer2.html#output-generation",
     "title": "Approaches to biomedical knowledge",
-    "section": "Multihead attention",
-    "text": "Multihead attention\n\nInstead of performing a single attention function with \\(d_{hidden}\\)-dimensional keys, queries, and values\nIt is beneficial to linearly project the queries, keys, and values \\(h\\) times with different linear Projections\nThe results are concatenated and once again projected resulting in the final values\n\n\\[\n\\mathrm{MultiHead}(Q,K,V) = \\mathrm{Concat}(\\mathrm{head}_1, \\ldots,\\mathrm{head}_h)\\mathrm{W}^{O}\n\\] where \\[\n\\mathrm{head}_i = \\mathrm{Attention}(QW_i^Q, KW_i^K, VW_i^V)\n\\]\n\nIn the original paper, the authors use \\(h=8\\) (8 heads)\nThen, \\(d_k=d_v=d_{hidden}/h = 64\\) because \\(d_{hidden} =512\\) (In the paper \\(d_{hidden}\\) is called \\(d_{model}\\))\ndimension check: \\(W_i^Q\\) and \\(W_i^K\\) are \\(d_{hidden}\\times d_k\\), \\(W_i^V\\) is \\(d_{hidden}\\times d_v\\), and \\(\\mathrm{W}^{O}\\) is \\(hd_v \\times d_{hidden}\\)"
-  },
-  {
-    "objectID": "lectures/transformer2.html#multihead-attention-1",
-    "href": "lectures/transformer2.html#multihead-attention-1",
-    "title": "Approaches to biomedical knowledge",
-    "section": "Multihead attention",
-    "text": "Multihead attention\n\n\n\n\n\nAll heads get the full input sequence, but only see a subset of the embedding dimensions\nEach head has its own Q,K,V matrices\nAll heads compute attention scores in parallel\nMain benefit: Multihead attention allows the model to jointly attend to information from different representation subspaces at different positions. With a single attention head, averaging inhibits this.\ni.e., MHA yields better models!\n\n\n\nVaswani A et al. (2017) Attention Is All You Need. arXiv 1706.03762"
-  },
-  {
-    "objectID": "lectures/transformer2.html#mha-step-by-step",
-    "href": "lectures/transformer2.html#mha-step-by-step",
-    "title": "Approaches to biomedical knowledge",
-    "section": "MHA step by step",
-    "text": "MHA step by step\n\n\n\n\nTensor\n\n\nDimension\n\n\nExample\n\n\nExplanation\n\n\n\n\n\n\nInput sequence [BOS] The quick brown fox jumps over the lazy dog [EOS]\n\n\n\n\n\n\nInput tokens with additional beginning/end of sequence tokens\n\n\n\n\nTokenized Input sequence [50256, 791, 4062, 14198, 39935, 35308, 927, 279, 16053, 5679, 50256]\n\n\n\\(N\\)\n\n\n\\(11\\)\n\n\nNumber of tokens, including [BOS]/[EOS]\n\n\n\n\n\\(\\mathbf{X}\\): Input embeddings\n\n\n\\(N\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\n\\(d_{hidden}\\) is the embedding dimension\n\n\n\n\n\\(\\mathbf{W}^{Q_i}\\): query weights \\(\\mathbf{W}^{K_i}\\): key weights \\(\\mathbf{W}^{V_i}\\): value weights\n\n\n\\(d_{hidden}\\times d_{mha}\\)\n\n\n\\(512\\times 64\\)\n\n\n\\(d_{mha}=d_{hidden}/h\\), where \\(h\\) is the number of heads each head has its own weight matrices\n\n\n\n\n\\(\\mathbf{Q}_i=\\mathbf{XW}^{Q_i}\\): query matrix \\(\\mathbf{K}_i=\\mathbf{XW}^{K_i}\\): key matrix \\(\\mathbf{V}_i=\\mathbf{XW}^{V_i}\\): value matrix\n\n\n\\(N\\times d_{mha}\\)\n\n\n\\(11\\times 64\\)\n\n\nall heads run in parallel\n\n\n\n\n\\(\\mathbf{Q}_i\\mathbf{K}_i^T\\): attention scores\n\n\n\\(N\\times N\\)\n\n\n\\(11\\times 11\\)\n\n\nHow well each token’s query matches the keys of the other tokens\n\n\n\n\n\\(\\mathrm{softmax}\\left(\\dfrac{\\mathbf{Q}_i\\mathbf{K}^T}{\\sqrt{d_k}}\\right)\\mathbf{V}_i\\)\n\n\n\\(N\\times d_{mha}\\)\n\n\n\\(11\\times 64\\)\n\n\nAttention weights applied to Values — context-aware token representations\n\n\n\n\nConcatenate head outputs\n\n\n\\(N\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\nAttention weights applied to Values — context-aware token representations\n\n\n\n\n\\(\\times\\ \\mathbf{W}^O\\): output projection (optional here)\n\n\n\\(N\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\nRequired to combine multiple heads back to \\(d_{hidden}\\); with a single head the shape already matches, so \\(W^O\\) is optional (often kept anyway for extra learnable capacity)\n\n\n\n\nAdd & Norm\n\n\n\\(N\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\nResidual connection + LayerNorm (see Part 1)\n\n\n\n\nFFN: \\(\\text{GELU}(\\mathbf{X}W_1+b_1)W_2+b_2\\)\n\n\n\\(N\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\nPosition-wise, applied independently per token; expands to \\(d_{ff}\\) (e.g. \\(2048\\)) and projects back (see Part 1)\n\n\n\n\n\nGray background: Identical to single-head attention case\n\n\nAdapted from: Simon J Decoder-only inference: A step-by-step dive (video)"
-  },
-  {
-    "objectID": "lectures/transformer2.html#outputgen",
-    "href": "lectures/transformer2.html#outputgen",
-    "title": "Approaches to biomedical knowledge",
-    "section": "Output generation",
-    "text": "Output generation\n\nUnlike input generation, output generation is a sequential process\n\nThe answer is generated one token at a time\nEach generated token is appended to the previous input\nProcess repeated until we get an \\(\\langle \\mathrm{EOS}\\rangle\\) token1 or the maximum length is reached\n\n\nEOS=end of sequence"
+    "section": "Output Generation",
+    "text": "Output Generation\n\nUnlike input generation, output generation is a sequential process\n\nThe answer is generated one token at a time\nEach generated token is appended to the previous input\nProcess repeated until we get an \\(\\langle \\mathrm{EOS}\\rangle\\) token1 or the maximum length is reached\n\n\nEOS=end of sequence"
   },
   {
     "objectID": "lectures/transformer2.html#autoregressive-text-generation",
     "href": "lectures/transformer2.html#autoregressive-text-generation",
     "title": "Approaches to biomedical knowledge",
-    "section": "Autoregressive text generation",
-    "text": "Autoregressive text generation\n\n\n\n\n\n\n\n\n\n\n\nOutput is generated one token at a time"
+    "section": "Autoregressive Text Generation",
+    "text": "Autoregressive Text Generation\n\n\n\n\n\n\n\n\n\n\n\nOutput is generated one token at a time"
   },
   {
     "objectID": "lectures/transformer2.html#text-generation-step-by-step",
     "href": "lectures/transformer2.html#text-generation-step-by-step",
     "title": "Approaches to biomedical knowledge",
-    "section": "Text generation: step by step",
-    "text": "Text generation: step by step\n\n\n\n\nTensor\n\n\nDimension\n\n\nExample\n\n\nExplanation\n\n\n\n\n\n\nAttention output for the input sequence (aka prefill)\n\n\n\\(N\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\nThis matrix represets the input embeddings that have been updated to consider the context of other tokens\n\n\n\n\nAttention output for the last token\n\n\n\\(1\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\n\n\n\n\n\\(\\mathbf{W}_{out}\\): linear layer(aka project layer)\n\n\n\\(V\\times d_{hidden}\\)\n\n\n\\(100,000\\times 512\\)\n\n\n\\(V\\) is the vocabulary size, i.e., number of tokens\n\n\n\n\n\\(\\text{Logits} = \\text{attention output}\\times \\mathbf{W}_{out}^T\\)\n\n\n\\(1\\times V\\)\n\n\n\\(1\\times 100,000\\)\n\n\nRaw scores for all tokens\n\n\n\n\n\\(\\text{softmax}(\\text{Logits})\\)\n\n\n\\(1\\times V\\)\n\n\n\\(1\\times 100,000\\)\n\n\ntoken probabilities\n\n\n\n\nDecode the token\n\n\n1 token\n\n\n1\n\n\noutside the model; see next page"
+    "section": "Text generation: Step by Step",
+    "text": "Text generation: Step by Step\n\n\nUnderstand the context: During prefill, the model processes the entire input sequence and produces context-aware representations for all tokens.\n\n\nFocus on the last token: The representation of the last token summarizes the relevant preceding context and is used to predict what comes next.\nCalculate probabilities: A linear projection converts this representation into scores (logits) for every token in the vocabulary. Softmax turns these scores into probabilities.\nChoose the next token: A decoding strategy selects the next token based on these probabilities.\n\n\n\n\n\n\nTensor\n\n\nOutput Dimension\n\n\nExample\n\n\nExplanation\n\n\n\n\n\n\nAttention output for the input sequence (aka prefill)\n\n\n\\(N\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\nThis matrix represets the input embeddings that have been updated to consider the context of other tokens\n\n\n\n\nAttention output for the last token\n\n\n\\(1\\times d_{hidden}\\)\n\n\n\\(1\\times 512\\)\n\n\nThe final token’s representation incorporates information from all preceding tokens and is used to predict the next token.\n\n\n\n\n\\(\\mathbf{W}_{out}\\): linear layer(aka project layer)\n\n\n\\(V\\times d_{hidden}\\)\n\n\n\\(100,000\\times 512\\)\n\n\n\\(V\\) is the vocabulary size, i.e., number of tokens\n\n\n\n\n\\(\\text{Logits} = \\text{attention output}\\times \\mathbf{W}_{out}^T\\)\n\n\n\\(1\\times V\\)\n\n\n\\(1\\times 100,000\\)\n\n\nRaw scores for all tokens\n\n\n\n\n\\(\\text{softmax}(\\text{Logits})\\)\n\n\n\\(1\\times V\\)\n\n\n\\(1\\times 100,000\\)\n\n\ntoken probabilities\n\n\n\n\nDecode the token\n\n\n1 token\n\n\n1\n\n\noutside the model; see next page"
   },
   {
-    "objectID": "lectures/transformer2.html#token-decoding-deterministic-methods",
-    "href": "lectures/transformer2.html#token-decoding-deterministic-methods",
+    "objectID": "lectures/transformer2.html#decoding",
+    "href": "lectures/transformer2.html#decoding",
     "title": "Approaches to biomedical knowledge",
-    "section": "Token decoding: Deterministic Methods",
-    "text": "Token decoding: Deterministic Methods\n\nDeterministic methods:\n\ngenerate text by selecting the continuation with the highest probability determined by the LM.\n\n\n\nDeterministic methods may lead to model degeneration\n\noutput becomes “unnatural”\noutput is marked repetitive and overly predictable language.\ntext lacks variety and fails to reflect natural human expression."
+    "section": "Token Decoding: Deterministic Methods",
+    "text": "Token Decoding: Deterministic Methods\n\nDeterministic methods:\nGenerate text by selecting the continuation with the highest probability determined by the LM.\n\n\nDeterministic methods may lead to model degeneration:\n\nOutput becomes “unnatural”.\nOutput is repetitive and uses overly predictable language.\nText lacks variety and fails to reflect natural human expression."
   },
   {
     "objectID": "lectures/transformer2.html#token-decoding-greedy-search",
     "href": "lectures/transformer2.html#token-decoding-greedy-search",
     "title": "Approaches to biomedical knowledge",
-    "section": "Token decoding: greedy search",
-    "text": "Token decoding: greedy search\n\nGreedy search selects the word with the highest probability as its next word at each timestep\n\n\\[\n\\arg \\max_w P(w\\mid w_1:w_{t-1})\n\\]\n\nGreedy search continues in this way until reaching either an end-of-sequence (EOS) token or a maximum timestep \\(T\\).\nGreedy search may overlook high-probability words that are accessible only after a lower-probability word.\nAs a result, greedy decoding does not formally guarantee a global optimum of the decoding objective, as its choices are only locally optimal.\n\n\n\nOther deterministic methods include beam search and contrastive search\n\n\n\nWang, Haoran et al. (2026) Beyond Tokens: A Survey on Decoding Methods for Large Language and Vision-Language Models. SIGKDD Explor. Newsl. 28:1931-0145"
+    "section": "Token Decoding: Greedy Search",
+    "text": "Token Decoding: Greedy Search\n\nGreedy search selects the word with the highest probability as its next word at each timestep.\n\n\\[\n\\arg \\max_w P(w\\mid w_1:w_{t-1})\n\\]\n\nGreedy search continues in this way until reaching either an end-of-sequence (EOS) token or a maximum timestep \\(T\\).\nGreedy search may overlook high-probability words that are accessible only after a lower-probability word.\nIn other words: Choosing the best next word does not necessarily mean choosing the best sentence.\nAs a result, greedy decoding does not formally guarantee a global optimum of the decoding objective, as its choices are only locally optimal.\n\n\n\nOther deterministic methods include beam search and contrastive search\n\n\n\nWang, Haoran et al. (2026) Beyond Tokens: A Survey on Decoding Methods for Large Language and Vision-Language Models. SIGKDD Explor. Newsl. 28:1931-0145"
   },
   {
     "objectID": "lectures/transformer2.html#token-decoding-stochastic-methods",
     "href": "lectures/transformer2.html#token-decoding-stochastic-methods",
     "title": "Approaches to biomedical knowledge",
-    "section": "Token decoding: Stochastic methods",
-    "text": "Token decoding: Stochastic methods\n\nStochastic methods:\nHuman-generated text exhibits greater variance in token probabilities, reflecting a diverse range of word choices, often unexpected.\nIn contrast, the output from deterministic methods shows minimal variance, resulting in more predictable and potentially repetitive text.\n\n\nStochastic approaches introduce randomness during the decoding process, leading to more diverse and natural text generation."
+    "section": "Token Decoding: Stochastic Methods",
+    "text": "Token Decoding: Stochastic Methods\n\nStochastic methods:\nHuman-generated text exhibits greater variance in token probabilities, reflecting a diverse range of word choices, often unexpected and befuddling.\nIn contrast, the output from deterministic methods shows minimal variance, resulting in more predictable and potentially repetitive text.\n\n\nStochastic approaches introduce randomness during the decoding process, leading to more diverse and natural text generation."
   },
   {
     "objectID": "lectures/transformer2.html#token-decoding-top-k-sampling",
     "href": "lectures/transformer2.html#token-decoding-top-k-sampling",
     "title": "Approaches to biomedical knowledge",
-    "section": "Token decoding: Top-\\(k\\) sampling",
-    "text": "Token decoding: Top-\\(k\\) sampling\n\nThe \\(k\\) most probable next words are selected1\nThe probability of the \\(k\\) top words is redistributed to form a new distribution, i.e., the probabilities of these k tokens are then normalized to sum to 1, resulting in a truncated distribution.\nA token is then randomly sampled from this distribution and appended to the current sequence.\nThis process is repeated iteratively until a termination condition is satisfied.\n\n\nFan A (2018) [Hierarchical Neural Story Generation. arXiv 1805.04833]https://arxiv.org/abs/1805.04833)\n\n\\(k\\) is typically to chosen to be a number such as 10, i.e., much less than the full token count"
+    "section": "Token Decoding: Top-\\(k\\) Sampling",
+    "text": "Token Decoding: Top-\\(k\\) Sampling\n\nThe \\(k\\) most probable next words are selected1\nThe probability of the \\(k\\) top words is redistributed to form a new distribution, i.e., the probabilities of these k tokens are then normalized to sum to 1, resulting in a truncated distribution.\nA token is then randomly sampled from this distribution and appended to the current sequence.\nThis process is repeated iteratively until a termination condition is satisfied.\n\n\nFan A (2018) [Hierarchical Neural Story Generation. arXiv 1805.04833]https://arxiv.org/abs/1805.04833)\n\n\\(k\\) is typically to chosen to be a number such as 10, i.e., much less than the full token count"
   },
   {
     "objectID": "lectures/transformer2.html#token-decoding-top-p-nucleus-sampling",
     "href": "lectures/transformer2.html#token-decoding-top-p-nucleus-sampling",
     "title": "Approaches to biomedical knowledge",
-    "section": "Token decoding: Top-\\(p\\) (Nucleus) Sampling",
-    "text": "Token decoding: Top-\\(p\\) (Nucleus) Sampling\n\nSelects the smallest set of words whose cumulative probability meets or exceeds a predefined threshold \\(p\\).\nRather than sampling exclusively from the top \\(k\\) most probable words, Top-\\(p\\) redistributes the probability mass across this dynamic set.\nThis adaptive approach allows the size of the word set (i.e., the number of included words) to increase or decrease based on the shape of the next-token probability distribution.\nRest of approach is identical\n\n\nHoltzman A (2020) [The Curious Case of Neural Text Degeneration. arXiv 1904.09751]https://arxiv.org/abs/1904.09751)"
+    "section": "Token Decoding: Top-\\(p\\) (Nucleus) Sampling",
+    "text": "Token Decoding: Top-\\(p\\) (Nucleus) Sampling\n\nSelects the smallest set of words whose cumulative probability meets or exceeds a predefined threshold \\(p\\).\nRather than sampling exclusively from the top \\(k\\) most probable words, Top-\\(p\\) redistributes the probability mass across this dynamic set.\nThis adaptive approach allows the size of the word set (i.e., the number of included words) to increase or decrease based on the shape of the next-token probability distribution.\nRest of approach is identical.\n\n\n\n\n\n\n\nHoltzman A (2020). The Curious Case of Neural Text Degeneration.\nImage credit: AI/TLDR"
   },
   {
     "objectID": "lectures/transformer2.html#token-decoding-temperature-sampling",
     "href": "lectures/transformer2.html#token-decoding-temperature-sampling",
     "title": "Approaches to biomedical knowledge",
-    "section": "Token decoding: Temperature Sampling",
-    "text": "Token decoding: Temperature Sampling\n\nThe core idea of temperature sampling is to control the “sharpness” of the probability distribution by introducing a temperature parameter \\(t\\).\nThis parameter is applied in the softmax function after the transformer’s final layer to compute token probabilities.\nThe temperature t directly influences the level of randomness in the sampling process, with higher values increasing randomness and lower values reducing it."
-  },
-  {
-    "objectID": "lectures/transformer2.html#token-decoding-temperature-sampling-1",
-    "href": "lectures/transformer2.html#token-decoding-temperature-sampling-1",
-    "title": "Approaches to biomedical knowledge",
-    "section": "Token decoding: Temperature Sampling",
-    "text": "Token decoding: Temperature Sampling\n\nThe core idea of temperature sampling is to control the “sharpness” of the probability distribution by introducing a temperature parameter \\(t\\).\nThis parameter is applied in the softmax function after the transformer’s final layer to compute token probabilities.\nThe temperature \\(t\\) directly influences the level of randomness in the sampling process, with higher values increasing randomness and lower values reducing it.1\n\n\\[\nP(x_i) = \\frac{\\exp(z_i / t)}{\\sum_j \\exp(z_j / t)}\n\\]\n\n\\(t=1\\): standard softmax (no change)\n\\(t&lt;1\\): sharper distribution — closer to greedy/argmax as \\(t\\to 0\\)\n\\(t&gt;1\\): flatter distribution — closer to uniform as \\(t\\to\\infty\\)\n\nHinton G, Vinyals O, Dean J (2015) Distilling the Knowledge in a Neural Network. arXiv:1503.02531"
+    "section": "Token Decoding: Temperature Sampling",
+    "text": "Token Decoding: Temperature Sampling\n\nThe core idea of temperature sampling is to control the “sharpness” of the probability distribution by introducing a temperature parameter \\(t\\).\nThis parameter is applied in the softmax function after the transformer’s final layer to compute token probabilities.\nThe temperature \\(t\\) directly influences the level of randomness in the sampling process, with higher values increasing randomness and lower values reducing it.1\n\n\n\\[\nP(z_i) = \\frac{\\exp(z_i / t)}{\\sum_j \\exp(z_j / t)}\n\\]\n\\(t=1\\): standard softmax (no change)\n\\(t&lt;1\\): sharper distribution — closer to greedy/argmax as \\(t\\to 0\\)\n\\(t&gt;1\\): flatter distribution — closer to uniform as \\(t\\to\\infty\\)\n\nHinton G, Vinyals O, Dean J (2015) Distilling the Knowledge in a Neural Network. arXiv:1503.02531"
   },
   {
     "objectID": "lectures/transformer2.html#temperature-worked-example",
     "href": "lectures/transformer2.html#temperature-worked-example",
     "title": "Approaches to biomedical knowledge",
-    "section": "Temperature: worked example",
-    "text": "Temperature: worked example\n\nLet the following be the logits for the next token after “The cat sat on the”:\n\n\n\n\ntoken\nlogit \\(z_i\\)\n\n\n\n\nmat\n2.0\n\n\nfloor\n1.0\n\n\nbed\n0.1\n\n\ncouch\n-1.0\n\n\n\n\n\n\n\n\n\n\n\n\n\nTemperature\nmat\nfloor\nbed\ncouch\n\n\n\n\n0\nt=0.5\n0.862\n0.117\n0.019\n0.002\n\n\n1\nt=1.0\n0.638\n0.235\n0.095\n0.032\n\n\n2\nt=2.0\n0.451\n0.274\n0.174\n0.101\n\n\n\n\n\n\n\n\n\nAt \\(t=0.5\\): “mat” dominates (≈0.86) — the model behaves almost deterministically\nAt \\(t=1.0\\): the raw model distribution (≈0.64 for “mat”)\nAt \\(t=2.0\\): much flatter (≈0.45 for “mat”) — “couch” and “floor” become far more likely than under the original distribution"
+    "section": "Temperature: Worked Example",
+    "text": "Temperature: Worked Example\n\nLet the following be the logits for the next token after “The cat sat on the”:\n\n\n\ntoken\nlogit \\(z_i\\)\n\n\n\n\nmat\n2.0\n\n\nfloor\n1.0\n\n\nbed\n0.1\n\n\ncouch\n-1.0\n\n\n\n\n\n\n\n\n\n\n\n\n\nTemperature\nmat\nfloor\nbed\ncouch\n\n\n\n\n0\nt=0.5\n0.862\n0.117\n0.019\n0.002\n\n\n1\nt=1.0\n0.638\n0.235\n0.095\n0.032\n\n\n2\nt=2.0\n0.451\n0.274\n0.174\n0.101\n\n\n\n\n\n\n\n\nAt \\(t=0.5\\): “mat” dominates (≈0.86) — the model behaves almost deterministically\nAt \\(t=1.0\\): the raw model distribution (≈0.64 for “mat”)\nAt \\(t=2.0\\): much flatter (≈0.45 for “mat”) — “couch” and “floor” become far more likely than under the original distribution"
   },
   {
     "objectID": "lectures/transformer2.html#combining-temperature-with-top-k-top-p",
     "href": "lectures/transformer2.html#combining-temperature-with-top-k-top-p",
     "title": "Approaches to biomedical knowledge",
-    "section": "Combining temperature with top-\\(k\\) / top-\\(p\\)",
-    "text": "Combining temperature with top-\\(k\\) / top-\\(p\\)\n\nTemperature and truncation (top-\\(k\\), top-\\(p\\)) are typically applied together, in sequence:\n\nScale logits by \\(1/t\\)\nApply softmax to get the temperature-adjusted distribution\nTruncate: keep only the top-\\(k\\) tokens, or the smallest set whose cumulative probability exceeds \\(p\\) (nucleus sampling)1\nRenormalize the remaining probabilities to sum to 1\nSample from the renormalized distribution\n\nExample: applying top-\\(k=2\\) after \\(t=0.5\\) scaling keeps only {mat: 0.862, floor: 0.117}, renormalized to {mat: 0.880, floor: 0.120} — “bed” and “couch” are excluded entirely\nIntuition:\n\ntemperature reshapes how peaked the whole distribution is\ntop-\\(k\\)/top-\\(p\\) decide how much of the tail is eligible for sampling at all.\n\nMany chat APIs expose both temperature and top_p as independent parameters.\n\nHoltzman A, et al. (2020) The Curious Case of Neural Text Degeneration. ICLR 2020"
+    "section": "Combining Temperature with top-\\(k\\) / top-\\(p\\)",
+    "text": "Combining Temperature with top-\\(k\\) / top-\\(p\\)\n\nTemperature and truncation (top-\\(k\\), top-\\(p\\)) are typically applied together, in sequence:\n\nScale logits by \\(1/t\\)\nApply softmax to get the temperature-adjusted distribution\nTruncate: keep only the top-\\(k\\) tokens, or the smallest set whose cumulative probability exceeds \\(p\\) (nucleus sampling)1\nRenormalize the remaining probabilities to sum to 1\nSample from the renormalized distribution\n\nExample: applying top-\\(k=2\\) after \\(t=0.5\\) scaling keeps only {mat: 0.862, floor: 0.117}, renormalized to {mat: 0.880, floor: 0.120} — “bed” and “couch” are excluded entirely\nIntuition:\n\ntemperature reshapes how peaked the whole distribution is\ntop-\\(k\\)/top-\\(p\\) decide how much of the tail is eligible for sampling at all.\n\nMany chat APIs expose both temperature and top_p as independent parameters.\n\nHoltzman A, et al. (2020) The Curious Case of Neural Text Degeneration. ICLR 2020"
   },
   {
     "objectID": "lectures/transformer2.html#training",
     "href": "lectures/transformer2.html#training",
     "title": "Approaches to biomedical knowledge",
-    "section": "Training LLMs",
-    "text": "Training LLMs\n\nThe next sections will cover several aspects of how to train LLMs\nFor the most part, LLMs are synonymous with decoder-only transformers; from now on we will say LLM for conciseness."
-  },
-  {
-    "objectID": "lectures/transformer2.html#training-llms-causal-masked-self-attention",
-    "href": "lectures/transformer2.html#training-llms-causal-masked-self-attention",
-    "title": "Approaches to biomedical knowledge",
     "section": "Training LLMs: Causal (Masked) Self-Attention",
-    "text": "Training LLMs: Causal (Masked) Self-Attention\n\nThe problem\n\nEncoder self-attention lets every token attend to every other token — including tokens that come later in the sequence.\nA decoder predicts tokens one at a time, left to right. If some token \\(i\\) can attend to a token \\(j\\) during training with \\(j&gt;i\\), the model can simply “read the answer” instead of learning to predict it.\n\n\n\nThis would make the training loss trivially low — the model learns nothing about actually predicting the future, since the future is already visible.\nWe need a mechanism that lets us train on the full sequence in parallel (for efficiency), while still preventing this kind of “leakage.”"
+    "text": "Training LLMs: Causal (Masked) Self-Attention\n\nFor the most part, LLMs are synonymous with decoder-only transformers; from now on we will say LLM for conciseness.\n\n\nThe problem\n\nEncoder self-attention lets every token attend to every other token — including tokens that come later in the sequence.\nA decoder predicts tokens one at a time, left to right. If some token \\(i\\) can attend to a token \\(j\\) during training with \\(j&gt;i\\), the model can simply “read the answer” instead of learning to predict it.\n\n\n\nThis would make the training loss trivially low — the model learns nothing about actually predicting the future, since the future is already visible.\nWe need a mechanism that lets us train on the full sequence in parallel (for efficiency), while still preventing this kind of “leakage.”"
   },
   {
     "objectID": "lectures/transformer2.html#masked-self-attention",
     "href": "lectures/transformer2.html#masked-self-attention",
     "title": "Approaches to biomedical knowledge",
     "section": "Masked Self-Attention",
-    "text": "Masked Self-Attention\n\nRecall: \\(\\text{Attention}(Q,K,V) = \\text{softmax}\\left(\\dfrac{QK^\\top}{\\sqrt{d_k}}\\right)V\\)\nWe modify this by adding a mask matrix \\(M\\) to the scores, before the softmax step:\n\n\\[\n\\text{MaskedAttention}(Q,K,V) = \\text{softmax}\\left(\\frac{QK^\\top}{\\sqrt{d_k}} + M\\right)V\n\\]\n\n\\(M\\) is an \\(n\\times n\\) matrix, defined entrywise as:\n\n\\[\nM_{i,j} = \\begin{cases} 0 & j \\le i \\quad \\text{(allowed: current or past token)} \\\\ -\\infty & j &gt; i \\quad \\text{(disallowed: future token)} \\end{cases}\n\\]\n\nAdding \\(-\\infty\\) to a score, then applying softmax, transforms the entry tp exactly \\(0\\).\n\n\n\nIn practice, implementations use a large negative finite number (e.g. \\(-10^9\\)) instead of literal \\(-\\infty\\), for numerical stability — the same spirit as the \\(\\epsilon\\) we added inside LayerNorm in Part 1.1\n\n\nPhuong M, Hutter M (2022) Formal Algorithms for Transformers. arXiv:2207.09238"
+    "text": "Masked Self-Attention\n\nRecall: \\(\\text{Attention}(Q,K,V) = \\text{softmax}\\left(\\dfrac{QK^\\top}{\\sqrt{d_k}}\\right)V\\)\nWe modify this by adding a mask matrix \\(M\\) to the scores, before the softmax step:\n\\[\n\\text{MaskedAttention}(Q,K,V) = \\text{softmax}\\left(\\frac{QK^\\top}{\\sqrt{d_k}} + M\\right)V\n\\]\n\\(M\\) is an \\(n\\times n\\) matrix, defined entrywise as:\n\\[\nM_{i,j} = \\begin{cases} 0 & j \\le i \\quad \\text{(allowed: current or past token)} \\\\ -\\infty & j &gt; i \\quad \\text{(disallowed: future token)} \\end{cases}\n\\]\nAdding \\(-\\infty\\) to a score, then applying softmax, transforms the entry tp exactly \\(0\\).\n\n\n\nIn practice, implementations use a large negative finite number (e.g. \\(-10^9\\)) instead of literal \\(-\\infty\\), for numerical stability — the same spirit as the \\(\\epsilon\\) we added inside LayerNorm in Part 1.1\n\n\nPhuong M, Hutter M (2022) Formal Algorithms for Transformers. arXiv:2207.09238"
   },
   {
     "objectID": "lectures/transformer2.html#worked-example-the-mask-matrix",
     "href": "lectures/transformer2.html#worked-example-the-mask-matrix",
     "title": "Approaches to biomedical knowledge",
     "section": "Worked Example: The Mask Matrix",
-    "text": "Worked Example: The Mask Matrix\n\nFor our 4-token sentence “I am an automaton” (\\(n=4\\)), the mask matrix is:\n\n\\[\nM = \\begin{bmatrix}\n0 & -\\infty & -\\infty & -\\infty \\\\\n0 & 0 & -\\infty & -\\infty \\\\\n0 & 0 & 0 & -\\infty \\\\\n0 & 0 & 0 & 0\n\\end{bmatrix}\n\\]\n\nRow \\(i\\) corresponds to the query token; column \\(j\\) to the key token.\nRow 0 (“I”): only column 0 is unmasked — the first token can only attend to itself.\nRow 3 (“automaton”): all four columns are unmasked — the last token can attend to the entire sequence, since nothing comes after it.\nCausal masking is often just called “triangular masking.”"
+    "text": "Worked Example: The Mask Matrix\n\nFor our 4-token sentence “I am an automaton” (\\(n=4\\)), the mask matrix is:\n\\[\nM = \\begin{bmatrix}\n0 & -\\infty & -\\infty & -\\infty \\\\\n0 & 0 & -\\infty & -\\infty \\\\\n0 & 0 & 0 & -\\infty \\\\\n0 & 0 & 0 & 0\n\\end{bmatrix}\n\\]\nRow \\(i\\) corresponds to the query token; column \\(j\\) to the key token.\nRow 0 (“I”): only column 0 is unmasked — the first token can only attend to itself.\nRow 3 (“automaton”): all four columns are unmasked, nothing comes after it.\nCausal masking is often just called “triangular masking.”\n\n\n\n\nInput token\nVisible context\nNext-token target\n\n\n\n\nI\nI\nam\n\n\nam\nI am\nan\n\n\nan\nI am an\nautomaton"
   },
   {
     "objectID": "lectures/transformer2.html#worked-example-from-raw-scores-to-masked-attention-weights",
@@ -6405,74 +6370,25 @@
     "text": "Worked Example: From Raw Scores to Masked Attention Weights\nSuppose the raw attention scores \\(S =\\frac{QK^\\top}{\\sqrt{d_k}}\\) for our sentence. - The masking procedure is as follows\n\n\\[\n\\mathbf{S} + \\mathbf{M} = \\begin{bmatrix}\n0.9 & 0.2 & -0.1 & 0.4 \\\\\n0.3 & 1.1 & 0.5 & -0.2 \\\\\n0.1 & 0.4 & 1.3 & 0.6 \\\\\n-0.2 & 0.3 & 0.7 & 1.5\n\\end{bmatrix} + \\begin{bmatrix}\n0 & -\\infty & -\\infty & -\\infty \\\\\n0 & 0 & -\\infty & -\\infty \\\\\n0 & 0 & 0 & -\\infty \\\\\n0 & 0 & 0 & 0\n\\end{bmatrix}\n=\n\\begin{bmatrix}\n0.9 & -\\infty & -\\infty & -\\infty \\\\\n0.3 & 1.1 & -\\infty & -\\infty \\\\\n0.1 & 0.4 & 1.3 &-\\infty \\\\\n-0.2 & 0.3 & 0.7 & 1.5\n\\end{bmatrix}\n\\]\n\nApplying softmax row-by-row yields\n\n\\[\n\\mathrm{softmax}(\\mathbf{S} + \\mathbf{M}) =\n\\begin{bmatrix}\n1.0 & 0 & 0 & 0 \\\\\n0.31 & 0,690 & 0 & 0 \\\\\n0.176 & 0.238 & 0.586 &0 \\\\\n0.094 & 0.156 & 0.232 & 0.517\n\\end{bmatrix}\n\\]\n\n\nRow “I”: weight \\([1.000, 0, 0, 0]\\) — with only itself unmasked, softmax trivially assigns it all the probability mass.\nRow “am”: weight \\(\\approx[0.310, 0.690, 0, 0]\\) — splits attention only between “I” and “am”.\nRow “automaton”: weight \\(\\approx[0.095, 0.156, 0.233, 0.517]\\) — the only row using the full softmax, since nothing is masked.\nNotice the upper triangle is exactly \\(0\\) in every row"
   },
   {
-    "objectID": "lectures/transformer2.html#pretraining",
-    "href": "lectures/transformer2.html#pretraining",
+    "objectID": "lectures/transformer2.html#learning-parameters",
+    "href": "lectures/transformer2.html#learning-parameters",
     "title": "Approaches to biomedical knowledge",
-    "section": "Pretraining",
-    "text": "Pretraining\n\nTraditional ML:\n\ntrain a separate model for each task from scratch\n\n\n\nSome ML tasks are similar. For instance\n\nSpam detection\nsentiment Analysis\nmachine translation\n\nAll three tasks require the model to understand natural language\nThe transfer learning approach reused a trained model for a new task by “tuning” the previously trained model\nLLMs take this approach to an extreme: Pretraining"
-  },
-  {
-    "objectID": "lectures/transformer2.html#pretraining-1",
-    "href": "lectures/transformer2.html#pretraining-1",
-    "title": "Approaches to biomedical knowledge",
-    "section": "Pretraining",
-    "text": "Pretraining\n\nPre-training is the foundation for the power of Large Language Models (LLMs)\nTrain by predicting the next work (token) on large collections of text data\nMost LLMs are trained on general data (“all” web pages, “all” books, etc.)\nConversation text may help LLMs get better at chatting (train on social media data, e.g., Reddit)\nBooks: May help LLMs “understand” complicated topics better than webpages/social media\nStack exchange/GitHub: Help LLMs “understand” code"
-  },
-  {
-    "objectID": "lectures/transformer2.html#pretraining-2",
-    "href": "lectures/transformer2.html#pretraining-2",
-    "title": "Approaches to biomedical knowledge",
-    "section": "Pretraining",
-    "text": "Pretraining\n\nSize of training data\n\n\n\n\nLLM\nParam count\nSize\n\n\n\n\nGPT-3 (2020)\n175 billion\n\\(\\sim\\) 350 GB\n\n\n LLaMA-2 (2023)\n7B, 13B, 70B\n\\(\\sim\\) 14 GB–140 GB\n\n\n Llama 3\n  15 trillion tokens\n\\(\\sim\\) 60 TB\n\n\n GPT-4\n (Estimated)~1.8 trillion\n Proprietary"
-  },
-  {
-    "objectID": "lectures/transformer2.html#pretraining-size-matters",
-    "href": "lectures/transformer2.html#pretraining-size-matters",
-    "title": "Approaches to biomedical knowledge",
-    "section": "Pretraining: Size matters",
-    "text": "Pretraining: Size matters\n\n\nLanguage modeling performance improves smoothly as we increase the model size, datasetset size, and amount of compute2 used for training.\nCoversely, the authors found very weak dependence on many architectural and optimization hyperparameters.\n\n\nKaplan J et al. (2020) Scaling Laws for Neural Language Models. arXiv 2001.08361"
-  },
-  {
-    "objectID": "lectures/transformer2.html#optimal-model-size",
-    "href": "lectures/transformer2.html#optimal-model-size",
-    "title": "Approaches to biomedical knowledge",
-    "section": "Optimal model size",
-    "text": "Optimal model size\n\nOn the other hand, what if we have a fixed compute budget and cannot increase the number of parameters or the amount of data without limit?\nThe authors investigatef the optimal model size and number of tokens for training a transformer language model under a given compute budget.\nThey found that current large language models are significantly undertrained, a consequence of the recent focus on scaling language models whilst keeping the amount of training data constant.\n\n\n\nHoffmann J et al. (2022) Training Compute-Optimal Large Language Models. arXiv 2203.15556"
-  },
-  {
-    "objectID": "lectures/transformer2.html#masked-language-modeling-encoder-vs-decoder",
-    "href": "lectures/transformer2.html#masked-language-modeling-encoder-vs-decoder",
-    "title": "Approaches to biomedical knowledge",
-    "section": "Masked Language Modeling, Encoder vs Decoder",
-    "text": "Masked Language Modeling, Encoder vs Decoder"
-  },
-  {
-    "objectID": "lectures/transformer2.html#full-encoder-decoder-and-cross-attention",
-    "href": "lectures/transformer2.html#full-encoder-decoder-and-cross-attention",
-    "title": "Approaches to biomedical knowledge",
-    "section": "Full Encoder-Decoder and Cross Attention",
-    "text": "Full Encoder-Decoder and Cross Attention\n1\nImage from 3blue1brown’s video about attention, highly recommended."
-  },
-  {
-    "objectID": "lectures/transformer2.html#pretraining-learning-parameters",
-    "href": "lectures/transformer2.html#pretraining-learning-parameters",
-    "title": "Approaches to biomedical knowledge",
-    "section": "Pretraining: Learning parameters",
-    "text": "Pretraining: Learning parameters\n\nCausal language modeling\n\nA decoder is trained to predict each token given only the tokens that came before it.\nThe basic back-propagation from previous lectures is used to train LLM parameters as well\nAn Adam optimizer is most frequently used to implement gradient descent\nThis is an autoregressive factorization of the joint probability of a sequence:\n\n\\[\nP(x_1,\\ldots,x_n) = \\prod_{t=1}^n P(x_t \\mid x_1,\\ldots,x_{t-1})\n\\]\n\n\nThe model doesn’t predict the whole sentence at once — it predicts one conditional distribution per position, and the chain rule of probability guarantees these conditionals multiply out to the joint probability of the full sequence.\nThis factorization is exactly why causal masking (Section 2) is needed: each factor \\(P(x_t \\mid x_1,\\ldots,x_{t-1})\\) must only depend on the past, or the factorization isn’t valid."
+    "section": "Learning Parameters",
+    "text": "Learning Parameters\n\nCausal language modeling\n\nA decoder is trained to predict each token given only the tokens that came before it.\nThe basic back-propagation from previous lectures is used to train LLM parameters as well\nAn Adam optimizer is most frequently used to implement gradient descent\nThis is an autoregressive factorization of the joint probability of a sequence:\n\n\\[\nP(x_1,\\ldots,x_n) = \\prod_{t=1}^n P(x_t \\mid x_1,\\ldots,x_{t-1})\n\\]\n\n\nThe model doesn’t predict the whole sentence at once — it predicts one conditional distribution per position, and the chain rule of probability guarantees these conditionals multiply out to the joint probability of the full sequence.\nThis factorization is exactly why causal masking is needed: each factor \\(P(x_t \\mid x_1,\\ldots,x_{t-1})\\) must only depend on the past, or the factorization isn’t valid."
   },
   {
     "objectID": "lectures/transformer2.html#the-loss-function",
     "href": "lectures/transformer2.html#the-loss-function",
     "title": "Approaches to biomedical knowledge",
     "section": "The Loss Function",
-    "text": "The Loss Function\n\nTraining uses cross-entropy loss between the predicted next-token distribution and the true next token.\nFor a single position \\(t\\), with true token \\(x_t\\) and predicted probability \\(\\hat{P}(x_t \\mid x_{&lt;t})\\):\n\n\\[\n\\mathcal{L}_t = -\\log \\hat{P}(x_t \\mid x_1,\\ldots,x_{t-1})\n\\]\n\nThe total loss for a sequence is the sum (or mean) over all positions:\n\n\\[\n\\mathcal{L} = -\\sum_{t=1}^n \\log \\hat{P}(x_t \\mid x_1,\\ldots,x_{t-1})\n\\]"
+    "text": "The Loss Function\n\nTraining uses cross-entropy loss between the predicted next-token distribution and the true next token.\nFor a single position \\(t\\), with true token \\(x_t\\) and predicted probability \\(\\hat{P}(x_t \\mid x_{&lt;t})\\):\n\\[\n\\mathcal{L}_t = -\\log \\hat{P}(x_t \\mid x_1,\\ldots,x_{t-1})\n\\]\nThe total loss for a sequence is the sum (or mean) over all positions:\n\\[\n\\mathcal{L} = -\\sum_{t=1}^n \\log \\hat{P}(x_t \\mid x_1,\\ldots,x_{t-1})\n\\]"
   },
   {
     "objectID": "lectures/transformer2.html#teacher-forcing",
     "href": "lectures/transformer2.html#teacher-forcing",
     "title": "Approaches to biomedical knowledge",
-    "section": "Teacher forcing",
-    "text": "Teacher forcing\n\nTeacher forcing: during training, the true previous tokens are fed as input at every position — not the model’s own (possibly wrong) predictions.\nThis is what makes it possible to compute the loss for all \\(n\\) positions in a single parallel forward pass, using the causal mask from Section 2 to prevent each position from seeing its own answer.\nAt inference time there is no ground truth to feed back in — this is exactly the “Append and reprocess” loop from our decoding-steps diagram, where each new token is the model’s own prediction, fed back as input for the next step.\n\n\n\nImage: https://www.deeplearning.ai/"
+    "section": "Teacher Forcing",
+    "text": "Teacher Forcing\n\nTeacher forcing: during training, the true previous tokens are fed as input at every position — not the model’s own (possibly wrong) predictions.\nThis is what makes it possible to compute the loss for all \\(n\\) positions in a single parallel forward pass, using the causal mask to prevent each position from seeing its own answer.\nAt inference time there is no ground truth to feed back in — this is exactly the “Append and reprocess” loop from our decoding-steps diagram, where each new token is the model’s own prediction, fed back as input for the next step.\n\n\n\n\n\n\n\nImage: https://www.deeplearning.ai/"
   },
   {
     "objectID": "lectures/transformer2.html#worked-example-cross-entropy-loss",
@@ -6482,60 +6398,200 @@
     "text": "Worked Example: Cross-Entropy Loss\nContinuing “I am an automaton” — suppose after “I am an” the model’s predicted distribution over the next token is:\n\n\n\ntoken\nP(token)\n\n\n\n\nautomaton\n0.55\n\n\napple\n0.05\n\n\nidea\n0.15\n\n\nthe\n0.25\n\n\n\n\nThe true next token is “automaton,” with predicted probability \\(0.55\\).\nThe loss at this position is \\(-\\log(0.55) \\approx 0.598\\).\nIf the model had instead assigned “automaton” a probability of, say, \\(0.01\\), the loss would jump to \\(-\\log(0.01)\\approx 4.6\\) — cross-entropy penalizes confident wrong predictions much more heavily than uncertain ones."
   },
   {
+    "objectID": "lectures/transformer2.html#encoder",
+    "href": "lectures/transformer2.html#encoder",
+    "title": "Approaches to biomedical knowledge",
+    "section": "Comparison to Encoder",
+    "text": "Comparison to Encoder\n\nDecoder trains autoregressively on 100% of tokens processing prompts and answers in a unified way\n\n\nEncoders used Masked Language Modeling (MLM), where some tokens (~15%) are randomly masked with a dedicated MASK token1 \nSelf-attention is bidirectional for encoder (more in next lecture)\nThe output of the encoder is a contextually rich representation of the sequence\nShines for dense text embeddings, token classification, some vision backbones\n\nhttps://d2l.ai/chapter_transformers/encoders-decoders.html"
+  },
+  {
+    "objectID": "lectures/transformer2.html#full-encoder-decoder",
+    "href": "lectures/transformer2.html#full-encoder-decoder",
+    "title": "Approaches to biomedical knowledge",
+    "section": "Full Encoder-Decoder",
+    "text": "Full Encoder-Decoder\n\n\n\nSequence to sequence, shines when input and output have different lengths.\nTypical language examples are translation or summarization.\n\nBeyond text, these are widespread for multimodal problems.\nAsking questions about an image or automatic image captioning? These are (likely) encoder-decoder architectures\nAmazed at ChatGPT’s dictation to text? Speech (spectrograms) to text are done with OpenAI’s Whisper.\n\n\n\n\n     K V Q\n\n\n\n\nWhisper: Radford et al. 2023\nScreenshot from 3blue1brown’s video about attention, highly recommended."
+  },
+  {
+    "objectID": "lectures/transformer2.html#self-vs.-cross-attention",
+    "href": "lectures/transformer2.html#self-vs.-cross-attention",
+    "title": "Approaches to biomedical knowledge",
+    "section": "Self vs. Cross Attention",
+    "text": "Self vs. Cross Attention\n\n\n\n\n\n\n\n\nNote\n\n\nDecoder-only models can also perform seq2seq by treating the input as context and generating the output autoregressively.\n\n\n\n\nIn encoder-decoder models each cross-attention uses the full, contextually rich encoder output over all positions\nAttention is computed between the encoder output and tokens generated (at inference) so far (starting from &lt;BOS&gt; token) \n\n\n\n\n     K V Q \n\n\n\n\nVaswani A et al. (2017) Attention Is All You Need. arXiv 1706.03762\nImage from Hays (2026), Attention Mechanisms in Neural Networks. A Comprehensive Mathematical Treatment From Theory to Implementation"
+  },
+  {
+    "objectID": "lectures/transformer2.html#question",
+    "href": "lectures/transformer2.html#question",
+    "title": "Approaches to biomedical knowledge",
+    "section": "Question",
+    "text": "Question\n\n\nHow does self-attention scale with sequence length \\(n\\)?"
+  },
+  {
+    "objectID": "lectures/transformer2.html#answer",
+    "href": "lectures/transformer2.html#answer",
+    "title": "Approaches to biomedical knowledge",
+    "section": "Answer",
+    "text": "Answer\nThe cost of attention is quadratic. \\[\nA\\sim\\mathcal{O}(n^2)\n\\]\n\nOK, I know, it’s a bit more complicated than that.\nLeaving multi-headed attention out for now, there are really two terms. \nFor all (modern, large scale) purposes, \\(n^2\\) is what dominates.\nLots of research into this: Performers, SSMs such as Hyena/Mamba, Gated Delta Net, FlashAttention\n\n\nTable credit: Dive Into Deep Learning\nSee this for an accessible overview of linear attention"
+  },
+  {
+    "objectID": "lectures/transformer2.html#multihead",
+    "href": "lectures/transformer2.html#multihead",
+    "title": "Approaches to biomedical knowledge",
+    "section": "Multihead Attention",
+    "text": "Multihead Attention\n\n\n\n\n\nScaled dot-product attention\n\n\n\n\n\n\nMultihead attention – several attention layers running in parallel\n\n\n\n\nVaswani A et al. (2017) Attention Is All You Need. arXiv 1706.03762"
+  },
+  {
+    "objectID": "lectures/transformer2.html#multihead-attention",
+    "href": "lectures/transformer2.html#multihead-attention",
+    "title": "Approaches to biomedical knowledge",
+    "section": "Multihead Attention",
+    "text": "Multihead Attention\n\nInstead of performing a single attention function with \\(d_{hidden}\\)-dimensional keys, queries, and values\nIt is beneficial to linearly project the queries, keys, and values \\(h\\) times with different linear projections\nThe results are concatenated and once again projected, resulting in the final values\n\n\\[\n\\mathrm{MultiHead}(Q,K,V) = \\mathrm{Concat}(\\mathrm{head}_1, \\ldots,\\mathrm{head}_h)\\mathrm{W}^{O}\n\\]\nwhere\n\\[\n\\mathrm{head}_i = \\mathrm{Attention}(QW_i^Q, KW_i^K, VW_i^V)\n\\]\n\nIn the original paper, the authors use \\(h=8\\) (8 heads)\nThen, \\(d_k=d_v=d_{hidden}/h = 64\\) because \\(d_{hidden} =512\\) (In the paper \\(d_{hidden}\\) is called \\(d_{model}\\))\ndimension check: \\(W_i^Q\\) and \\(W_i^K\\) are \\(d_{hidden}\\times d_k\\), \\(W_i^V\\) is \\(d_{hidden}\\times d_v\\), and \\(\\mathrm{W}^{O}\\) is \\(hd_v \\times d_{hidden}\\)"
+  },
+  {
+    "objectID": "lectures/transformer2.html#multihead-attention-1",
+    "href": "lectures/transformer2.html#multihead-attention-1",
+    "title": "Approaches to biomedical knowledge",
+    "section": "Multihead Attention",
+    "text": "Multihead Attention\n\n\n\n\n\nEach head has its own Q,K,V matrices\nAll heads get the full input representation, but then learn their own \\(d_{hidden}/h\\) dimensional downprojectoins of Q,K,V\nAll heads compute attention scores in parallel\nMain benefit: Multihead attention allows the model to jointly attend to information from different representation subspaces at different positions. With a single attention head, averaging inhibits this.\nExample: some subject token needing both the verb next to it and a pronoun 60 tokens downstream.\n\ni.e., MHA yields better models!\n\n\n\n\n\n\nNote\n\n\n“only a subset of the embedding dimensions” means during training this machinery has no significant extra costs.\n\n\n\n\n\n\nVaswani A et al. (2017) Attention Is All You Need. arXiv 1706.03762"
+  },
+  {
+    "objectID": "lectures/transformer2.html#mha-step-by-step",
+    "href": "lectures/transformer2.html#mha-step-by-step",
+    "title": "Approaches to biomedical knowledge",
+    "section": "MHA Step by Step",
+    "text": "MHA Step by Step\n\n\n\n\nTensor\n\n\nOutput Dimension\n\n\nExample\n\n\nExplanation\n\n\n\n\n\n\nInput sequence [BOS] The quick brown fox jumps over the lazy dog [EOS]\n\n\n\n\n\n\nInput tokens with additional beginning/end of sequence tokens\n\n\n\n\nTokenized Input sequence [50256, 791, 4062, 14198, 39935, 35308, 927, 279, 16053, 5679, 50256]\n\n\n\\(N\\)\n\n\n\\(11\\)\n\n\nNumber of tokens, including [BOS]/[EOS]\n\n\n\n\n\\(\\mathbf{X}\\): Input embeddings\n\n\n\\(N\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\n\\(d_{hidden}\\) is the embedding dimension\n\n\n\n\n\\(\\mathbf{W}^{Q_i}\\): query weights \\(\\mathbf{W}^{K_i}\\): key weights \\(\\mathbf{W}^{V_i}\\): value weights\n\n\n\\(d_{hidden}\\times d_{mha}\\)\n\n\n\\(512\\times 64\\)\n\n\n\\(d_{mha}=d_{hidden}/h\\), where \\(h\\) is the number of heads each head has its own weight matrices\n\n\n\n\n\\(\\mathbf{Q}_i=\\mathbf{XW}^{Q_i}\\): query matrix \\(\\mathbf{K}_i=\\mathbf{XW}^{K_i}\\): key matrix \\(\\mathbf{V}_i=\\mathbf{XW}^{V_i}\\): value matrix\n\n\n\\(N\\times d_{mha}\\)\n\n\n\\(11\\times 64\\)\n\n\nall heads run in parallel\n\n\n\n\n\\(\\mathbf{Q}_i\\mathbf{K}_i^T\\): attention scores\n\n\n\\(N\\times N\\)\n\n\n\\(11\\times 11\\)\n\n\nHow well each token’s query matches the keys of the other tokens\n\n\n\n\n\\(\\mathrm{softmax}\\left(\\dfrac{\\mathbf{Q}_i\\mathbf{K_i}^T}{\\sqrt{d_k}}\\right)\\mathbf{V}_i\\)\n\n\n\\(N\\times d_{mha}\\)\n\n\n\\(11\\times 64\\)\n\n\nAttention weights applied to Values — context-aware token representations\n\n\n\n\nConcatenate head outputs\n\n\n\\(N\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\nAttention weights applied to Values — context-aware token representations\n\n\n\n\n\\(\\times\\ \\mathbf{W}^O\\): output projection\n\n\n\\(N\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\nIn MHA this matrix learns how to mix information from different heads.\n\n\n\n\nAdd & Norm\n\n\n\\(N\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\nResidual connection + LayerNorm (see Part 1)\n\n\n\n\nFFN: \\(\\text{GELU}(\\mathbf{X}W_1+b_1)W_2+b_2\\)\n\n\n\\(N\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\nPosition-wise, applied independently per token; expands to \\(d_{ff}\\) (e.g. \\(2048\\)) and projects back (see Part 1)\n\n\n\n\n\nGray background: Identical to single-head attention case\n\n\nAdapted from: Simon J Decoder-only inference: A step-by-step dive (video)"
+  },
+  {
+    "objectID": "lectures/transformer2.html#cost-mixture-of-experts",
+    "href": "lectures/transformer2.html#cost-mixture-of-experts",
+    "title": "Approaches to biomedical knowledge",
+    "section": "Cost: Mixture of Experts",
+    "text": "Cost: Mixture of Experts\n\nTons of research goes into keeping cost under control, we only cover a few points\nRemember FFNs are positionwise, one per token\nGPT-3 e.g. had 96 FFN layers, accounting for ~116B/175B of model parameters\nMixture of Experts: predates LLMs, but popularized in 2023-2024 by Mixtral 8x7B and DeepSeek\nCan we avoid every token using every parameter?\nSplit FFN into pieces and route each token to only a few (its top K experts)"
+  },
+  {
     "objectID": "lectures/transformer2.html#kvcache",
     "href": "lectures/transformer2.html#kvcache",
     "title": "Approaches to biomedical knowledge",
-    "section": "KV Cache",
-    "text": "KV Cache\n\nLet us return to the input processing (prefill) for decoder-only transformers\n\nInputs (tokenized prompt) are embedded and positionally encoded\nMultihead attention (MHA) computes keys and values (KV)\nLots of matrix multiplications, high usage of hardware accelerator on the GPU\n\nOutput is sequential (one token at a time)\n\nGenerated token is appended to previous input, …, again and again\nMHA process is repeated each time\nsequential means we cannot parallelize much!"
+    "section": "Inference Cost: The KV Cache",
+    "text": "Inference Cost: The KV Cache\n\nLet us return to the input processing for decoders at inference time:\n\nInputs (tokenized prompt) are embedded and positionally encoded.\nMultihead attention (MHA) computes keys and values (KV).\nLots of matrix multiplications, high usage of hardware accelerator on the GPU.\nOutput is sequential (one token at a time).\nGenerated token is appended to previous input, …, again and again.\nEach new token attends to all previous ones, MHA process is repeated each time.\n\n\nCan we avoid recomputing KV values again and again?\nWe only really need to compute KV values for the newly generated token\nKV of previous iterations stored in KV Cache."
   },
   {
     "objectID": "lectures/transformer2.html#kv-cache",
     "href": "lectures/transformer2.html#kv-cache",
     "title": "Approaches to biomedical knowledge",
     "section": "KV Cache",
-    "text": "KV Cache\n\nCan we avoid recomputing KV values again and again?\nWe only really need to compute KV values for the newly generated token\nThe KV Cache stores the keys and values for all tokens we have previously generated\n\n\n\n\n\n\n\n\nWe do not need to regenerate keys or values for “I” and “love” when we generate a new token “tofu”\nQueries are never cached and never reused, for any token, at any step.\n\na query is only ever used once, at the moment its own token is being generated, to compute that token’s output.\n\nWe need to compute: Q, K, V for the new token “tofu”: all three must be computed fresh — Q because it’s a brand-new token needing its own query, and K/V because “tofu” also needs to contribute its own key/value pair to the cache for future tokens to attend to."
+    "text": "KV Cache\n\nThis cost does not exist during training (remember teacher forcing)\nThe KV Cache stores the keys and values for all tokens we have previously generated\n\n\n\n\n\nWe do not need to regenerate keys or values for “I” and “love” when we generate a new token “tofu”\nQueries are never cached and never reused, for any token, at any step.\n\n\nA query is only ever used once, at the moment its own token is being generated, to compute that token’s output.\n\n\nWe need to compute: Q, K, V for the new token “tofu”: all three must be computed fresh — Q because it’s a brand-new token needing its own query, and K/V because “tofu” also needs to contribute its own key/value pair to the cache for future tokens to attend to."
   },
   {
     "objectID": "lectures/transformer2.html#kv-cache-1",
     "href": "lectures/transformer2.html#kv-cache-1",
     "title": "Approaches to biomedical knowledge",
     "section": "KV Cache",
-    "text": "KV Cache\n\n\n\n\n\n\nWhen processing \\(\\mathrm{token}[k]\\), we only need the \\(k^{th}\\) row of \\(\\mathbf{Q}\\).\nWhen processing \\(\\mathrm{token}[k]\\), we need the full \\(K\\) and \\(V\\) tensons, but we can mostly reuse the cached values\nAdd the value for \\(k+1\\) as we go along\n\n\nImage credit: Generative LLM inference with Neuron (https://awsdocs-neuron.readthedocs-hosted.com/)"
+    "text": "KV Cache\n\n\n\n\n\n\nWhen processing \\(\\mathrm{token}[k]\\), we only need the \\(k^{th}\\) row of \\(\\mathbf{Q}\\).\nWhen processing \\(\\mathrm{token}[k]\\), we need the full \\(K\\) and \\(V\\) tensors, but we can mostly reuse the cached values\nAdd the value for \\(k+1\\) as we go along\n\n\nImage credit: Generative LLM inference with Neuron (https://awsdocs-neuron.readthedocs-hosted.com/)"
   },
   {
     "objectID": "lectures/transformer2.html#kv-cache-size",
     "href": "lectures/transformer2.html#kv-cache-size",
     "title": "Approaches to biomedical knowledge",
     "section": "KV Cache: Size",
-    "text": "KV Cache: Size\n\nThe Cache size (FP16) can be calculated as\n\n\\[\n2\\times 2\\times\\text{batch-size}\\times\\text{seq-length}\\times\\text{num-layers}\\times\\text{embedding dimension}\n\\] - We need to multiply by 2 because we have \\(K\\) and \\(V\\) - We need to multiply by 2 again because we have 16 bits (FP16) - Usually gigabytes of memory required - Many different attempts to shrink cache size to allow the batch size to be increased\n\nHBM:\n\nThe data for the KV Cache is typically stored in the High-Bandwidth Memory, which is off GPU\nQuadratic complexity for KV Cache access"
+    "text": "KV Cache: Size\n\\[\n\\text{Cache Size} = 2\\times 2\\times\\text{batch-size}\\times\\text{seq-length}\\times\\text{num-layers}\\times\\text{embedding dimension}\n\\]\n\nWe need to multiply by 2 because we have \\(K\\) and \\(V\\)\nWe need to multiply by 2 again because we have 16 bits (FP16)\nUsually gigabytes of memory required\nMany different attempts to shrink cache size to allow the batch size to be increased\nPractical example: Meditron3-70B required ~140GB memory, on two A100s with 80GB memory each (parallel GPU node) not too much left for KV memory. Solution? Select a smaller batch size.\n\n\nHBM:\n\nThe data for the KV Cache is typically stored in the High-Bandwidth Memory, which is off GPU\nQuadratic complexity for KV Cache access"
   },
   {
-    "objectID": "lectures/transformer2.html#multihead-latent-attention",
-    "href": "lectures/transformer2.html#multihead-latent-attention",
+    "objectID": "lectures/transformer2.html#other-attention",
+    "href": "lectures/transformer2.html#other-attention",
     "title": "Approaches to biomedical knowledge",
-    "section": "Multihead latent attention",
-    "text": "Multihead latent attention\n\nIntroduced by DeepSeek for version 2\n\n\n\nSome previous approaches to reduce size of KV Cache used fewer keys and values (CQA, MQA)\nMLA\n\nDoes not cache K and V\nuses a low-rank representation that is learned during training and cached\nalso learn a projection matrix to shring K and V during training\nMuch lower KV cache usage (90%+ savings)\n5-6x inference speedup\nHgher accuracy than vanilla MHA"
+    "section": "Multi-Query and Grouped Query Attention",
+    "text": "Multi-Query and Grouped Query Attention\n\n1 KV value per head, per past token, per layer: large memory requirement!\nWhat about sharing keys and values across heads, while each keeps their query?\nThat’s Multi-Query Attention (MQA). Works well, but on complex tasks heads are less specialized.\nSolution: middle ground between 1 KV / head and 1 for all, Grouped-Query Attention\nMQA and MHA are two extrems, GQA sits in the middle and has become the standard. \n\n\nMQA: Shazeer, N. (2019). Fast Transformer Decoding: One Write-Head is All You Need\nAinslie et al. (2023). GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints. EMNLP 2023.\nLots of this slide comes from these blogposts by conscious engines, highly recommended."
   },
   {
-    "objectID": "lectures/transformer2.html#multihead-latent-attention-1",
-    "href": "lectures/transformer2.html#multihead-latent-attention-1",
+    "objectID": "lectures/transformer2.html#alternative-multihead-latent-attention",
+    "href": "lectures/transformer2.html#alternative-multihead-latent-attention",
     "title": "Approaches to biomedical knowledge",
-    "section": "Multihead latent attention",
-    "text": "Multihead latent attention\n\n\n\n\nTensor\n\n\nDimension\n\n\nExample\n\n\nExplanation\n\n\n\n\n\n\n\\(\\mathbf{X}\\): input embeddings\n\n\n\\(N\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\nEmbedded input tokens\n\n\n\n\n\\(\\mathbf{W}^{Q_i}\\): query weights \\(\\mathbf{W}^{K_i}\\): key weights \\(\\mathbf{W}^{V_i}\\): value weights\n\n\n\\(d_{hidden}\\times d_{mha}\\)\n\n\n\\(512\\times 64\\)\n\n\n\\(d_{mha}=d_{hidden}/h\\), where \\(h\\) is the number of heads each head has its own weight matrices\n\n\n\n\n\\(W_{down}\\): down-projection matrix\\(W_{up}\\): up-projection matrix\n\n\n\\(d_{mha}\\times d_{mha-latent}\\)\\(d_{latent}\\times d_{hidden}\\)\n\n\n\\(64\\times 4\\)\\(32\\times 512\\)\n\n\n\\(d_{latent}\\) should be much smaller than \\(d_{hidden}\\) (here, \\(d_{latent}=32\\) and \\(d_{hidden}=512\\)) \\(d_{mha-latent} = d_{latent}/h\\) where \\(h\\) is the number of attention heads (e.g. \\(8\\))\n\n\n\n\n\\(\\mathbf{Q}_i=\\mathbf{XW}^{Q_i}\\): query matrix \\(\\mathbf{K}_i=\\mathbf{XW}^{K_i}\\mathbf{W}_{down}\\): key matrix \\(\\mathbf{V}_i=\\mathbf{XW}^{V_i}\\mathbf{W}_{down}\\): value matrix\n\n\n\\(N\\times d_{mha}\\)\\(N\\times d_{mha-latent}\\)\n\n\n\\(11\\times 64\\)\\(11\\times 4\\)\\(11\\times 4\\)\n\n\nall heads run in parallel\n\n\n\n\n\\(\\mathbf{Q}_i\\mathbf{W}_{down}\\mathbf{K}_i^T\\): attention scores\n\n\n\\(N\\times N\\)\n\n\n\\(11\\times 11\\)\n\n\nAll heads run in parallel. \\(Q\\) is down-projected for this calculation only and not cached.\n\n\n\n\n\\(\\mathrm{softmax}\\left(\\dfrac{\\mathbf{Q}_i\\mathbf{W}_{down}\\mathbf{K}_i^T}{\\sqrt{d_k}}\\right)\\mathbf{V}_i\\)\n\n\n\\(N\\times d_{mha-latent}\\)\n\n\n\\(11\\times 4\\)\n\n\nAttention weights applied to Values — all heads run this in parallel\n\n\n\n\nConcatenate head outputs\n\n\n\\(N\\times d_{latent}\\)\n\n\n\\(11\\times 32\\)\n\n\n\n\n\n\n\\(\\mathrm{Outputs}\\times \\mathbf{W}_{up}\\)\n\n\n\\(N\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\nProject output back to original dimension\n\n\n\n\nRemaining steps\n\n\n\\(\\ldots\\)\n\n\n\\(\\ldots\\)\n\n\nas before\n\n\n\n\n\n\nThe \\(d_{hidden}\\) dimension is hurting us. Let’s downproject from 512 to 32.\nBecause we are doing multihead attention, we project 64 to 4 (same factor)\nK and V are stored in KV cache and are \\(d_{hidden}/d_{latent}\\) times smaller–\\(512/32=16\\)\nThe tradeoff is that there is an extra matmut to compute \\(K_i\\) and \\(V_i\\)\n\\(Q\\) is not changed because it is not cached!\n\n\n\nDeepSeek-AI (2024) DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model. arXiv 2405.04434"
+    "section": "Alternative: Multihead Latent Attention",
+    "text": "Alternative: Multihead Latent Attention\n\nIntroduced by DeepSeek for version 2\n\n\n\nDoes not cache K and V.\nUses a low-rank representation that is learned during training and cached.\nAlso learn a projection matrix to shrink K and V during training.\nMuch lower KV cache usage (90%+ savings).\n5-6x inference speedup.\nHigher accuracy than vanilla MHA."
   },
   {
-    "objectID": "lectures/transformer2.html#lora",
-    "href": "lectures/transformer2.html#lora",
+    "objectID": "lectures/transformer2.html#dimensions-of-mla",
+    "href": "lectures/transformer2.html#dimensions-of-mla",
     "title": "Approaches to biomedical knowledge",
-    "section": "LORA",
-    "text": "LORA\n\nWe will return to low-rank approximation (LORA) in a subsequent lecture\n\n\n\nLu J (2024) Low-Rank Approximation, Adaptation, and Other Tales. arXiv 2408.05883"
+    "section": "Dimensions of MLA",
+    "text": "Dimensions of MLA\n\n\n\n\nTensor\n\n\nOutput Dimension\n\n\nExample\n\n\nExplanation\n\n\n\n\n\n\n\\(\\mathbf{X}\\): input embeddings\n\n\n\\(N\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\nEmbedded input tokens\n\n\n\n\n\\(\\mathbf{W}^{Q_i}\\): query weights \\(\\mathbf{W}^{K_i}\\): key weights \\(\\mathbf{W}^{V_i}\\): value weights\n\n\n\\(d_{hidden}\\times d_{mha}\\)\n\n\n\\(512\\times 64\\)\n\n\n\\(d_{mha}=d_{hidden}/h\\), where \\(h\\) is the number of heads each head has its own weight matrices\n\n\n\n\n\\(W_{down}\\): down-projection matrix\\(W_{up}\\): up-projection matrix\n\n\n\\(d_{mha}\\times d_{mha-latent}\\)\\(d_{latent}\\times d_{hidden}\\)\n\n\n\\(64\\times 4\\)\\(32\\times 512\\)\n\n\n\\(d_{latent}\\) should be much smaller than \\(d_{hidden}\\) (here, \\(d_{latent}=32\\) and \\(d_{hidden}=512\\)) \\(d_{mha-latent} = d_{latent}/h\\) where \\(h\\) is the number of attention heads (e.g. \\(8\\))\n\n\n\n\n\\(\\mathbf{Q}_i=\\mathbf{XW}^{Q_i}\\): query matrix \\(\\mathbf{K}_i=\\mathbf{XW}^{K_i}\\mathbf{W}_{down}\\): key matrix \\(\\mathbf{V}_i=\\mathbf{XW}^{V_i}\\mathbf{W}_{down}\\): value matrix\n\n\n\\(N\\times d_{mha}\\)\\(N\\times d_{mha-latent}\\)\n\n\n\\(11\\times 64\\)\\(11\\times 4\\)\\(11\\times 4\\)\n\n\nall heads run in parallel\n\n\n\n\n\\(\\mathbf{Q}_i\\mathbf{W}_{down}\\mathbf{K}_i^T\\): attention scores\n\n\n\\(N\\times N\\)\n\n\n\\(11\\times 11\\)\n\n\nAll heads run in parallel. \\(Q\\) is down-projected for this calculation only and not cached.\n\n\n\n\n\\(\\mathrm{softmax}\\left(\\dfrac{\\mathbf{Q}_i\\mathbf{W}_{down}\\mathbf{K}_i^T}{\\sqrt{d_k}}\\right)\\mathbf{V}_i\\)\n\n\n\\(N\\times d_{mha-latent}\\)\n\n\n\\(11\\times 4\\)\n\n\nAttention weights applied to Values — all heads run this in parallel\n\n\n\n\nConcatenate head outputs\n\n\n\\(N\\times d_{latent}\\)\n\n\n\\(11\\times 32\\)\n\n\n\n\n\n\n\\(\\mathrm{Outputs}\\times \\mathbf{W}_{up}\\)\n\n\n\\(N\\times d_{hidden}\\)\n\n\n\\(11\\times 512\\)\n\n\nProject output back to original dimension\n\n\n\n\nRemaining steps\n\n\n\\(\\ldots\\)\n\n\n\\(\\ldots\\)\n\n\nas before\n\n\n\n\n\n\nThe \\(d_{hidden}\\) dimension is hurting us. Let’s downproject from 512 to 32.\nBecause we are doing multihead attention, we project 64 to 4 (same factor)\nK and V are stored in KV cache and are \\(d_{hidden}/d_{latent}\\) times smaller–\\(512/32=16\\)\nThe tradeoff is that there is an extra matmut to compute \\(K_i\\) and \\(V_i\\)\n\\(Q\\) is not changed because it is not cached!\n\n\n\nDeepSeek-AI (2024) DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model. arXiv 2405.04434"
+  },
+  {
+    "objectID": "lectures/transformer2.html#pretraining",
+    "href": "lectures/transformer2.html#pretraining",
+    "title": "Approaches to biomedical knowledge",
+    "section": "Pretraining",
+    "text": "Pretraining\n\nTraditional ML:\n\nTrain a separate model for each task from scratch.\n\n\n\nSome ML tasks are similar. For instance:\n\nSpam detection\nSentiment Analysis\nMachine translation\n\nAll three tasks require the model to understand natural language.\nThe transfer learning approach reused a trained model for a new task by “tuning” the previously trained model.\nLLMs take this approach to an extreme: Pretraining a Foundation Model to later adapt to multiple tasks.\nPre-training is the foundation for the power of Large Language Models.\nTrain by predicting the next work (token) on large collections of text data."
+  },
+  {
+    "objectID": "lectures/transformer2.html#pretraining-1",
+    "href": "lectures/transformer2.html#pretraining-1",
+    "title": "Approaches to biomedical knowledge",
+    "section": "Pretraining",
+    "text": "Pretraining\n\nMost LLMs are trained on general data (“all” web pages, “all” books, etc.).\nConversation text may help LLMs get better at chatting (train on social media data, e.g., Reddit).\nBooks: May help LLMs “understand” complicated topics better than webpages/social media.\nStack exchange/GitHub: Help LLMs “understand” code.\n\n\n\nLLM\nParameters\nTraining tokens\nSize (16-bit)\n\n\n\n\nLlama 2 (2023)\n7B / 13B / 70B\n~2T\n~14 / 26 / 140 GB\n\n\nMistral 7B (2023)\n7B\nNot reported\n~14 GB\n\n\nGPT-4 (2023)\n~1.8T (estimate)\nNot disclosed\nNot disclosed\n\n\nLlama 3.1 (2024)\n405B\n15.6T\n~810 GB\n\n\nDeepSeek-V3 (2024)\n671B-A37B\n14.8T\n~1.34 TB\n\n\nLlama 4 Scout (2025)\n109B-A17B\n~40T\n~218 GB\n\n\nQwen3-235B (2025)\n235B-A22B\n~36T\n~470 GB\n\n\nGLM-5 (2026)\n744B-A40B\n28.5T\n~1.49 TB\n\n\nMistral 5 Nano (2026)\n95B-A7B\nNot reported\n~190 GB\n\n\nMistral 5 Flash (2026)\n422B-A24B\nNot reported\n~844 GB"
+  },
+  {
+    "objectID": "lectures/transformer2.html#pretraining-size-matters",
+    "href": "lectures/transformer2.html#pretraining-size-matters",
+    "title": "Approaches to biomedical knowledge",
+    "section": "Pretraining: Size matters",
+    "text": "Pretraining: Size matters\n\n\nLanguage modeling performance improves smoothly as we increase the model size, datasetset size, and amount of compute used for training.\nConversely, the authors found very weak dependence on many architectural and optimization hyperparameters.\n\n\nKaplan J et al. (2020) Scaling Laws for Neural Language Models. arXiv 2001.08361"
+  },
+  {
+    "objectID": "lectures/transformer2.html#optimal-model-size",
+    "href": "lectures/transformer2.html#optimal-model-size",
+    "title": "Approaches to biomedical knowledge",
+    "section": "Optimal Model Size",
+    "text": "Optimal Model Size\n\nOn the other hand, what if we have a fixed compute budget and cannot increase the number of parameters or the amount of data without limit?\nThe authors investigated the optimal model size and number of tokens for training a transformer language model under a given compute budget (IsoFLOP curves below).\nThey found that current large language models are significantly undertrained, a consequence of the recent focus on scaling language models whilst keeping the amount of training data constant.\n\n\n\n\n\n\n\nHoffmann J et al. (2022) Training Compute-Optimal Large Language Models. arXiv 2203.15556"
+  },
+  {
+    "objectID": "lectures/transformer2.html#fine-tuning",
+    "href": "lectures/transformer2.html#fine-tuning",
+    "title": "Approaches to biomedical knowledge",
+    "section": "After Pretraining: Adapting Models to Tasks",
+    "text": "After Pretraining: Adapting Models to Tasks\n\n\n\n\n\n\nNote\n\n\nPretraining (self-supervised) teaches statistical structure and patterns of language. A pretrained model can be used as is, conditioned by prompting techniques, supplied with external knowledge, or further trained (i.e. fine tuned) to change its behaviour. We will see some of these later in the course, here just an overview:\n\n\n\n\nChatbots are obtained, among other things, via instruction fine tuning (IFT)\nThese can be prompted and adapted to a domain without changing parameters with a variety of techniques:\n\nZero shot: direct prompting\n\\(k\\)-shot: provide \\(k\\) input-output examples together with the prompt\nCoT: chain of thought, where a model is encouraged to reason step by step\nRAG: retrieval augmented generation, providing extra context dynamically at inference\n\nIFT is a special case of supervised FT (similar to traditional supervised training)\nContinued pretraining on a domain (e.g. medical texts) is also possible, see e.g. Meditron\nPreference optimization/alignment: optimize model using preference data, e.g. RLHF or DPO"
+  },
+  {
+    "objectID": "lectures/transformer2.html#fine-tuning-1",
+    "href": "lectures/transformer2.html#fine-tuning-1",
+    "title": "Approaches to biomedical knowledge",
+    "section": "Fine Tuning",
+    "text": "Fine Tuning\n\n\n\n\n\n\n\n\n\n\n\nApproach\nWhat is trained?\nMain idea\nPros\nCons\n\n\n\n\nLinear probing\nTask-specific head only\nFreeze backbone, train classifier on its representations.\nCheap and simple\nOnly probes what is already in the model\n\n\nFull fine-tuning\nAll model parameters\nUpdate the entire model using task-specific data.\nMost Flexible\nExpensive, risks “forgetting”\n\n\nParameter Efficient Fine Tuning (PEFT)\nSmall subset/added parameters\nAdapt model keeping most pretrained weights frozen.\nCheap, efficient, may help with “catastrophic forgetting”\nLess powerful than full FT\n\n\n\n\n\n\nLinear probing tests what is already represented; full fine-tuning changes the whole model; PEFT changes only a small part of it.\nContinued pretraining and SFT describe what training objective/data you use, full fine-tuning and PEFT describe which parameters you update."
+  },
+  {
+    "objectID": "lectures/transformer2.html#parameter-efficient-fine-tuning-taxonomy",
+    "href": "lectures/transformer2.html#parameter-efficient-fine-tuning-taxonomy",
+    "title": "Approaches to biomedical knowledge",
+    "section": "Parameter Efficient Fine Tuning Taxonomy",
+    "text": "Parameter Efficient Fine Tuning Taxonomy\n\nPEFT reduces the number of trainable parameters\nThus limiting interference with pretrained weights, which can help avoiding “catastrophic forgetting”\nThis can (not guaranteed!) improve robustness in situations with few datapoints\n\nHuggingface found (on a subset of models/GitHub repos) that most (&gt;90%?) PEFT is Low Rank Adaptation (LoRA)\n\n\n\nTaxonomy of PEFT from Lialin et al. (2023) Scaling Down to Scale Up: A Guide to Parameter-Efficient Fine-Tuning"
+  },
+  {
+    "objectID": "lectures/transformer2.html#low-rank-adaptation",
+    "href": "lectures/transformer2.html#low-rank-adaptation",
+    "title": "Approaches to biomedical knowledge",
+    "section": "Low-Rank Adaptation",
+    "text": "Low-Rank Adaptation\n\n\nOverparametrized models have a low intrinsic dimension; well known in deep learning and predates LoRA\nAghajanyan et al.: even when dense layers have full rank weight matrices, adapting a pretrained language model to a specific task is intrinsically low dimensional.\nHu et al. are the first to hypothesize the change in weights for task adaptation is low rank\nIdea: keep the model weights frozen and train an additional, small low rank (4 or 8 in the paper) adapter\n\n\n\nAghajanyan et al. (2020); Intrinsic Dimensionality Explains the Effectiveness of Language Model Fine-Tuning\nHu et al. (2021); LoRA: Low-Rank Adaptation of Large Language Models\nLu J (2024) Low-Rank Approximation, Adaptation, and Other Tales. arXiv 2408.05883"
+  },
+  {
+    "objectID": "lectures/transformer2.html#a-taste-of-loras-efficiency",
+    "href": "lectures/transformer2.html#a-taste-of-loras-efficiency",
+    "title": "Approaches to biomedical knowledge",
+    "section": "A Taste of LoRA’s Efficiency",
+    "text": "A Taste of LoRA’s Efficiency\n\nThey apply it only to attention weights and, after testing, only to \\(W_q\\) and \\(W_v\\)\nTheir largest test: for GPT-3 175B trained with Adam VRAM consumption goes from 1.2TB to 350GB\nDifferent tasks require different adaptations, and full FT requires storing the whole model\nGPT-3 on disk: 350GB, \\(\\Delta W\\) 35MB. Need 10 fine tuned models with the same pretrained backbone?\n\\(Disk = 350\\text{GB} + 35\\text{MB} \\times 10=350.35\\text{GB}\\), only \\(0.01\\%\\) of parameters. That is a factor 10,000!\n“A more general form of fine-tuning allows the training of a subset of the pre-trained parameters. LoRA takes a step further and does not require the accumulated gradient update to weight matrices to have full-rank during adaptation.”\n\n\nAghajanyan et al. (2020); Intrinsic Dimensionality Explains the Effectiveness of Language Model Fine-Tuning\nHu et al. (2021); LoRA: Low-Rank Adaptation of Large Language Models\nLu J (2024) Low-Rank Approximation, Adaptation, and Other Tales. arXiv 2408.05883"
+  },
+  {
+    "objectID": "lectures/transformer2.html#lora-internals",
+    "href": "lectures/transformer2.html#lora-internals",
+    "title": "Approaches to biomedical knowledge",
+    "section": "LoRA Internals",
+    "text": "LoRA Internals\n\\[\nW_{\\text{FT}}=W_{\\text{pretrained}}+\\Delta W,\\quad \\Delta W = B\\cdot A\\,,\\quad\\text{with } B\\in \\mathbb{R}^{m,k},\\,A\\in \\mathbb{R}^{k,n}\\,,\\quad k\\ll \\min (m,n)\\,.\n\\] \n\nAt inference time just sum the matrices, virtually no overhead (unlike other methods)\nTheir analysis based on singular value decomposition suggests \\(\\Delta W\\) is correlated with \\(W\\), meaning certain features necessary for the downstream task were already present\n\\(\\Delta W\\) with a tiny rank \\(r=4\\) “amplifies directions that are not emphasized in \\(W\\)”, by ~21.5 in their experiment!"
   },
   {
     "objectID": "lectures/transformer2.html#sources",
     "href": "lectures/transformer2.html#sources",
     "title": "Approaches to biomedical knowledge",
     "section": "Sources",
-    "text": "Sources\n\nVaswani A et al. (2017) Attention Is All You Need. arXiv 1706.03762\nTurner RE (2026) An Introduction to Transformers. arXiv 2304.10557\nAllamar J (Blog) The Illustrated GPT-2 (Visualizing Transformer Language Models)\nSimon J Decoder-only inference: A step-by-step dive (video)"
+    "text": "Sources\n\nVaswani A et al. (2017) Attention Is All You Need. arXiv 1706.03762\nTurner RE (2026) An Introduction to Transformers. arXiv 2304.10557\nAllamar J (Blog) The Illustrated GPT-2 (Visualizing Transformer Language Models)\nSimon J Decoder-only inference: A step-by-step dive (video)\nCS 601.471/671 NLP: Self-supervised Models, Johns Hopkins University - Spring 2025\nStory of Attention Bloposts by Conscious Engines\nOriginal LoRA paper, very readable: Hu et al. (2021); LoRA: Low-Rank Adaptation of Large Language Models\n3blue1brown’s video about attention, highly recommended."
   },
   {
     "objectID": "notebooks/hpo_vectorization.html",
