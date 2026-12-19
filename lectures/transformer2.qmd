@@ -43,7 +43,7 @@ Short reference: [How Powerful are Decoder-Only Transformer Neural Models?](http
 - [Pretraining](#pretraining)
 - [Fine Tuning](#fine-tuning)
 
-## Transformer models {#recap}
+## Transformer Models {#recap}
 
 ![](./img/transformer-evolution.png){width=40% fig-align="center"}
 
@@ -52,7 +52,7 @@ Yang et al. (2023) [Harnessing the Power of LLMs in Practice: A Survey on ChatGP
 Amatriain X et al. (2024) [Transformer models: an introduction and catalog. arXiv 2302.07730](https://arxiv.org/abs/2302.07730)
 :::
 
-## Transformer models
+## Transformer Models
 
 ::: {.mybox}
 **An embarassment of riches**
@@ -80,7 +80,7 @@ A 2026 version of the LLM evolutionary tree is hard to find and to visualize, bu
 
 <table class="reveal-table small-table">
   <thead>
-    <tr><th>Tensor</th><th>Dimension</th><th>Example</th><th>Explanation</th></tr>
+    <tr><th>Tensor</th><th>Output Dimension</th><th>Example</th><th>Explanation</th></tr>
   </thead>
   <tbody>
     <tr class="fragment"><td>Input sequence <br/>[BOS] The quick brown fox jumps over the lazy dog [EOS]</td><td></td><td></td><td>Input tokens with additional beginning/end of sequence tokens</td></tr>
@@ -112,7 +112,7 @@ This recap shows single-head attention, so $d_k=d_{hidden}$
 Adapted from: Simon J Decoder-only inference: A step-by-step dive ([video](https://www.youtube.com/watch?v=cl3MAhAr9-M))
 :::
 
-## Decoder models {#decoders}
+## Decoder Models {#decoders}
 
 ::: {.mybox}
 A **decoder-only transformer** is an autoregressive neural network architecture that uses masked causal self-attention to predict the next token in a sequence.
@@ -121,12 +121,15 @@ A **decoder-only transformer** is an autoregressive neural network architecture 
 :::: {.columns}
 ::: { .column width=70%}
 - **Input processing**:
-  - GPT-like models are decoder-only models
-  - Inputs (i.e., tokenized prompt) are embedded and encoded
-  - Positional encodings are added to the input embeddings
-  - Attention calculation, similar to previously described
-  - Large matrix multiplications, heavy usage of GPU hardward accelerator
-  - Parallel process
+
+  :::{.incremental}
+  - GPT-like models are decoder-only models.
+  - Inputs (i.e., tokenized prompt) are embedded.
+  - Positional encodings are added to the input embeddings.
+  - Attention calculation, similar to previously described.
+  - Large matrix multiplications, heavy usage of GPU hardward accelerator.
+  - Parallel process.
+  :::
 :::
 
 ::: { .column width=30%}
@@ -138,16 +141,16 @@ A **decoder-only transformer** is an autoregressive neural network architecture 
 image: Perez L et al. (2021)[Automatic Code Generation using Pre-Trained Language Models. arXiv 2102.10535](https://arxiv.org/abs/2102.10535)
 :::
 
-## Output generation
+## Output Generation
 
 - Unlike input generation, output generation is a sequential process
-  - The answer is generated one token at a time
-  - Each generated token is appended to the previous input
-  - Process repeated until we get an $\langle \mathrm{EOS}\rangle$ token[^1] or the maximum length is reached
+  1. The answer is generated one token at a time
+  2. Each generated token is appended to the previous input
+  3. Process repeated until we get an $\langle \mathrm{EOS}\rangle$ token[^1] or the maximum length is reached
 
 [^1]: EOS=end of sequence
 
-## Autoregressive text generation
+## Autoregressive Text Generation
 
 ```{python}
 #| echo: false
@@ -165,15 +168,27 @@ decoder_loop()
 - Output is generated one token at a time
 :::
 
-## Text generation: step by step
+## Text generation: Step by Step
+
+:::{.mybox}
+1. **Understand the context:** During prefill, the model processes the entire input sequence and produces context-aware representations for all tokens.
+
+:::{.incremental}
+2. **Focus on the last token:** The representation of the last token summarizes the relevant preceding context and is used to predict what comes next.
+3. **Calculate probabilities:** A linear projection converts this representation into scores (logits) for every token in the vocabulary. Softmax turns these scores into probabilities.
+4. **Choose the next token:** A decoding strategy selects the next token based on these probabilities.
+:::
+
+:::
+
 
 <table class="reveal-table small-table">
   <thead>
-    <tr><th>Tensor</th><th>Dimension</th><th>Example</th><th>Explanation</th></tr>
+    <tr><th>Tensor</th><th>Output Dimension</th><th>Example</th><th>Explanation</th></tr>
   </thead>
   <tbody>
-    <tr class="fragment"><td>Attention output for the input sequence <br/>(aka prefill)</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>This matrix represets the input embeddings that have been **updated** to consider the context of other tokens</td></tr>
-    <tr class="fragment"><td>Attention output for the **last** token</td><td>$1\times d_{hidden}$ </td><td>$1\times 512$</td><td> </td></tr>
+    <tr class="fragment"><td>Attention output for the input sequence (aka prefill)</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>This matrix represets the input embeddings that have been **updated** to consider the context of other tokens</td></tr>
+    <tr class="fragment"><td>Attention output for the **last** token</td><td>$1\times d_{hidden}$ </td><td>$1\times 512$</td><td> The final token's representation incorporates information from all preceding tokens and is used to predict the next token.</td></tr>
     <tr class="fragment"><td>$\mathbf{W}_{out}$: linear layer<br/>(aka project layer)</td><td>$V\times d_{hidden}$ </td><td>$100,000\times 512$ </td><td>$V$ is the vocabulary size, i.e., number of tokens </td></tr>
     <tr class="fragment"><td>$\text{Logits} = \text{attention output}\times \mathbf{W}_{out}^T$</td><td>$1\times V$</td><td>$1\times 100,000$ </td><td>Raw scores for all tokens </td></tr>
      <tr class="fragment"><td>$\text{softmax}(\text{Logits})$</td><td>$1\times V$</td><td>$1\times 100,000$ </td><td> token probabilities</td></tr>
@@ -181,30 +196,37 @@ decoder_loop()
 </tbody>
 </table>
 
-## Token decoding: Deterministic Methods {#decoding}
+
+## Token Decoding: Deterministic Methods {#decoding}
 
 ::: {.mybox}
 **Deterministic methods**:
 
-- generate text by selecting the continuation with the highest probability determined by the LM.
+Generate text by selecting the continuation with the highest probability determined by the LM.
 :::
 
-- Deterministic methods may lead to model degeneration
-  - output becomes "unnatural"
-  - output is marked repetitive and overly predictable language.
-  - text lacks variety and fails to reflect natural human expression.
+- Deterministic methods may lead to model degeneration:
 
-## Token decoding: greedy search
+  :::{.incremental}
+  - Output becomes "unnatural".
+  - Output is repetitive and uses overly predictable language.
+  - Text lacks variety and fails to reflect natural human expression.
+  :::
 
-- Greedy search selects the word with the highest probability as its next word at each timestep
+## Token Decoding: Greedy Search
+
+- Greedy search selects the word with the highest probability as its next word *at each timestep*.
 
 $$
 \arg \max_w P(w\mid w_1:w_{t-1})
 $$
 
+:::{.incremental}
 - Greedy search continues in this way until reaching either an end-of-sequence (EOS) token or a maximum timestep $T$.
-- Greedy search may overlook high-probability words that are accessible only after a lower-probability word.
+- Greedy search may overlook high-probability words that are accessible only after a lower-probability word. 
+- In other words: Choosing the best next word does not necessarily mean choosing the best sentence.
 - As a result, greedy decoding does not formally guarantee a global optimum of the decoding objective, as its choices are only locally optimal.
+:::
 
 ::: {.small-text}
 - Other deterministic methods include beam search and contrastive search
@@ -214,7 +236,7 @@ $$
 Wang, Haoran et al. (2026) [Beyond Tokens: A Survey on Decoding Methods for Large Language and Vision-Language Models. SIGKDD Explor. Newsl. 28:1931-0145](https://doi.org/10.1145/3820356.3820357)
 :::
 
-## Token decoding: Stochastic methods
+## Token Decoding: Stochastic Methods
 
 ::: {.mybox}
 **Stochastic methods**:
@@ -226,12 +248,14 @@ In contrast, the output from deterministic methods shows minimal variance, resul
 
 - Stochastic approaches introduce randomness during the decoding process, leading to more diverse and natural text generation.
 
-## Token decoding: Top-$k$ sampling
+## Token Decoding: Top-$k$ Sampling
 
+:::{.incremental}
 - The $k$ most probable next words are selected[^2]
 - The probability of the $k$ top words is redistributed to form a new distribution, i.e., the probabilities of these k tokens are then normalized to sum to 1, resulting in a truncated distribution.
 - A token is then randomly sampled from this distribution and appended to the current sequence.
 - This process is repeated iteratively until a termination condition is satisfied.
+:::
 
 [^2]: $k$ is typically to chosen to be a number such as 10, i.e., much less than the full token count
 
@@ -239,25 +263,32 @@ In contrast, the output from deterministic methods shows minimal variance, resul
 Fan A (2018) \[Hierarchical Neural Story Generation. arXiv 1805.04833\]https://arxiv.org/abs/1805.04833)
 :::
 
-## Token decoding: Top-$p$ (Nucleus) Sampling
+## Token Decoding: Top-$p$ (Nucleus) Sampling
 
+:::{.incremental}
 - Selects the smallest set of words whose cumulative probability meets or exceeds a predefined threshold $p$.
 - Rather than sampling exclusively from the top $k$ most probable words, Top-$p$ redistributes the probability mass across this dynamic set.
 - This adaptive approach allows the size of the word set (i.e., the number of included words) to increase or decrease based on the shape of the next-token probability distribution.
-- Rest of approach is identical
+- Rest of approach is identical.
 
-::: {.tiny-credit}
-Holtzman A (2020) \[The Curious Case of Neural Text Degeneration. arXiv 1904.09751\]https://arxiv.org/abs/1904.09751)
+  ![](./img/topk_vs_topp.jpg){width=65% fig-align="center"}
 :::
 
-## Token decoding: Temperature Sampling
+::: {.tiny-credit}
+[Holtzman A (2020). The Curious Case of Neural Text Degeneration.](https://arxiv.org/abs/1904.09751) \
+Image credit: [AI/TLDR](https://ai-tldr.dev/learn/llm-fundamentals/sampling-and-hallucination/top-p-vs-top-k/)
+:::
 
+## Token Decoding: Temperature Sampling
+
+:::{.incremental}
 - The core idea of temperature sampling is to control the "sharpness" of the probability distribution by introducing a temperature parameter $t$.
 - This parameter is applied in the softmax function after the transformer's final layer to compute token probabilities.
 - The temperature $t$ directly influences the level of randomness in the sampling process, with higher values increasing randomness and lower values reducing it.[^3]
 
 [^3]: Hinton G, Vinyals O, Dean J (2015) Distilling the Knowledge in a Neural Network. arXiv:1503.02531
 
+*  
 $$
 P(z_i) = \frac{\exp(z_i / t)}{\sum_j \exp(z_j / t)}
 $$
@@ -266,48 +297,53 @@ $$
 - $t<1$: sharper distribution — closer to greedy/argmax as $t\to 0$
 - $t>1$: flatter distribution — closer to uniform as $t\to\infty$
 
-## Temperature: worked example
+:::
 
+## Temperature: Worked Example
+
+:::{.incremental}
 - Let the following be the logits for the next token after "The cat sat on the":
 
-| token | logit $z_i$ |
-|-------|-------------|
-| mat   | 2.0         |
-| floor | 1.0         |
-| bed   | 0.1         |
-| couch | -1.0        |
+  | token | logit $z_i$ |
+  |-------|-------------|
+  | mat   | 2.0         |
+  | floor | 1.0         |
+  | bed   | 0.1         |
+  | couch | -1.0        |
 
-::: small-table
-```{python}
-#| echo: false
-import numpy as np
-import pandas as pd
+  ::: small-table
+  ```{python}
+  #| echo: false
+  import numpy as np
+  import pandas as pd
 
-tokens = ["mat", "floor", "bed", "couch"]
-logits = np.array([2.0, 1.0, 0.1, -1.0])
+  tokens = ["mat", "floor", "bed", "couch"]
+  logits = np.array([2.0, 1.0, 0.1, -1.0])
 
-def softmax_temp(z, t):
-    scaled = z / t
-    exp_z = np.exp(scaled - scaled.max())  # for numerical stability
-    return exp_z / exp_z.sum()
+  def softmax_temp(z, t):
+      scaled = z / t
+      exp_z = np.exp(scaled - scaled.max())  # for numerical stability
+      return exp_z / exp_z.sum()
 
-temps = [0.5, 1.0, 2.0]
-rows = []
-for t in temps:
-    probs = softmax_temp(logits, t)
-    rows.append([f"t={t}"] + [f"{p:.3f}" for p in probs])
+  temps = [0.5, 1.0, 2.0]
+  rows = []
+  for t in temps:
+      probs = softmax_temp(logits, t)
+      rows.append([f"t={t}"] + [f"{p:.3f}" for p in probs])
 
-df = pd.DataFrame(rows, columns=["Temperature"] + tokens)
-df
-```
-:::
+  df = pd.DataFrame(rows, columns=["Temperature"] + tokens)
+  df
+  ```
+  :::
 
 - At $t=0.5$: "mat" dominates (≈0.86) — the model behaves almost deterministically
 - At $t=1.0$: the raw model distribution (≈0.64 for "mat")
 - At $t=2.0$: much flatter (≈0.45 for "mat") — "couch" and "floor" become far more likely than under the original distribution
+:::
 
-## Combining temperature with top-$k$ / top-$p$
+## Combining Temperature with top-$k$ / top-$p$
 
+:::{.incremental}
 - Temperature and truncation (top-$k$, top-$p$) are typically applied together, in sequence:
   1.  Scale logits by $1/t$
   2.  Apply softmax to get the temperature-adjusted distribution
@@ -319,6 +355,7 @@ df
   - temperature reshapes *how peaked* the whole distribution is
   - top-$k$/top-$p$ decide *how much of the tail* is eligible for sampling at all.
 - Many chat APIs expose both `temperature` and `top_p` as independent parameters.
+:::
 
 [^4]: Holtzman A, et al. (2020) The Curious Case of Neural Text Degeneration. ICLR 2020
 
@@ -340,20 +377,22 @@ df
 
 ## Masked Self-Attention
 
+:::{.incremental}
 - Recall: $\text{Attention}(Q,K,V) = \text{softmax}\left(\dfrac{QK^\top}{\sqrt{d_k}}\right)V$
 - We modify this by adding a **mask matrix** $M$ to the scores, *before* the softmax step:
 
-$$
-\text{MaskedAttention}(Q,K,V) = \text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}} + M\right)V
-$$
+  $$
+  \text{MaskedAttention}(Q,K,V) = \text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}} + M\right)V
+  $$
 
 - $M$ is an $n\times n$ matrix, defined entrywise as:
 
-$$
-M_{i,j} = \begin{cases} 0 & j \le i \quad \text{(allowed: current or past token)} \\ -\infty & j > i \quad \text{(disallowed: future token)} \end{cases}
-$$
+  $$
+  M_{i,j} = \begin{cases} 0 & j \le i \quad \text{(allowed: current or past token)} \\ -\infty & j > i \quad \text{(disallowed: future token)} \end{cases}
+  $$
 
 - Adding $-\infty$ to a score, then applying softmax, transforms the entry tp exactly $0$.
+:::
 
 ::: {.tiny-credit}
 - In practice, implementations use a large negative finite number (e.g. $-10^9$) instead of literal $-\infty$, for numerical stability — the same spirit as the $\epsilon$ we added inside LayerNorm in Part 1.[^5]
@@ -363,27 +402,30 @@ $$
 
 ## Worked Example: The Mask Matrix
 
+:::{.incremental}
 - For our 4-token sentence "I am an automaton" ($n=4$), the mask matrix is:
 
-$$
-M = \begin{bmatrix}
-0 & -\infty & -\infty & -\infty \\
-0 & 0 & -\infty & -\infty \\
-0 & 0 & 0 & -\infty \\
-0 & 0 & 0 & 0
-\end{bmatrix}
-$$
+  $$
+  M = \begin{bmatrix}
+  0 & -\infty & -\infty & -\infty \\
+  0 & 0 & -\infty & -\infty \\
+  0 & 0 & 0 & -\infty \\
+  0 & 0 & 0 & 0
+  \end{bmatrix}
+  $$
 
 - Row $i$ corresponds to the query token; column $j$ to the key token.
 - Row 0 ("I"): only column 0 is unmasked — the first token can only attend to itself.
 - Row 3 ("automaton"): all four columns are unmasked, nothing comes after it.
 - Causal masking is often just called "triangular masking."
+:::
 
 | Input token | Visible context | Next-token target |
 |-------------|-----------------|-------------------|
 | `I`         | `I`             | `am`              |
 | `am`        | `I am`          | `an`              |
 | `an`        | `I am an`       | `automaton`       |
+
 
 ## Worked Example: From Raw Scores to Masked Attention Weights
 
@@ -429,7 +471,7 @@ $$
 - Row "automaton": weight $\approx[0.095, 0.156, 0.233, 0.517]$ — the only row using the **full** softmax, since nothing is masked.
 - Notice the upper triangle is exactly $0$ in every row
 
-## Learning parameters
+## Learning Parameters
 
 ::: {.mybox}
 **Causal language modeling**
@@ -444,32 +486,39 @@ P(x_1,\ldots,x_n) = \prod_{t=1}^n P(x_t \mid x_1,\ldots,x_{t-1})
 $$
 :::
 
-- The model doesn't predict the whole sentence at once — it predicts one conditional distribution per position, and the chain rule of probability guarantees these conditionals multiply out to the joint probability of the full sequence.
+:::{.incremental}
+- The model doesn't predict the whole sentence at once — it predicts **one conditional distribution per position**, and the chain rule of probability guarantees these conditionals multiply out to the joint probability of the full sequence.
 - This factorization is exactly *why* causal masking is needed: each factor $P(x_t \mid x_1,\ldots,x_{t-1})$ must only depend on the past, or the factorization isn't valid.
+:::
 
 ## The Loss Function
+
+:::{.incremental}
 
 - Training uses **cross-entropy loss** between the predicted next-token distribution and the true next token.
 - For a single position $t$, with true token $x_t$ and predicted probability $\hat{P}(x_t \mid x_{<t})$:
 
-$$
-\mathcal{L}_t = -\log \hat{P}(x_t \mid x_1,\ldots,x_{t-1})
-$$
+  $$
+  \mathcal{L}_t = -\log \hat{P}(x_t \mid x_1,\ldots,x_{t-1})
+  $$
 
 - The total loss for a sequence is the sum (or mean) over all positions:
 
-$$
-\mathcal{L} = -\sum_{t=1}^n \log \hat{P}(x_t \mid x_1,\ldots,x_{t-1})
-$$
+  $$
+  \mathcal{L} = -\sum_{t=1}^n \log \hat{P}(x_t \mid x_1,\ldots,x_{t-1})
+  $$
 
+:::
 
-## Teacher forcing
+## Teacher Forcing
 
+:::{.incremental}
 - **Teacher forcing**: during training, the *true* previous tokens are fed as input at every position — not the model's own (possibly wrong) predictions.
 - This is what makes it possible to compute the loss for all $n$ positions in a single parallel forward pass, using the causal mask to prevent each position from seeing its own answer.
 - At inference time there is no ground truth to feed back in — this is exactly the "Append and reprocess" loop from our decoding-steps diagram, where each new token is the model's own prediction, fed back as input for the next step.
 
-![](./img/teacher-forcing.png){width=100% fig-align="center"}
+  ![](./img/teacher-forcing.png){width=100% fig-align="center"}
+:::
 
 ::: {.tiny-credit}
 Image: https://www.deeplearning.ai/
@@ -486,9 +535,12 @@ Continuing "I am an automaton" — suppose after "I am an" the model's predicted
 | idea      | 0.15     |
 | the       | 0.25     |
 
+:::{.incremental}
+
 - The true next token is "automaton," with predicted probability $0.55$.
 - The loss at this position is $-\log(0.55) \approx 0.598$.
 - If the model had instead assigned "automaton" a probability of, say, $0.01$, the loss would jump to $-\log(0.01)\approx 4.6$ — cross-entropy penalizes confident wrong predictions much more heavily than uncertain ones.
+:::
 
 ## Comparison to Encoder {#encoder}
 
@@ -632,7 +684,7 @@ Table credit: [Dive Into Deep Learning](https://d2l.ai/chapter_attention/attenti
 See [this](https://consciousengines.com/research/linear-attention-kernels-decay-and-gating) for an accessible overview of linear attention
 :::
 
-## Multihead attention {#multihead}
+## Multihead Attention {#multihead}
 
 :::: {.columns}
 ::: { .column width=50%}
@@ -656,7 +708,7 @@ See [this](https://consciousengines.com/research/linear-attention-kernels-decay-
 [Vaswani A et al. (2017) Attention Is All You Need. arXiv 1706.03762](https://arxiv.org/abs/1706.03762)
 :::
 
-## Multihead attention
+## Multihead Attention
 
 - Instead of performing a single attention function with $d_{hidden}$-dimensional keys, queries, and values
 - It is beneficial to linearly project the queries, keys, and values $h$ times with different linear projections
@@ -676,7 +728,7 @@ $$
 - Then, $d_k=d_v=d_{hidden}/h = 64$ because $d_{hidden} =512$ (In the paper $d_{hidden}$ is called $d_{model}$)
 - dimension check: $W_i^Q$ and $W_i^K$ are $d_{hidden}\times d_k$, $W_i^V$ is $d_{hidden}\times d_v$, and $\mathrm{W}^{O}$ is $hd_v \times d_{hidden}$
 
-## Multihead attention
+## Multihead Attention
 
 :::: {.columns}
 ::: { .column width=35%}
@@ -702,11 +754,11 @@ $$
 [Vaswani A et al. (2017) Attention Is All You Need. arXiv 1706.03762](https://arxiv.org/abs/1706.03762)
 :::
 
-## MHA step by step
+## MHA Step by Step
 
 <table class="reveal-table small-table">
   <thead>
-    <tr><th>Tensor</th><th>Dimension</th><th>Example</th><th>Explanation</th></tr>
+    <tr><th>Tensor</th><th>Output Dimension</th><th>Example</th><th>Explanation</th></tr>
   </thead>
   <tbody>
     <tr class="fragment greyrow"><td class="greycell">Input sequence <br/>[BOS] The quick brown fox jumps over the lazy dog [EOS]</td><td></td><td></td><td>Input tokens with additional beginning/end of sequence tokens</td></tr>
@@ -748,31 +800,45 @@ Adapted from: Simon J Decoder-only inference: A step-by-step dive ([video](https
   ![](https://d2l.ai/img/mdl-transformers-moe.svg){width=70% height=3.4in fig-align="center"}
 :::
 
-## KV Cache {#kvcache}
+## Inference Cost: The KV Cache {#kvcache}
 
-- Let us return to the input processing for decoders **at inference time**:
-  1. Inputs (tokenized prompt) are embedded and positionally encoded
-  2. Multihead attention (MHA) computes keys and values (KV)
-  3. Lots of matrix multiplications, high usage of hardware accelerator on the GPU
-  4. Output is sequential (one token at a time)
-  5. Generated token is appended to previous input, ..., again and again
-  6. Each new token attends to all previous ones, MHA process is repeated each time
-  7. KV of previous iterations stored in KV Cache
+:::{.mybox}
+Let us return to the input processing for decoders **at inference time**:
 
 
-## KV Cache
+:::{.incremental}
+1. Inputs (tokenized prompt) are embedded and positionally encoded.
+2. Multihead attention (MHA) computes keys and values (KV).
+3. Lots of matrix multiplications, high usage of hardware accelerator on the GPU.
+4. Output is sequential (one token at a time).
+5. Generated token is appended to previous input, ..., again and again.
+6. Each new token attends to all previous ones, MHA process is repeated each time.
+
 
 - Can we avoid recomputing KV values again and again?
 - We only really need to compute KV values for the newly generated token
+- KV of previous iterations stored in KV Cache.
+
+:::
+
+
+:::
+
+## KV Cache
+
+:::{.incremental}
 - This cost does not exist during training (remember teacher forcing)
 - The KV Cache stores the keys and values for all tokens we have previously generated
 
-![](./img/kvcache.png){.nostretch width=50% fig-align="center"}
+  ![](./img/kvcache.png){.nostretch width=50% fig-align="center"}
 
-::: {.small-text}
 - We do not need to regenerate **keys** or **values** for "I" and "love" when we generate a new token "tofu"
 - **Queries** are never cached and never reused, for any token, at any step.
-  - a query is only ever used once, at the moment its own token is being generated, to compute that token's output.
+  
+  :::{.small-text}
+  - A query is only ever used once, at the moment its own token is being generated, to compute that token's output.
+  :::
+
 - We need to compute: Q, K, V for the new token "tofu": all three must be computed fresh — Q because it's a brand-new token needing its own query, and K/V because "tofu" also needs to contribute its own key/value pair to the cache for future tokens to attend to.
 :::
 
@@ -843,7 +909,7 @@ Lots of this slide comes from [these blogposts](https://consciousengines.com/res
 
 <table class="reveal-table small-table">
   <thead>
-    <tr><th>Tensor</th><th>Dimension</th><th>Example</th><th>Explanation</th></tr>
+    <tr><th>Tensor</th><th>Output Dimension</th><th>Example</th><th>Explanation</th></tr>
   </thead>
   <tbody>
     <tr class="fragment greyrow"><td class="greycell">$\mathbf{X}$: input embeddings</td><td>$N\times d_{hidden}$</td><td>$11\times 512$</td><td>Embedded input tokens</td></tr>
@@ -1036,3 +1102,6 @@ $$
 - Allamar J (Blog) [The Illustrated GPT-2 (Visualizing Transformer Language Models)](https://jalammar.github.io/illustrated-gpt2/)
 - Simon J Decoder-only inference: A step-by-step dive ([video](https://www.youtube.com/watch?v=cl3MAhAr9-M))
 - [CS 601.471/671 NLP: Self-supervised Models, Johns Hopkins University - Spring 2025](https://self-supervised.cs.jhu.edu/sp2025/files/slides/10-11.transformers.pdf)
+- [Story of Attention Bloposts by Conscious Engines](https://consciousengines.com/research/before-the-transformer)
+- Original LoRA paper, very readable: [Hu et al. (2021); LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685)
+- [3blue1brown's video](https://www.youtube.com/watch?v=eMlx5fFNoYc&list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi&index=7) about attention, highly recommended.
